@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { pt } from "@/content/pt";
-import "./globals.css";
+import "./globals.scss";
+import "../styles/overstory.css";
 
 // Lamoric Rowen: títulos e logótipo (só tem maiúsculas).
 const lamoric = localFont({
@@ -28,7 +29,10 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${pt.marca.dominio}`),
-  title: pt.metadados.titulo,
+  title: {
+    default: pt.metadados.titulo,
+    template: `%s · ${pt.marca.nome}`,
+  },
   description: pt.metadados.descricao,
   openGraph: {
     title: pt.metadados.titulo,

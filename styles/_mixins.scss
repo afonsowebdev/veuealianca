@@ -1,0 +1,14 @@
+// Mixins partilhados. Importar com: @use "@/styles/mixins" as *;
+// As cores e fontes vivem só no tailwind.config.ts: aqui usa-se theme("colors.bordo.800").
+
+// Desliga animações e transições para quem pede menos movimento.
+@mixin sem-movimento {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Base dos botões da marca: maiúsculas, letter-spacing 2px, 13px, cantos retos.
+@mixin botao-base {
+  @apply inline-flex items-center justify-center rounded-none px-7 py-3.5 font-inter text-[13px] font-medium uppercase tracking-[2px] transition-colors duration-200;
+}

@@ -1,3 +1,5 @@
+@use "../styles/mixins" as *;
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,6 +12,10 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+
+    @include sem-movimento {
+      scroll-behavior: auto;
+    }
   }
 
   body {
@@ -20,11 +26,7 @@
     @apply outline outline-2 outline-offset-2 outline-ouro-500;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
+  @include sem-movimento {
     *,
     *::before,
     *::after {
@@ -36,33 +38,36 @@
 }
 
 @layer components {
-  /* Botões: maiúsculas, letter-spacing 2px, 13px, cantos retos. */
   .btn {
-    @apply inline-flex items-center justify-center rounded-none px-7 py-3.5 font-inter text-[13px] font-medium uppercase tracking-[2px] transition-colors duration-200;
-  }
+    @include botao-base;
 
-  .btn-ouro {
-    @apply btn bg-ouro-400 text-bordo-900 hover:bg-ouro-300;
-  }
+    &-ouro {
+      @include botao-base;
+      @apply bg-ouro-400 text-bordo-900 hover:bg-ouro-300;
+    }
 
-  .btn-contorno-ouro {
-    @apply btn border border-ouro-400 text-ouro-300 hover:bg-ouro-400 hover:text-bordo-900;
-  }
+    &-contorno-ouro {
+      @include botao-base;
+      @apply border border-ouro-400 text-ouro-300 hover:bg-ouro-400 hover:text-bordo-900;
+    }
 
-  .btn-contorno-marfim {
-    @apply btn border border-marfim-50 text-marfim-50 hover:bg-marfim-50 hover:text-bordo-800;
-  }
+    &-contorno-marfim {
+      @include botao-base;
+      @apply border border-marfim-50 text-marfim-50 hover:bg-marfim-50 hover:text-bordo-800;
+    }
 
-  .btn-bordo {
-    @apply btn bg-bordo-800 text-ouro-300 hover:bg-bordo-700;
+    &-bordo {
+      @include botao-base;
+      @apply bg-bordo-800 text-ouro-300 hover:bg-bordo-700;
+    }
   }
 
   .hero-overlay {
     background: radial-gradient(
       ellipse at 50% 20%,
-      rgba(110, 26, 44, 0.55) 0%,
-      rgba(74, 14, 26, 0.75) 55%,
-      rgba(52, 9, 19, 0.9) 100%
+      theme("colors.bordo.700 / 55%") 0%,
+      theme("colors.bordo.800 / 75%") 55%,
+      theme("colors.bordo.900 / 90%") 100%
     );
     opacity: var(--hero-overlay-opacidade);
   }

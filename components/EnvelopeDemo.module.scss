@@ -1,0 +1,379 @@
+// Envelope com selo de cera que se abre e deixa sair o convite.
+// Cores da marca via theme() (tailwind.config.ts); cores do cartão vêm do modelo (data/modelos.ts).
+
+$abrir-aba: 0.6s;
+$sair-cartao: 1.2s;
+$guardar-cartao: 0.9s;
+
+.demo {
+  // Largura do envelope; tudo o resto é proporcional.
+  --w: min(290px, 76vw);
+  --h: calc(var(--w) * 1.34);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+
+  @media (min-width: 1024px) {
+    --w: 300px;
+  }
+}
+
+// Espaço para o cartão subir acima do envelope.
+.palco {
+  position: relative;
+  width: var(--w);
+  // No telemóvel o palco só cresce quando se abre (sem espaço vazio por cima do envelope).
+  // Ao fechar, espera que o cartão entre e a aba feche.
+  height: calc(var(--h) * 1.06);
+  transition: height 0.5s ease $guardar-cartao + $abrir-aba;
+
+  @media (min-width: 1024px) {
+    height: calc(var(--h) * 1.58);
+  }
+}
+
+.envelope {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--h);
+  perspective: 1400px;
+}
+
+.fundo {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: theme("colors.marfim.200");
+  box-shadow:
+    0 30px 60px -20px theme("colors.bordo.900 / 70%"),
+    0 12px 24px -12px theme("colors.bordo.900 / 50%");
+}
+
+// ---------- Cartão (o convite) ----------
+
+.cartao {
+  position: absolute;
+  top: 4%;
+  left: 5%;
+  z-index: 2;
+  width: 90%;
+  height: 92%;
+  padding: 7%;
+  border-radius: 2px;
+  background: var(--cartao-fundo);
+  box-shadow: 0 18px 40px -16px theme("colors.bordo.900 / 60%");
+  color: theme("colors.texto-suave");
+  text-align: center;
+  // Os tamanhos de texto acompanham a largura do cartão, não a do ecrã.
+  container-type: inline-size;
+}
+
+// Moldura em arco com linha dourada fina.
+.arco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 22% 6% 8%;
+  border: 1px solid var(--cartao-moldura);
+  border-radius: 50% 50% 2px 2px / 32% 32% 2px 2px;
+}
+
+.saudacao {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+}
+
+.nomes {
+  margin-top: 0.6em;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 10cqi;
+  white-space: nowrap;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--cartao-nome);
+}
+
+.e {
+  font-weight: 400;
+  color: var(--cartao-moldura);
+}
+
+.convite {
+  margin-top: 0.4em;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 14px;
+}
+
+// "SÁBADO | 19 | ÀS 15H30"
+.data {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 1.1em;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cartao-nome);
+
+  > span:not(.dia) {
+    width: 6.2em;
+  }
+
+  > span:first-child {
+    text-align: right;
+  }
+
+  > span:last-child {
+    text-align: left;
+  }
+}
+
+.dia {
+  padding-inline: 10px;
+  border-inline: 1px solid var(--cartao-moldura);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.mes,
+.local {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.mes {
+  margin-top: 0.5em;
+  color: var(--cartao-nome);
+}
+
+.local {
+  margin-top: 0.9em;
+}
+
+.lugares {
+  margin-top: auto;
+  font-size: 12px;
+  color: theme("colors.texto-suave");
+}
+
+// ---------- Bolso da frente (corte em V) ----------
+
+.bolso {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 3px;
+  background: linear-gradient(
+    to bottom,
+    theme("colors.marfim.100"),
+    theme("colors.marfim.200") 120%
+  );
+  clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+}
+
+// ---------- Aba (abre-se para cima) ----------
+
+.aba {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: 52%;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  // Ao fechar: espera que o cartão volte a entrar.
+  transition:
+    transform $abrir-aba ease-in-out $guardar-cartao,
+    z-index 0s $guardar-cartao;
+}
+
+.abaFrente,
+.abaVerso {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+}
+
+.abaFrente {
+  background: linear-gradient(to bottom, theme("colors.marfim.50"), theme("colors.marfim.100"));
+  filter: drop-shadow(0 2px 2px theme("colors.bordo.900 / 15%"));
+}
+
+// Forro dourado, visível com a aba aberta.
+.abaVerso {
+  transform: rotateX(180deg);
+  background: linear-gradient(
+    to bottom,
+    theme("colors.ouro.400"),
+    theme("colors.ouro.500")
+  );
+}
+
+// ---------- Selo de cera (é o botão) ----------
+
+.selo {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    theme("colors.bordo.700"),
+    theme("colors.bordo.800") 55%,
+    theme("colors.bordo.900")
+  );
+  box-shadow:
+    0 4px 10px theme("colors.bordo.900 / 45%"),
+    inset 0 0 0 5px theme("colors.bordo.900 / 25%"),
+    inset 0 2px 3px theme("colors.ouro.300 / 20%");
+  cursor: pointer;
+  transition:
+    opacity 0.3s ease $guardar-cartao + $abrir-aba,
+    scale 0.3s ease $guardar-cartao + $abrir-aba;
+
+  // Rebordo irregular da cera.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: -1;
+    border-radius: 47% 53% 50% 46% / 52% 45% 55% 48%;
+    background: theme("colors.bordo.800");
+  }
+
+  img {
+    opacity: 0.9;
+  }
+
+  &:hover:not(:disabled) {
+    scale: 1.05;
+    transition-delay: 0s;
+  }
+
+  &:focus-visible {
+    outline-offset: 6px;
+  }
+}
+
+// ---------- Por baixo do envelope ----------
+
+.acoes {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: 28px;
+}
+
+.dica {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+  color: theme("colors.texto-claro");
+}
+
+.fechar {
+  min-height: 44px;
+  padding-inline: 8px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: theme("colors.ouro.300");
+  text-decoration: underline;
+  text-decoration-color: theme("colors.ouro.500");
+  text-underline-offset: 6px;
+
+  &:hover {
+    color: theme("colors.marfim.50");
+  }
+}
+
+// ---------- Estados ----------
+
+.aberto {
+  .palco {
+    height: calc(var(--h) * 1.58);
+    transition: height $abrir-aba ease;
+  }
+
+  .aba {
+    transform: rotateX(180deg);
+    z-index: 1;
+    transition:
+      transform $abrir-aba ease-in-out,
+      z-index 0s $abrir-aba;
+  }
+
+  .selo {
+    opacity: 0;
+    scale: 0.6;
+    cursor: default;
+    transition:
+      opacity 0.25s ease,
+      scale 0.25s ease;
+  }
+
+  .cartao {
+    animation: sair $sair-cartao cubic-bezier(0.45, 0, 0.2, 1) $abrir-aba * 0.8 both;
+  }
+}
+
+.fechado .cartao {
+  animation: guardar $guardar-cartao cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+// Sobe por trás do bolso, passa para a frente e pousa sobre o envelope.
+@keyframes sair {
+  0% {
+    z-index: 2;
+    transform: translateY(0);
+  }
+  55% {
+    z-index: 2;
+    transform: translateY(-64%);
+  }
+  56% {
+    z-index: 6;
+  }
+  100% {
+    z-index: 6;
+    transform: translateY(-46%) rotate(-1.5deg);
+  }
+}
+
+@keyframes guardar {
+  0% {
+    z-index: 6;
+    transform: translateY(-46%) rotate(-1.5deg);
+  }
+  44% {
+    z-index: 6;
+    transform: translateY(-64%);
+  }
+  45% {
+    z-index: 2;
+  }
+  100% {
+    z-index: 2;
+    transform: translateY(0);
+  }
+}

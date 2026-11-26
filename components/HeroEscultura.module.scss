@@ -1,0 +1,92 @@
+// Ajustes de marca por cima do CSS do componente de terceiros (components/ui/liquid-sculpture-hero.tsx).
+// Usa-se .hero + a classe original para ganhar em especificidade sem tocar no ficheiro de origem.
+
+.hero:global(.sh-root) {
+  background: theme("backgroundImage.gradiente-bordo");
+  // Espaço para o cabeçalho fixo (h-20) por cima do topo.
+  padding-top: 80px;
+}
+
+.hero {
+  :global(.sh-backdrop) {
+    font-family: var(--font-lamoric), Georgia, serif;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: theme("colors.ouro.300 / 5%");
+  }
+
+  :global(.sh-eyebrow) {
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-size: 21px;
+    font-style: italic;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 1;
+
+    &::before {
+      background: theme("colors.ouro.500");
+      opacity: 1;
+    }
+  }
+
+  // Lamoric Rowen: só maiúsculas, nunca abaixo de 18px, sem espaçamento negativo.
+  :global(.sh-h1) {
+    font-weight: 400;
+    font-size: clamp(34px, min(5cqw, 8.5cqh), 72px);
+    line-height: 1.08;
+    letter-spacing: 1px;
+    color: theme("colors.ouro.300");
+  }
+
+  :global(.sh-body) {
+    opacity: 1;
+    color: theme("colors.texto-claro");
+  }
+
+  // Botões da marca: maiúsculas, letter-spacing 2px, cantos retos, sem setas.
+  :global(.sh-btn),
+  :global(.sh-txt) {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+
+    svg {
+      display: none;
+    }
+  }
+
+  :global(.sh-btn) {
+    height: 48px;
+    padding: 0 28px;
+    border-radius: 0;
+    background: theme("colors.ouro.400");
+    color: theme("colors.bordo.900");
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      transform: none;
+      background: theme("colors.ouro.300");
+    }
+  }
+
+  :global(.sh-txt) {
+    min-height: 44px;
+    border-bottom-color: theme("colors.ouro.500");
+    color: theme("colors.texto-claro");
+
+    &:hover {
+      color: theme("colors.ouro.300");
+    }
+  }
+
+  :global(.sh-hint) {
+    color: theme("colors.ouro.300");
+    opacity: 0.7;
+  }
+
+  a:focus-visible {
+    outline-color: theme("colors.ouro.500");
+  }
+}

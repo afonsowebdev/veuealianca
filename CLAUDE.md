@@ -83,7 +83,8 @@ Pagamento único, sem mensalidades (exceto o Profissional). O convite fica onlin
 - `/precos`
 - `/exemplos`
 - `/criar` (escolher modelo → personalizar → pagar)
-- `/entrar` e `/painel` (convidados, mesas, presentes, fotos)
+- `/entrar`, `/recuperar` e `/painel` (pedidos, estado, prova, pagamentos, convidados, mesas, presentes, fotos)
+- `/sobre` (Sobre nós) e `/orcamento` (pedido de orçamento; por agora segue por email)
 - `/ajuda`, `/contactos`, `/privacidade`, `/termos`
 - `/c/[codigo]`: o convite que o convidado abre
 
@@ -137,7 +138,8 @@ Fórmula premium: moldura em arco com linha dourada fina; flores realistas em ag
 
 ## 9. Stack técnica
 
-- **Front-end:** Next.js 14 (App Router) + TypeScript + Tailwind CSS + Framer Motion, alojado na Vercel
+- **Front-end:** Next.js 14 (App Router) + TypeScript + Tailwind CSS + Sass (SCSS) + Framer Motion, alojado na Vercel
+- **Estilos:** Tailwind para o dia a dia nos componentes; SCSS para estilos globais (`app/globals.scss`), mixins (`styles/_mixins.scss`) e componentes complexos em `*.module.scss` (envelope, molduras em arco, selo). Cores e fontes só no `tailwind.config.ts`; no SCSS usam-se as classes do Tailwind com `@apply` ou `theme("colors.bordo.800")`, nunca hex repetido.
 - **Back-end (fase seguinte):** Node.js + Express + Prisma no Render; PostgreSQL no Neon
 - **Ficheiros (fotos, músicas, vídeos):** Cloudinary ou Cloudflare R2
 - **Envios:** WhatsApp (link direto na v1; WhatsApp Business API depois) e email com Resend
@@ -162,3 +164,63 @@ Fórmula premium: moldura em arco com linha dourada fina; flores realistas em ag
 - Logótipo e símbolo feitos (pasta `public/brand/`)
 - Escolhida a **Opção B (Noite bordô)** para a página inicial; referência visual em `referencia/opcao-b.html`
 - O vídeo de fundo do topo vem do Magnific e vai para `public/videos/hero.mp4`
+
+## 12. Convite digital ou impresso
+
+O cliente passa a escolher **como quer o convite**: **digital** (o produto original, enviado por link) ou **impresso** (convites físicos feitos por nós). Os dois caminhos partem do mesmo catálogo (`data/modelos.ts`) e pedem as mesmas informações do casamento.
+
+**Regras desta alteração**
+- O design está aprovado: páginas novas usam os mesmos componentes, cores, fontes e estilos (`components/ovs/`, `styles/overstory.css`). Não mexer na página inicial, no header nem no rodapé sem pedido.
+- Textos em `content/pt.ts`; dados (preços incluídos) em `data/`, nunca escritos à mão nos componentes.
+
+**Fluxo**
+1. O cliente escolhe o formato: **Digital** ou **Impresso**.
+2. Escolhe o modelo.
+3. **Impresso:** indica a quantidade de convites e o site calcula **automaticamente o total a pagar**, a partir da tabela de preços em `data/`.
+4. **Digital:** escolhe o plano (secção 3) e se o convite tem **música a tocar logo ao abrir** (sim ou não).
+5. Preenche as **informações do casamento** que vão no convite.
+6. Revê o resumo (modelo, formato, quantidade ou plano, total) e segue para pagamento.
+
+**Informações do casamento (comuns aos dois formatos)**
+- Nomes dos noivos
+- Data e hora
+- Cerimónia: local e morada
+- Copo-d'água: local e morada
+- Texto do convite (por exemplo, a frase de abertura e os nomes dos pais, se quiserem)
+- Data-limite para confirmar presença e o contacto para isso
+- Só no digital: fotografias, programa do dia, dress code, alojamento e a música (com a opção "tocar ao abrir")
+
+**Decisões confirmadas (26/11/2026)**
+- **Preço do impresso:** desde **3,20 € por convite a partir de 100 unidades**. O preço depende do **estilo do modelo** (moderno, rústico, elegante, etc.) e da quantidade (escalões). Quantidade mínima: 30. Envelope incluído; sem extras por agora. 5 estilos (Moderno, Rústico, Romântico, Elegante, Luxo) com 3 escalões (30, 50 e 100 unidades) em `data/estilos.ts`; cada modelo tem a sua `categoria` em `data/modelos.ts`.
+- **Portes:** somados à parte, conforme a distância. Os convites saem de **Bragança**; 4 zonas pelo código postal em `data/portes.ts` (valores provisórios).
+- **Música no digital:** sem custo. O cliente escolhe uma música da nossa biblioteca ou carrega a sua, e escolhe se toca logo ao abrir.
+
+**Fica para depois:** o atelier (loja presencial) e o sistema de pedidos de orçamento que foram propostos antes não fazem parte desta fase.
+
+**Estado:** registado a 26/11/2026. Página `/criar` feita (componente `components/ovs/CriarConvite.tsx`): formato, modelo, quantidade com total e portes ou plano e música, informações e resumo; o pedido segue por email até haver pagamentos. Biblioteca de músicas em `data/musicas.ts` (faixas por escolher). A primeira fase é só front-end (escolha do formato e do modelo, quantidade com total automático, formulário das informações e resumo). Gravar os pedidos, as contas e os pagamentos precisam do back-end, que ainda não existe.
+
+## 13. Conta de cliente (decidido a 26/11/2026)
+
+O cliente tem uma conta para **acompanhar o estado do convite e tomar decisões** sobre ele.
+
+**Criação da conta:** no **fim do pedido**. O cliente escolhe o modelo e preenche tudo sem conta; no passo do pagamento indica o email e cria a palavra-passe, e a conta fica criada com o pedido lá dentro.
+
+**Entrar:** **email e palavra-passe**, com "Esqueci-me da palavra-passe" (link de recuperação por email). Entrada no header: ícone "A minha conta" ao lado do botão do tema; no telemóvel, no menu. Páginas: `/entrar`, `/recuperar` e `/painel`.
+
+**Quem acede:** **os dois noivos**. Quem faz o pedido convida o noivo ou a noiva por email; os dois veem tudo e podem decidir.
+
+**O que o cliente pode fazer no painel**
+- **Ver o estado** de cada pedido (com código, por exemplo `VA-0142`) e o histórico de mudanças.
+- **Aprovar a prova** do convite impresso, ou pedir alterações com comentários. Só depois da aprovação segue para impressão.
+- **Editar as informações** do casamento: no impresso, até aprovar a prova; no digital, a qualquer momento.
+- **Pagar e ver faturas:** pagar o que falta, ver os pagamentos feitos e descarregar as faturas.
+- **Gerir convidados** (só digital): lista, envio do convite, confirmações de presença, mesas e presentes.
+
+**Estados dos pedidos**
+- **Impresso:** Pedido recebido → Pagamento confirmado → Prova enviada → Prova aprovada → Em impressão → Enviado (com número de seguimento) → Entregue
+- **Digital:** Em criação → Pago → Publicado → Enviado aos convidados (com o resumo das confirmações)
+- Cada mudança de estado envia um email ao cliente.
+
+**Precisa do back-end:** base de dados com contas e regras de acesso (cada cliente só vê os seus pedidos; o admin vê tudo), envio de emails e pagamentos.
+
+**Estado (26/11/2026):** parte visual feita, sem back-end. Ícone "A minha conta" no header (no telemóvel, no menu); `/entrar` e `/recuperar` validam os campos mas ainda não entram; `/painel` mostra dados de exemplo (`data/painel-exemplo.ts`) com os estados (`data/estados.ts`), a aprovação da prova, as informações, os pagamentos, os convidados e o convite ao outro noivo. As ações só mudam o ecrã. Componentes: `components/ovs/Acesso.tsx` e `components/ovs/Painel.tsx`.

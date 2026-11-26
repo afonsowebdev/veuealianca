@@ -8,7 +8,7 @@ const t = pt.hero;
 
 type HeroVideoProps = {
   media: HeroMedia;
-  /** Conteúdo por baixo dos botões (o InviteFan, no passo 3). */
+  /** Peça principal do topo: à direita no desktop, por baixo do texto no telemóvel. */
   children?: React.ReactNode;
 };
 
@@ -30,7 +30,7 @@ export function HeroVideo({ media, children }: HeroVideoProps) {
   const poster = media.poster ? "/videos/hero-poster.jpg" : undefined;
 
   return (
-    <section className="relative isolate flex min-h-[100svh] flex-col items-center overflow-hidden bg-gradiente-bordo px-5 pb-16 pt-32 text-center md:pt-40">
+    <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-gradiente-bordo px-5 pb-16 pt-32 lg:px-10 lg:pt-28">
       {/* Fundo: vídeo (ou poster) + véu bordô. Sem vídeo, fica só o gradiente. */}
       {hasVideo && (
         <div aria-hidden="true" className="absolute inset-0 -z-10">
@@ -60,24 +60,30 @@ export function HeroVideo({ media, children }: HeroVideoProps) {
         </div>
       )}
 
-      <p className="font-cormorant text-[22px] italic text-texto-claro">{t.sobretitulo}</p>
+      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
+        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          <p className="font-cormorant text-[22px] italic text-texto-claro">{t.sobretitulo}</p>
 
-      <h1 className="mt-5 max-w-[980px] text-balance font-lamoric text-[40px] leading-[1.15] tracking-[1px] text-ouro-300 md:text-[56px] lg:text-[76px] md:leading-[1.1]">
-        {t.titulo}
-      </h1>
+          <h1 className="mt-5 max-w-[640px] text-balance font-lamoric text-[40px] leading-[1.15] tracking-[1px] text-ouro-300 md:text-[52px] lg:text-[64px] lg:leading-[1.08]">
+            {t.titulo}
+          </h1>
 
-      <p className="mt-6 max-w-[620px] text-[17px] leading-relaxed text-texto-claro">{t.texto}</p>
+          <span aria-hidden="true" className="mt-8 h-px w-16 bg-ouro-500" />
 
-      <div className="mt-10 flex w-full flex-col items-stretch gap-4 sm:w-auto sm:flex-row sm:items-center">
-        <a href={pt.header.criarHref} className="btn-ouro">
-          {t.botaoPrincipal}
-        </a>
-        <a href="#modelos" className="btn-contorno-marfim">
-          {t.botaoSecundario}
-        </a>
+          <p className="mt-8 max-w-[520px] text-[17px] leading-relaxed text-texto-claro">{t.texto}</p>
+
+          <div className="mt-10 flex w-full flex-col items-stretch gap-4 sm:w-auto sm:flex-row sm:items-center">
+            <a href={pt.header.criarHref} className="btn-ouro">
+              {t.botaoPrincipal}
+            </a>
+            <a href="#modelos" className="btn-contorno-marfim">
+              {t.botaoSecundario}
+            </a>
+          </div>
+        </div>
+
+        {children && <div className="w-full">{children}</div>}
       </div>
-
-      {children && <div className="mt-16 w-full">{children}</div>}
     </section>
   );
 }
