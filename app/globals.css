@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Opacidade do véu bordô por cima do vídeo do topo (0 a 1). Ajustar só aqui. */
+  --hero-overlay-opacidade: 1;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-marfim-100 font-inter text-tinta antialiased;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ouro-500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Botões: maiúsculas, letter-spacing 2px, 13px, cantos retos. */
+  .btn {
+    @apply inline-flex items-center justify-center rounded-none px-7 py-3.5 font-inter text-[13px] font-medium uppercase tracking-[2px] transition-colors duration-200;
+  }
+
+  .btn-ouro {
+    @apply btn bg-ouro-400 text-bordo-900 hover:bg-ouro-300;
+  }
+
+  .btn-contorno-ouro {
+    @apply btn border border-ouro-400 text-ouro-300 hover:bg-ouro-400 hover:text-bordo-900;
+  }
+
+  .btn-contorno-marfim {
+    @apply btn border border-marfim-50 text-marfim-50 hover:bg-marfim-50 hover:text-bordo-800;
+  }
+
+  .btn-bordo {
+    @apply btn bg-bordo-800 text-ouro-300 hover:bg-bordo-700;
+  }
+
+  .hero-overlay {
+    background: radial-gradient(
+      ellipse at 50% 20%,
+      rgba(110, 26, 44, 0.55) 0%,
+      rgba(74, 14, 26, 0.75) 55%,
+      rgba(52, 9, 19, 0.9) 100%
+    );
+    opacity: var(--hero-overlay-opacidade);
+  }
+
+  .etiqueta {
+    @apply font-inter text-xs font-medium uppercase tracking-[3px] text-bordo-600;
+  }
+}
