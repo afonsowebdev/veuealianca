@@ -14,6 +14,13 @@ echo "== Front-end =="
 claude plugin install example-skills@anthropic-agent-skills --scope project
 # Regras de desempenho React/Next.js da Vercel (a skill "nextjs" já não existe)
 npx -y skills add vercel-labs/vercel-plugin --skill react-best-practices -a claude-code
+npx -y skills add vercel-labs/agent-skills --skill vercel-react-best-practices -a claude-code
+# Regras de UI/UX e acessibilidade (dados e scripts locais em Python)
+npx -y skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max -a claude-code
+# Browser automático para testar o site (skill + programa + Chrome)
+npx -y skills add vercel-labs/agent-browser --skill agent-browser -a claude-code
+command -v agent-browser >/dev/null || npm i -g agent-browser
+agent-browser install
 
 echo "== Back-end =="
 # Supabase: MCP + skills (base de dados, RLS, Auth, Storage, migrações)
