@@ -9,7 +9,7 @@ import styles from "./EnvelopeDemo.module.scss";
 
 const t = pt.envelope;
 // Modelo mostrado no topo da página inicial.
-const MODELO_DEMO = "marfim-e-ouro";
+const MODELO_DEMO = "marmore-dourado";
 
 type Estado = "inicial" | "aberto" | "fechado";
 

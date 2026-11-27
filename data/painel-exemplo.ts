@@ -34,7 +34,7 @@ export const contaExemplo = {
     {
       codigo: "VA-0142",
       formato: "impresso",
-      modelo: "marfim-e-ouro",
+      modelo: "moldura-real",
       quantidade: 120,
       criadoEm: "2026-11-10",
       totalCentimos: 47600,
@@ -45,12 +45,12 @@ export const contaExemplo = {
         { estado: "prova_enviada", data: "2026-11-14" },
       ],
       info,
-      pagamentos: [{ data: "2026-11-10", descricao: "120 convites Marfim & Ouro e portes", valorCentimos: 47600, pago: true, fatura: "FT 2026/142" }],
+      pagamentos: [{ data: "2026-11-10", descricao: "120 convites Moldura Real e portes", valorCentimos: 47600, pago: true, fatura: "FT 2026/142" }],
     },
     {
       codigo: "VA-0157",
       formato: "digital",
-      modelo: "terracota",
+      modelo: "hortensia-azul",
       plano: "premium",
       criadoEm: "2026-11-12",
       totalCentimos: 5900,

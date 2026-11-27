@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter, Poppins } from "next/font/google";
 import { pt } from "@/content/pt";
 import "./globals.scss";
 import "../styles/overstory.css";
@@ -18,6 +18,14 @@ const cormorant = Cormorant_Garamond({
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
+  display: "swap",
+});
+
+// Poppins: só na palavra que muda no título do topo (em teste).
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-poppins",
   display: "swap",
 });
 
@@ -53,7 +61,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-PT"
-      className={`${lamoric.variable} ${cormorant.variable} ${inter.variable}`}
+      className={`${lamoric.variable} ${cormorant.variable} ${inter.variable} ${poppins.variable}`}
     >
       <body>{children}</body>
     </html>

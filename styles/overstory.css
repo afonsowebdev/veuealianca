@@ -734,3 +734,332 @@ button.ovs-opcao:hover,.ovs-opcao-modelo:hover{border-color:color-mix(in oklab,v
 .ovs-nav .ovs-brand::before,.ovs-nav .ovs-brand::after{height:40px;margin-top:-20px}
 @media (max-width:400px){.ovs-nav .ovs-brand-name{font-size:18px;letter-spacing:2px}.ovs-nav .ovs-brand .ovs-brandmark{width:22px;height:22px}}
 
+
+/* ecrãs médios e pequenos: menu à esquerda; no telemóvel o botão do tema passa para a direita */
+@media (max-width:640px){
+  .ovs-nav-start{display:contents}
+  .ovs-nav-start .ovs-burger{grid-column:1;grid-row:1;justify-self:start}
+  .ovs-nav-start .ovs-tema-btn{grid-column:3;grid-row:1;justify-self:end}
+  .ovs-nav-in > .ovs-brand{grid-column:2;grid-row:1}
+  .ovs-nav-end{grid-column:3;grid-row:1}
+}
+
+/* topo: véu escuro subtil por trás do bloco de texto e reforço dos itens pequenos, para contraste AA sobre as zonas claras do envelope */
+.ovs-hero .ovs-video::after{background:
+  radial-gradient(62% 46% at 50% 56%,rgba(20,12,8,.42),rgba(20,12,8,.2) 60%,rgba(20,12,8,0) 100%),
+  radial-gradient(120% 95% at 50% 48%,rgba(24,14,8,0) 55%,rgba(24,14,8,.3) 100%),
+  linear-gradient(180deg,rgba(24,14,8,.62),rgba(24,14,8,.2) 14%,rgba(24,14,8,.1) 26%,rgba(24,14,8,.1) 82%,rgba(24,14,8,.3))}
+.ovs-root[data-photo] .ovs-hero .ovs-trusted{opacity:1;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 12px rgba(0,0,0,.55)}
+.ovs-root[data-photo] .ovs-hero .ovs-logo-row>span{text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 14px rgba(0,0,0,.5)}
+.ovs-root[data-photo] .ovs-hero .ovs-logo-row svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.65)) drop-shadow(0 0 8px rgba(0,0,0,.4))}
+.ovs-hero .ovs-video::after{background:
+  radial-gradient(62% 46% at 50% 56%,rgba(20,12,8,.6),rgba(20,12,8,.3) 62%,rgba(20,12,8,0) 100%),
+  radial-gradient(120% 95% at 50% 48%,rgba(24,14,8,0) 55%,rgba(24,14,8,.3) 100%),
+  linear-gradient(180deg,rgba(24,14,8,.62),rgba(24,14,8,.2) 14%,rgba(24,14,8,.12) 26%,rgba(24,14,8,.12) 82%,rgba(24,14,8,.3))}
+@media (max-width:640px){.ovs-hero .ovs-video::after{background:
+  radial-gradient(95% 40% at 50% 52%,rgba(20,12,8,.6),rgba(20,12,8,.34) 65%,rgba(20,12,8,.08) 100%),
+  linear-gradient(180deg,rgba(24,14,8,.62),rgba(24,14,8,.2) 14%,rgba(24,14,8,.14) 30%,rgba(24,14,8,.14) 80%,rgba(24,14,8,.32))}}
+
+/* manifesto: iniciais legíveis em todos os ecrãs e sem tocar nas bordas do círculo */
+.ovs-pic-team i{width:1.04em;height:1.04em}
+.ovs-pic-team b{font-size:max(9px,.24em);letter-spacing:-.02em;line-height:1}
+.ovs-pic{height:1.04em}
+.ovs-pic-leaf{width:1.04em}
+/* métricas: o número nunca parte em duas linhas */
+.ovs-stat dd{white-space:nowrap}
+@media (max-width:640px){.ovs-stat dd{font-size:clamp(30px,9vw,40px)}}
+/* menu do telemóvel: o botão "Criar convite" não herda o alinhamento pela linha de base dos links grandes */
+.ovs-sheet a.ovs-btn{align-items:center;justify-content:center;font-size:15px;letter-spacing:0;gap:10px;align-self:flex-start;margin-top:14px}
+
+/* destaques do topo: Inter em maiúsculas espaçadas, como os botões da marca */
+.ovs-logos .ovs-logo{font-family:var(--ovs-sans);font-size:clamp(11.5px,.85vw,12.5px);font-weight:500;text-transform:uppercase;letter-spacing:2px;gap:10px}
+.ovs-logos .ovs-logo .ovs-svg{height:18px}
+.ovs-logos .ovs-logo-row{column-gap:clamp(22px,2.6vw,36px)}
+
+/* header: sem os traços de cada lado da logo */
+.ovs-nav .ovs-brand::before,.ovs-nav .ovs-brand::after{display:none}
+
+/* logo do header: só o símbolo, grande; ao fazer scroll encolhe para caber na barra.
+   A barra e o símbolo mudam ao mesmo tempo, com a mesma duração e a mesma curva. */
+.ovs-root{--ovs-nav-t:.6s cubic-bezier(.22,1,.36,1)}
+.ovs-nav-in,.ovs-nav-in .ovs-links,.ovs-nav-in .ovs-links a{transition:background var(--ovs-nav-t),border-color var(--ovs-nav-t),box-shadow var(--ovs-nav-t),color var(--ovs-nav-t),opacity var(--ovs-nav-t)}
+.ovs-nav .ovs-brand{gap:0;padding:0 18px;margin:-5px 0;align-self:center}
+.ovs-nav .ovs-brand .ovs-brandmark{--s:1;--r:0deg;width:70px;height:70px;transform:scale(var(--s)) rotate(var(--r));transform-origin:50% 50%;transition:transform var(--ovs-nav-t),filter var(--ovs-nav-t);will-change:transform}
+.ovs-nav .ovs-brand:hover .ovs-brandmark{--r:-6deg}
+.ovs-root[data-solid] .ovs-nav .ovs-brand .ovs-brandmark{--s:.743}
+.ovs-root[data-photo]:not([data-solid]):not([data-menu]) .ovs-nav .ovs-brandmark{filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+@media (max-width:400px){.ovs-nav .ovs-brand .ovs-brandmark{width:58px;height:58px}.ovs-root[data-solid] .ovs-nav .ovs-brand .ovs-brandmark{--s:.828}}
+@media (prefers-reduced-motion:reduce){.ovs-nav-in,.ovs-nav-in .ovs-links,.ovs-nav-in .ovs-links a,.ovs-nav .ovs-brand .ovs-brandmark{transition:none}.ovs-nav .ovs-brand:hover .ovs-brandmark{--r:0deg}}
+
+/* topo: símbolo e nome da marca antes da frase principal */
+.ovs-hero-marca{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 clamp(18px,2.4vw,30px)}
+.ovs-hero-marca-ico{width:clamp(56px,5vw,76px);height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.ovs-hero-marca span{font-family:var(--font-lamoric),Georgia,serif;font-weight:400;font-size:clamp(20px,1.9vw,28px);letter-spacing:.18em;line-height:1;padding-top:.12em;padding-left:.18em}
+
+/* header: botão "Criar convite" (components/ui/get-started-button.tsx); no telemóvel fica só no menu */
+@media (max-width:560px){.ovs-nav-criar{display:none}}
+/* equilíbrio do header: o grupo da direita fica com a mesma largura do da esquerda */
+@media (min-width:1321px){.ovs-nav-end .ovs-nav-criar{min-width:214px}}
+/* contorno do grupo de ligações mais visível sobre o vídeo, para ler a mesma altura do botão "Criar convite" */
+.ovs-root[data-photo]:not([data-solid]):not([data-menu]) .ovs-links{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+/* abaixo de 1320px os vizinhos do botão são os botões redondos (42px): o botão acompanha essa altura */
+@media (max-width:1320px){.ovs-nav-end .ovs-nav-criar{height:42px}}
+
+/* telemóvel: ao fazer scroll não aparece a barra; só o menu e o tema ganham um círculo próprio e a logo fica sozinha */
+@media (max-width:640px){
+  .ovs-nav-in,.ovs-root[data-scheme="dark"] .ovs-nav-in,.ovs-root[data-solid] .ovs-nav-in,.ovs-root[data-menu] .ovs-nav-in{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .ovs-nav-start .ovs-burger,.ovs-nav-start .ovs-tema-btn{width:46px;height:46px;border-radius:50%;border:1px solid transparent;transition:background var(--ovs-nav-t),border-color var(--ovs-nav-t),box-shadow var(--ovs-nav-t)}
+  .ovs-root:is([data-solid],[data-menu]) .ovs-nav-start :is(.ovs-burger,.ovs-tema-btn){background:color-mix(in oklab,var(--ovs-paper) 72%,transparent);border-color:var(--ovs-line);box-shadow:0 10px 30px -16px rgba(10,20,8,.4);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+  .ovs-root[data-scheme="dark"]:is([data-solid],[data-menu]) .ovs-nav-start :is(.ovs-burger,.ovs-tema-btn){background:rgba(8,14,30,.5);border-color:rgba(255,255,255,.14)}
+}
+
+/* ---------- menu do telemóvel e tablet ---------- */
+/* ícone: duas linhas de comprimentos diferentes que se cruzam num X ao abrir */
+.ovs-burger{gap:6px;align-items:flex-start;padding-left:12px}
+.ovs-burger span{height:1.7px;transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1)}
+.ovs-burger span:first-child{width:20px}
+.ovs-burger span:last-child{width:13px}
+.ovs-burger:hover span:last-child{width:20px}
+.ovs-burger[aria-expanded="true"] span{width:20px}
+.ovs-burger[aria-expanded="true"] span:first-child{transform:translateY(3.85px) rotate(45deg)}
+.ovs-burger[aria-expanded="true"] span:last-child{transform:translateY(-3.85px) rotate(-45deg)}
+
+/* painel: lista com linhas finas, número dourado e seta; conta e botão de criar em baixo; contactos no fim */
+.ovs-sheet{padding:104px 24px 32px;gap:0;overflow-y:auto}
+.ovs-sheet-nav{display:flex;flex-direction:column;border-top:1px solid var(--ovs-line)}
+.ovs-sheet .ovs-sheet-link{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:6px;padding:13px 2px;border-bottom:1px solid var(--ovs-line);font-size:clamp(26px,7.4vw,40px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
+.ovs-sheet .ovs-sheet-link .ovs-sheet-n{font-size:12px;font-weight:500;letter-spacing:.04em;color:#7d5f26;font-variant-numeric:tabular-nums}
+.ovs-root[data-scheme="dark"] .ovs-sheet .ovs-sheet-link .ovs-sheet-n{color:#E2C688}
+.ovs-sheet .ovs-sheet-link .ovs-arrow{width:18px;height:18px;opacity:.35;transform:translateX(-4px);transition:opacity .3s,transform .4s cubic-bezier(.22,1,.36,1)}
+.ovs-sheet .ovs-sheet-link:hover .ovs-arrow,.ovs-sheet .ovs-sheet-link:focus-visible .ovs-arrow,.ovs-sheet .ovs-sheet-link[data-on] .ovs-arrow{opacity:1;transform:none}
+.ovs-sheet .ovs-sheet-link[data-on] .ovs-sheet-t{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
+.ovs-sheet-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:26px;animation:ovs-in .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
+.ovs-sheet .ovs-sheet-acoes a{animation:none}
+.ovs-sheet .ovs-sheet-conta{display:inline-flex;align-items:center;gap:9px;height:45px;padding:0 18px 0 14px;margin:0;border-radius:999px;border:1px solid var(--ovs-line);font-size:15px !important;font-weight:550;letter-spacing:0 !important;text-decoration:none;transition:background .3s,border-color .3s}
+.ovs-sheet .ovs-sheet-conta .ovs-svg{width:19px;height:19px}
+.ovs-sheet .ovs-sheet-conta:hover{background:color-mix(in oklab,currentColor 6%,transparent);border-color:color-mix(in oklab,currentColor 35%,transparent)}
+.ovs-sheet .ovs-sheet-criar{display:inline-flex;align-items:center;gap:8px;animation:none;border-color:var(--ovs-ink) !important;background:var(--ovs-ink) !important;color:var(--ovs-paper) !important;font-size:15px !important;letter-spacing:-.01em !important}
+.ovs-sheet-contacto{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:auto;padding-top:28px;font-size:13.5px;color:var(--ovs-ink2);animation:ovs-in .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
+.ovs-sheet .ovs-sheet-contacto a{font-size:inherit;font-weight:500;letter-spacing:0;animation:none;text-decoration:underline;text-decoration-color:color-mix(in oklab,currentColor 35%,transparent);text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.ovs-sheet-acoes,.ovs-sheet-contacto{animation:none}.ovs-burger span,.ovs-sheet .ovs-sheet-link .ovs-arrow{transition:none}}
+
+/* ---------- botão "A minha conta" no header: sem fundo, como o do tema; fundo só ao passar o rato e cheio na página da conta ---------- */
+.ovs-nav .ovs-conta-btn{transition:background .3s}
+.ovs-nav .ovs-conta-btn:hover{background:color-mix(in oklab,currentColor 12%,transparent)}
+.ovs-nav .ovs-conta-btn .ovs-svg{width:18px;height:18px;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.ovs-nav .ovs-conta-btn:hover .ovs-svg{transform:translateY(-1px) scale(1.06)}
+.ovs-nav .ovs-conta-btn[data-on]{background:currentColor}
+.ovs-nav .ovs-conta-btn[data-on] .ovs-svg{color:var(--ovs-paper)}
+.ovs-root[data-photo]:not([data-solid]):not([data-menu]) .ovs-nav .ovs-conta-btn[data-on] .ovs-svg{color:#10150d}
+@media (prefers-reduced-motion:reduce){.ovs-nav .ovs-conta-btn .ovs-svg{transition:none}.ovs-nav .ovs-conta-btn:hover .ovs-svg{transform:none}}
+.ovs-sheet .ovs-sheet-link .ovs-sheet-t,.ovs-sheet .ovs-sheet-criar span{font-size:inherit;letter-spacing:inherit;color:inherit}
+.ovs-sheet-acoes{flex-direction:column;align-items:stretch;gap:10px;max-width:420px}
+.ovs-sheet .ovs-sheet-conta,.ovs-sheet .ovs-sheet-criar{justify-content:center;width:100%;height:48px}
+
+/* topo: palavra que muda em Poppins, sem condensar; as letras entram e saem por uma máscara */
+.ovs-hero .ovs-morph{font-family:var(--font-poppins),var(--ovs-sans);font-weight:500;letter-spacing:-.035em;perspective:none;clip-path:inset(-.25em -.5em -.12em -.5em)}
+.ovs-hero .ovs-morph-word{transform:none}
+.ovs-hero .ovs-ch{transform-origin:50% 100%}
+/* os destaques não são clicáveis: sem o efeito de esbater os outros ao passar o rato */
+.ovs-logos:hover .ovs-logo{opacity:1}
+
+/* ---------- desenhos dos modelos (InviteMock): ornamentos e variantes por layout ---------- */
+.ovs-invite-deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.ovs-invite-folha .ovs-invite-arco{position:relative;z-index:1}
+.ovs-invite-deco .iv-petala{fill:var(--iv-flor);opacity:.55}
+.ovs-invite-deco .iv-miolo{fill:color-mix(in oklab,var(--iv-flor) 55%,#5b3a1c)}
+.ovs-invite-deco .iv-botao{fill:var(--iv-flor);opacity:.8}
+.ovs-invite-deco .iv-folha{fill:color-mix(in oklab,#7d8f62 70%,var(--iv-flor));opacity:.75}
+.ovs-invite-deco .iv-caule{fill:none;stroke:color-mix(in oklab,#6f7f55 70%,var(--iv-flor));stroke-width:.7;stroke-linecap:round}
+.ovs-invite-deco .iv-bagas circle{fill:var(--iv-flor)}
+.ovs-invite-deco .iv-linha{fill:none;stroke:var(--iv-moldura);stroke-width:.7;stroke-linecap:round}
+.ovs-invite-deco .iv-ponto{fill:var(--iv-moldura)}
+
+/* arco com flores: o arco fica mais estreito para as flores respirarem */
+.ovs-invite[data-layout="arco-flores"] .ovs-invite-arco{margin:6% 8%;height:88%}
+
+/* arco recortado: painel claro em arco sobre o fundo, sem linha dupla */
+.ovs-invite[data-layout="recorte"] .ovs-invite-arco{background:rgba(255,255,255,.78);border:0;outline:0;margin-right:14%;height:100%;box-shadow:6px 0 0 -2px rgba(255,255,255,.45)}
+
+/* monograma: iniciais grandes e muito suaves por trás dos nomes */
+.ovs-invite-deco .iv-monograma{font-family:var(--ovs-serif);font-size:62px;fill:var(--iv-nome);opacity:.1}
+.ovs-invite[data-layout="monograma"] .ovs-invite-arco{outline:0}
+
+/* mármore: veios dourados, sem arco */
+.ovs-invite[data-layout="marmore"]{background:radial-gradient(120% 80% at 20% 10%,#fff 0,transparent 60%),radial-gradient(100% 70% at 90% 90%,color-mix(in oklab,var(--iv-flor) 22%,transparent) 0,transparent 70%),var(--iv-fundo)}
+.ovs-invite-deco .iv-veios path{fill:none;stroke:var(--iv-flor);stroke-width:1.1;opacity:.75}
+.ovs-invite-deco .iv-veios .iv-veio-fino{stroke-width:.5;opacity:.5}
+.ovs-invite[data-layout="marmore"] .ovs-invite-arco{border:0;outline:0;border-radius:6px}
+.ovs-invite[data-layout="marmore"] .ovs-invite-nomes{font-size:27px}
+
+/* moldura: retângulo duplo dourado com cantos */
+.ovs-invite[data-layout="moldura"] .ovs-invite-arco{border-radius:2px;outline-offset:-5px;margin:2%;height:96%}
+
+/* acrílico: placa translúcida sobre um fundo desfocado */
+.ovs-invite[data-layout="acrilico"]{background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.42) 55%,rgba(255,255,255,.68)),linear-gradient(200deg,#d8dde0,#f4efe9);box-shadow:0 40px 80px -30px rgba(10,20,8,.4),inset 0 0 0 1px rgba(255,255,255,.9),inset 0 0 0 2px rgba(0,0,0,.05);border-radius:10px}
+.ovs-invite-deco .iv-brilho{fill:#fff;opacity:.35}
+.ovs-invite[data-layout="acrilico"] .ovs-invite-arco{border:0;outline:1px solid rgba(255,255,255,.9);outline-offset:-4px;border-radius:6px}
+.ovs-invite[data-layout="acrilico"] .ovs-invite-selo{display:none}
+
+/* faixa: tecido a atravessar o cartão, com o selo por cima */
+.ovs-invite-deco .iv-faixa{fill:color-mix(in oklab,var(--iv-fundo) 70%,#fff);opacity:.92}
+.ovs-invite-deco .iv-faixa-dobra{fill:none;stroke:var(--iv-moldura);stroke-width:.5;opacity:.6}
+.ovs-invite[data-layout="faixa"] .ovs-invite-arco{border:0;outline:0;padding:10% 8% 22%;gap:7%}
+.ovs-invite[data-layout="faixa"] .ovs-invite-selo{bottom:auto;top:calc(91.4% - 17px);z-index:2;--iv-moldura:var(--iv-flor)}
+.ovs-invite-xl[data-layout="faixa"] .ovs-invite-selo{top:calc(91.4% - 26px)}
+
+/* onda e papel artesanal: o papel tem recorte próprio (clip-path), com sombra por filtro */
+.ovs-invite:is([data-layout="onda"],[data-layout="deckle"]){background:transparent;box-shadow:none;filter:drop-shadow(0 22px 26px rgba(10,20,8,.28))}
+.ovs-invite-papel{position:absolute;inset:0;background:var(--iv-fundo);border-radius:inherit}
+.ovs-invite-papel-tras{inset:-3% 3% 3% -3%;background:color-mix(in oklab,var(--iv-flor) 40%,var(--iv-fundo));z-index:-1;transform:rotate(-3deg)}
+.ovs-invite[data-layout="onda"] .ovs-invite-arco{border-radius:44% 44% 10px 10px/30% 30% 10px 10px;outline:0}
+.ovs-invite[data-layout="deckle"]{background:transparent}
+.ovs-invite[data-layout="deckle"] .ovs-invite-papel{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.5),transparent 60%),var(--iv-fundo)}
+.ovs-invite[data-layout="deckle"] .ovs-invite-arco{border:0;outline:0}
+
+/* ---------- coleção: texto, ligações por formato, filtro e etiqueta de formato ---------- */
+.ovs-work-text{max-width:520px;margin-top:18px;color:var(--ovs-ink2);font-size:16px;line-height:1.6}
+.ovs-work-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.ovs-work-link,.ovs-filtro-b{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 18px;border-radius:999px;border:1px solid color-mix(in oklab,currentColor 22%,transparent);font-size:14px;font-weight:500;transition:background .25s,color .25s,border-color .25s}
+.ovs-work-link .ovs-svg,.ovs-work-link svg{width:14px;height:14px;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.ovs-work-link:hover{background:var(--ovs-ink);color:var(--ovs-paper);border-color:var(--ovs-ink)}
+.ovs-work-link:hover svg{transform:translateX(3px)}
+.ovs-filtro-n{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;border-radius:999px;background:color-mix(in oklab,currentColor 10%,transparent);font-size:12px;font-variant-numeric:tabular-nums}
+.ovs-filtro{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:clamp(26px,3vw,40px)}
+.ovs-filtro-b{cursor:pointer;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:500}
+.ovs-filtro-b:hover{border-color:currentColor}
+.ovs-filtro-b[aria-pressed="true"]{background:var(--ovs-ink);color:var(--ovs-paper);border-color:var(--ovs-ink)}
+.ovs-filtro-b:focus-visible,.ovs-work-link:focus-visible{outline:2px solid var(--ovs-ink);outline-offset:3px}
+.ovs-card-art{position:relative}
+.ovs-card-formato{position:absolute;top:16px;left:16px;z-index:3;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.88);color:#2E1418;font-size:11.5px;font-weight:600;letter-spacing:.02em;backdrop-filter:blur(6px);box-shadow:0 2px 10px -4px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:reduce){.ovs-work-link,.ovs-filtro-b,.ovs-work-link svg{transition:none}}
+
+/* afinações dos desenhos */
+.ovs-invite-deco .iv-veios path{opacity:.45}
+.ovs-invite-deco .iv-veios .iv-veio-fino{opacity:.35}
+.ovs-invite[data-layout="recorte"] .ovs-invite-arco{margin-right:9%}
+
+/* ---------- folha do convite e cartões em ecrã cheio ---------- */
+/* por omissão a folha ocupa o convite todo (igual ao desenho anterior) */
+.ovs-invite-folha{position:absolute;inset:0;padding:inherit;border-radius:inherit}
+/* nos cartões da coleção o convite ocupa o cartão inteiro: o papel é o fundo e a folha fica ao centro */
+.ovs-card .ovs-card-art{padding:0}
+.ovs-card .ovs-card-art .ovs-invite[data-mock]{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;padding:0;border-radius:0;box-shadow:none;filter:none;display:flex;align-items:center;justify-content:center;transform:none}
+.ovs-card .ovs-card-art .ovs-invite-folha{position:relative;inset:auto;height:88%;width:auto;aspect-ratio:5/7;max-width:92%;padding:14px;border-radius:14px}
+.ovs-card .ovs-card-art .ovs-invite:is([data-layout="onda"],[data-layout="deckle"]){background:color-mix(in oklab,var(--iv-fundo) 78%,var(--iv-flor))}
+.ovs-card .ovs-card-art .ovs-invite:is([data-layout="onda"],[data-layout="deckle"]) .ovs-invite-folha{filter:drop-shadow(0 18px 22px rgba(10,20,8,.22))}
+.ovs-card .ovs-card-art .ovs-invite[data-layout="faixa"] .ovs-invite-deco{overflow:visible}
+.ovs-card-sun{z-index:2;mix-blend-mode:soft-light}
+.ovs-invite-deco .iv-so-cheio{display:none}
+.ovs-card .ovs-card-art .ovs-invite-deco .iv-so-cheio{display:inline}
+@media (max-width:820px){.ovs-card .ovs-card-art{min-height:clamp(420px,118vw,520px)}}
+
+/* letra dos nomes escolhida no editor (por omissão, a do modelo) */
+.ovs-invite-nomes{font-family:var(--iv-letra,var(--ovs-serif));font-style:var(--iv-estilo,italic)}
+.ovs-invite-nomes{overflow-wrap:anywhere}
+
+/* =====================================================================
+   Pré-visualização do convite (ConvitePrevia): janela por cima do /criar
+   O convite usa as cores do modelo (--cv-*); a moldura da janela usa as da marca.
+   ===================================================================== */
+.ovs-previa{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px clamp(12px,3vw,32px) 22px;background:color-mix(in oklab,var(--ovs-paper) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:ovs-previa-in .35s cubic-bezier(.22,1,.36,1)}
+@keyframes ovs-previa-in{from{opacity:0}to{opacity:1}}
+.ovs-previa-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:min(100%,460px)}
+.ovs-previa-t{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.ovs-previa-nota{font-size:13px;color:var(--ovs-ink2);line-height:1.45;margin-top:2px}
+.ovs-previa-x{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--ovs-line);background:var(--ovs-card);color:var(--ovs-ink);transition:border-color .25s}
+.ovs-previa-x:hover{border-color:var(--ovs-ink)}
+.ovs-previa-x:focus-visible{outline:2px solid var(--ovs-ink);outline-offset:3px}
+/* o "telemóvel": largura de ecrã de telemóvel, com scroll próprio */
+.ovs-previa-ecra{position:relative;flex:1;min-height:0;width:min(100%,430px);overflow-y:auto;overscroll-behavior:contain;border-radius:34px;background:var(--cv-fundo);color:color-mix(in oklab,var(--cv-nome) 78%,#1b1214);box-shadow:0 40px 90px -40px rgba(10,20,8,.55),0 0 0 1px rgba(0,0,0,.06),0 0 0 8px color-mix(in oklab,var(--ovs-card) 92%,transparent),0 0 0 9px var(--ovs-line);font-family:var(--ovs-sans);text-align:center;scrollbar-width:thin}
+.ovs-previa-ecra[data-formato="impresso"]{background:radial-gradient(120% 80% at 50% 0%,#fff,color-mix(in oklab,var(--cv-fundo) 70%,#d9d2c6))}
+@media (max-width:560px){.ovs-previa{padding:10px 10px 12px;gap:10px}.ovs-previa-ecra{border-radius:24px;box-shadow:0 0 0 1px var(--ovs-line)}}
+
+/* ——— entrada: envelope com selo ——— */
+.cv-entrada{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:48px 24px 56px;position:relative}
+.cv-saudacao{font-family:var(--cv-letra);font-style:var(--cv-estilo);font-size:34px;line-height:1.1;color:var(--cv-nome)}
+.cv-lugares{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;opacity:.85;margin-bottom:26px}
+.cv-env{position:relative;width:min(84%,300px);aspect-ratio:1.42;perspective:900px}
+.cv-env-corpo{position:absolute;inset:0;border-radius:6px;background:linear-gradient(180deg,color-mix(in oklab,var(--cv-fundo) 70%,#fff),color-mix(in oklab,var(--cv-fundo) 88%,#b8a98f));box-shadow:0 26px 40px -22px rgba(30,20,10,.5),inset 0 0 0 1px color-mix(in oklab,var(--cv-moldura) 40%,transparent);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);z-index:2}
+.cv-env-aba{position:absolute;left:0;right:0;top:0;height:58%;background:color-mix(in oklab,var(--cv-fundo) 82%,#c9bba2);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .7s cubic-bezier(.6,0,.3,1),z-index 0s .35s;z-index:3;filter:drop-shadow(0 4px 4px rgba(30,20,10,.15))}
+.cv-env-carta{position:absolute;left:7%;right:7%;top:6%;bottom:8%;display:grid;place-items:center;border-radius:4px;background:#fffdf8;box-shadow:0 0 0 1px color-mix(in oklab,var(--cv-moldura) 50%,transparent);transition:transform .7s cubic-bezier(.22,1,.36,1) .45s;z-index:1}
+.cv-env-carta-nomes{font-family:var(--cv-letra);font-style:var(--cv-estilo);font-size:20px;color:var(--cv-nome);padding:0 10px}
+.cv-env-carta-nomes em{color:var(--cv-moldura)}
+.cv-entrada[data-estado="abrir"] .cv-env-aba{transform:rotateX(180deg);z-index:0}
+.cv-entrada[data-estado="abrir"] .cv-env-carta{transform:translateY(-58%)}
+.cv-entrada[data-estado="abrir"] .cv-selo{opacity:0;transform:scale(.6)}
+.cv-selo{position:relative;z-index:4;display:grid;place-items:center;width:64px;height:64px;margin-top:-72px;margin-bottom:22px;border-radius:50%;color:color-mix(in oklab,var(--cv-moldura) 30%,#fff);background:radial-gradient(circle at 35% 30%,color-mix(in oklab,var(--cv-moldura) 65%,#fff),var(--cv-moldura) 55%,color-mix(in oklab,var(--cv-moldura) 55%,#000));box-shadow:0 6px 14px rgba(0,0,0,.28),inset 0 0 0 4px color-mix(in oklab,var(--cv-moldura) 80%,#000);cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s}
+.cv-selo:hover{transform:scale(1.06)}
+.cv-selo:focus-visible{outline:2px solid var(--cv-nome);outline-offset:5px}
+.cv-selo-i{font-family:var(--font-cormorant),var(--ovs-serif);font-size:20px;letter-spacing:.04em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.cv-dica{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.8;animation:cv-pulso 2.4s ease-in-out infinite}
+@keyframes cv-pulso{50%{opacity:.45}}
+
+/* ——— convite ——— */
+.cv-convite{padding:34px 22px 90px;animation:ovs-previa-in .6s ease}
+.cv-capa{display:flex;flex-direction:column;align-items:center;gap:22px}
+.cv-foto{position:relative;width:min(82%,300px);aspect-ratio:4/5;border-radius:999px 999px 14px 14px;overflow:hidden;box-shadow:0 0 0 1px var(--cv-moldura),0 0 0 6px var(--cv-fundo),0 0 0 7px color-mix(in oklab,var(--cv-moldura) 50%,transparent)}
+.cv-foto img{object-fit:cover}
+.cv-cartao{display:flex;justify-content:center;width:100%}
+.cv-cartao .ovs-invite{width:min(100%,330px)}
+.cv-bloco{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:40px;padding-top:34px;border-top:1px solid color-mix(in oklab,var(--cv-moldura) 45%,transparent);font-size:15.5px;line-height:1.6}
+.cv-h{font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:var(--cv-nome)}
+.cv-texto p{font-family:var(--font-cormorant),var(--ovs-serif);font-style:italic;font-size:21px;line-height:1.45;white-space:pre-line;max-width:32ch}
+.cv-contagem{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:320px}
+.cv-contagem div{display:flex;flex-direction:column-reverse;gap:2px;padding:14px 6px;border:1px solid color-mix(in oklab,var(--cv-moldura) 55%,transparent);border-radius:999px 999px 12px 12px}
+.cv-contagem dd{font-family:var(--font-cormorant),var(--ovs-serif);font-size:34px;line-height:1;color:var(--cv-nome);font-variant-numeric:tabular-nums}
+.cv-contagem dt{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
+.cv-prog{display:flex;flex-direction:column;width:100%;max-width:320px;text-align:left}
+.cv-prog li{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:11px 0;border-bottom:1px dashed color-mix(in oklab,var(--cv-moldura) 45%,transparent)}
+.cv-prog li:last-child{border-bottom:0}
+.cv-prog b{font-family:var(--font-cormorant),var(--ovs-serif);font-size:19px;font-weight:500;color:var(--cv-nome)}
+.cv-locais{display:grid;gap:12px;width:100%}
+.cv-local{padding:18px 16px;border-radius:18px;background:color-mix(in oklab,var(--cv-fundo) 60%,#fff);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--cv-moldura) 40%,transparent)}
+.cv-local-t{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase}
+.cv-local-n{font-family:var(--font-cormorant),var(--ovs-serif);font-size:23px;line-height:1.2;color:var(--cv-nome);margin-top:4px}
+.cv-local-m{font-size:14px;opacity:.9}
+.cv-local-b{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.cv-local-b button,.cv-escolha button,.cv-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid color-mix(in oklab,var(--cv-moldura) 70%,transparent);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background .25s,color .25s}
+.cv-local-b button:hover,.cv-escolha button:hover{background:color-mix(in oklab,var(--cv-moldura) 16%,transparent)}
+.cv-escolha button[aria-pressed="true"],.cv-btn{background:var(--cv-nome);border-color:var(--cv-nome);color:var(--cv-fundo)}
+.cv-btn:disabled{opacity:.45;cursor:not-allowed}
+.cv-btn-linha{background:transparent;color:inherit;border-color:color-mix(in oklab,var(--cv-moldura) 70%,transparent)}
+.cv-local-b button:focus-visible,.cv-escolha button:focus-visible,.cv-btn:focus-visible,.cv-form input:focus-visible,.cv-form textarea:focus-visible{outline:2px solid var(--cv-nome);outline-offset:2px}
+.cv-nota{min-height:1.2em;font-size:13px;opacity:.85;max-width:34ch}
+.cv-form{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;max-width:330px;text-align:left}
+.cv-form fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cv-form legend,.cv-form label{font-size:13px;font-weight:600;margin-top:6px}
+.cv-form legend{margin-bottom:8px}
+.cv-escolha{display:flex;flex-wrap:wrap;gap:8px}
+.cv-escolha button{flex:1;letter-spacing:.04em;text-transform:none;font-size:14px}
+.cv-form input,.cv-form textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in oklab,var(--cv-moldura) 55%,transparent);background:color-mix(in oklab,var(--cv-fundo) 50%,#fff);color:inherit;font:inherit;font-size:16px}
+.cv-form .cv-btn{margin-top:10px;min-height:50px}
+.cv-obrigado{font-family:var(--cv-letra);font-style:var(--cv-estilo);font-size:26px;line-height:1.25;color:var(--cv-nome)}
+.cv-fim{margin-top:46px;padding-top:30px;border-top:1px solid color-mix(in oklab,var(--cv-moldura) 45%,transparent)}
+.cv-fim-nomes{font-family:var(--cv-letra);font-style:var(--cv-estilo);font-size:28px;color:var(--cv-nome)}
+.cv-fim-nomes em{color:var(--cv-moldura)}
+.cv-fim-marca{margin-top:10px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.75}
+.cv-musica{position:sticky;bottom:16px;float:right;margin:-62px 16px 0 0;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--cv-nome);color:var(--cv-fundo);box-shadow:0 8px 20px -8px rgba(0,0,0,.4);z-index:5}
+.cv-musica:focus-visible{outline:2px solid var(--cv-nome);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.ovs-previa,.cv-convite{animation:none}.cv-dica{animation:none}.cv-env-aba,.cv-env-carta,.cv-selo{transition:none}}
+
+/* ——— editor (/criar): personalização e pré-visualização ——— */
+.ovs-cores{display:flex;flex-wrap:wrap;gap:10px}
+.ovs-cor{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 8px;border-radius:999px;border:1px solid var(--ovs-line);background:var(--ovs-card);font-size:14px;font-weight:500;cursor:pointer;transition:border-color .25s}
+.ovs-cor:hover{border-color:var(--ovs-ink)}
+.ovs-cor input{position:absolute;opacity:0;pointer-events:none}
+.ovs-cor i{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.ovs-cor:has(input:checked){border-color:var(--ovs-ink);box-shadow:0 0 0 1px var(--ovs-ink)}
+.ovs-cor:has(input:focus-visible){outline:2px solid var(--ovs-ink);outline-offset:3px}
+.ovs-letra-ex{font-size:19px;line-height:1}
+.ovs-seccoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.ovs-foto{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ovs-foto-mini{position:relative;width:64px;height:80px;border-radius:999px 999px 8px 8px;overflow:hidden;box-shadow:0 0 0 1px var(--ovs-line)}
+.ovs-foto-mini img{object-fit:cover}
+.ovs-btn-sm{height:38px;padding:0 14px;font-size:13.5px}
+.ovs-aside-previa{width:100%}
+.ovs-rascunho{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--ovs-ink2)}
+.ovs-rascunho button{text-decoration:underline;text-underline-offset:3px;color:var(--ovs-ink2)}
+.ovs-rascunho button:hover{color:var(--ovs-ink)}
+.ovs-opcao-link{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:13.5px}
+@media (max-width:640px){.ovs-seccoes{grid-template-columns:1fr}}

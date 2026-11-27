@@ -1,58 +1,43 @@
 "use client"
 
 // Fluxo para criar o convite: formato (digital ou impresso) → modelo → detalhes
-// (quantidade e portes, ou plano e música) → informações do casamento → resumo.
-// Ainda não grava nada: o pedido segue por email até haver back-end e pagamentos.
+// (quantidade e portes, ou plano e música) → personalizar (informações, cores, letra,
+// secções e fotografia, com o convite a mudar ao vivo) → resumo.
+// A pré-visualização abre por cima da página (ConvitePrevia); nada sai do /criar.
+// Ainda não grava no servidor: o rascunho fica no browser e o pedido segue por email
+// até haver back-end e pagamentos.
 import * as React from "react"
-import Link from "next/link"
+import Image from "next/image"
 import type { CSSProperties } from "react"
 import { pt } from "@/content/pt"
-import { modelos, type Modelo } from "@/data/modelos"
+import { modelos, temFormato as modeloTemFormato, type Modelo } from "@/data/modelos"
 import { getEstilo, estilos } from "@/data/estilos"
 import { origemEnvio, zonaDoCodigoPostal } from "@/data/portes"
 import { planosCasamento, type Plano } from "@/data/planos"
 import { musicas, musicaPropriaMaxMB } from "@/data/musicas"
 import { calcularImpresso, euros } from "@/lib/impresso"
 import { InviteMock } from "@/components/ovs/InviteMock"
+import ConvitePrevia from "@/components/ovs/ConvitePrevia"
+import { coresDestaque, fotoMaxMB, letras, seccoes, type SeccaoId } from "@/data/personalizar"
+import {
+  comExemplo,
+  estiloConvite,
+  infoVazia,
+  personalizacaoInicial,
+  type InfoConvite,
+  type Personalizacao,
+} from "@/lib/convite"
 
 const T = pt.site.paginas.criar
+const P = T.personalizar
 
 type Formato = "digital" | "impresso"
 type TipoMusica = "biblioteca" | "propria" | "nenhuma"
 
-type Info = {
-  nome1: string
-  nome2: string
-  data: string
-  hora: string
-  cerimoniaLocal: string
-  cerimoniaMorada: string
-  copoLocal: string
-  copoMorada: string
-  texto: string
-  rsvpData: string
-  rsvpContacto: string
-  programa: string
-  dress: string
-  alojamento: string
-}
+type Info = InfoConvite
 
-const infoVazia: Info = {
-  nome1: "",
-  nome2: "",
-  data: "",
-  hora: "",
-  cerimoniaLocal: "",
-  cerimoniaMorada: "",
-  copoLocal: "",
-  copoMorada: "",
-  texto: "",
-  rsvpData: "",
-  rsvpContacto: "",
-  programa: "",
-  dress: "",
-  alojamento: "",
-}
+/** Chave do rascunho no browser (localStorage). Mudar o sufixo se o formato dos dados mudar. */
+const CHAVE_RASCUNHO = "va-criar-rascunho-v1"
 
 const obrigatorios: (keyof Info)[] = ["nome1", "nome2", "data", "hora", "cerimoniaLocal"]
 const quantidadesRapidas = [50, 80, 100, 150, 200]
@@ -81,25 +66,95 @@ export default function CriarConvite() {
   const [direitos, setDireitos] = React.useState(false)
   const [tocarAoAbrir, setTocarAoAbrir] = React.useState(true)
   const [info, setInfo] = React.useState<Info>(infoVazia)
+  const [pers, setPers] = React.useState<Personalizacao>(personalizacaoInicial)
+  const [foto, setFoto] = React.useState<{ url?: string; nome?: string; erro?: string }>()
+  // pré-visualização aberta: com o modelo escolhido ("atual") ou com o exemplo de outro modelo
+  const [previa, setPrevia] = React.useState<{ slug: string; exemplo: boolean }>()
+  // só se grava o rascunho depois de o ler (senão o estado vazio inicial apagava-o)
+  const [pronto, setPronto] = React.useState(false)
   const tituloRef = React.useRef<HTMLHeadingElement>(null)
   const primeiraVez = React.useRef(true)
 
   // ?modelo=slug e ?formato=impresso vindos da página de um modelo ou de um link
   React.useEffect(() => {
+    // 1) rascunho guardado neste browser
+    let rPasso = 0
+    let rMax = 0
+    try {
+      const r = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? "null")
+      if (r && typeof r === "object") {
+        if (r.formato === "digital" || r.formato === "impresso") setFormato(r.formato)
+        if (typeof r.slug === "string" && modelos.some((m) => m.slug === r.slug)) setSlug(r.slug)
+        if (typeof r.quantidade === "string") setQuantidade(r.quantidade)
+        if (typeof r.cp === "string") setCp(r.cp)
+        if (planosCasamento.some((p) => p.id === r.planoId)) setPlanoId(r.planoId)
+        if (r.tipoMusica === "biblioteca" || r.tipoMusica === "propria" || r.tipoMusica === "nenhuma") setTipoMusica(r.tipoMusica)
+        if (typeof r.faixa === "string") setFaixa(r.faixa)
+        if (typeof r.tocarAoAbrir === "boolean") setTocarAoAbrir(r.tocarAoAbrir)
+        if (r.info && typeof r.info === "object") setInfo({ ...infoVazia, ...r.info })
+        if (r.pers && typeof r.pers === "object")
+          setPers({ ...personalizacaoInicial, ...r.pers, seccoes: { ...personalizacaoInicial.seccoes, ...r.pers.seccoes } })
+        rMax = Math.min(Number(r.maxPasso) || 0, totalPassos - 1)
+        rPasso = Math.min(Number(r.passo) || 0, rMax)
+      }
+    } catch {
+      // rascunho estragado: ignora-se
+    }
+    setPronto(true)
+    // 2) o link (?formato, ?modelo, ?plano) tem prioridade sobre o rascunho
     const q = new URLSearchParams(window.location.search)
     const p = planosCasamento.find((x) => x.id === q.get("plano"))
     const f = p ? "digital" : q.get("formato")
     const m = q.get("modelo")
     const temFormato = f === "digital" || f === "impresso"
-    const temModelo = !!m && modelos.some((x) => x.slug === m)
+    // o modelo só conta se existir no formato escolhido
+    const temModelo = !!m && modelos.some((x) => x.slug === m && (!temFormato || modeloTemFormato(x, f)))
     if (temFormato) setFormato(f)
     if (temModelo) setSlug(m)
     if (p) setPlanoId(p.id)
     // salta os passos que já vêm escolhidos no link
     const inicio = temFormato ? (temModelo ? 2 : 1) : 0
-    setPasso(inicio)
-    setMaxPasso(inicio)
+    setPasso(temFormato ? inicio : rPasso)
+    setMaxPasso(Math.max(inicio, rMax))
   }, [])
+
+  // guarda o rascunho a cada mudança (a fotografia não: fica só enquanto a página está aberta)
+  React.useEffect(() => {
+    if (!pronto) return
+    const r = { formato, slug, quantidade, cp, planoId, tipoMusica, faixa, tocarAoAbrir, info, pers, passo, maxPasso }
+    try {
+      localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(r))
+    } catch {
+      // sem espaço ou modo privado: o editor continua a funcionar
+    }
+  }, [pronto, formato, slug, quantidade, cp, planoId, tipoMusica, faixa, tocarAoAbrir, info, pers, passo, maxPasso])
+
+  // liberta a fotografia da memória quando é trocada ou a página fecha
+  React.useEffect(() => {
+    const url = foto?.url
+    return () => {
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [foto?.url])
+
+  const recomecar = () => {
+    if (!window.confirm(T.rascunho.confirmarRecomecar)) return
+    localStorage.removeItem(CHAVE_RASCUNHO)
+    setFormato(undefined)
+    setSlug(undefined)
+    setQuantidade("100")
+    setCp("")
+    setTipoMusica("biblioteca")
+    setFaixa(undefined)
+    setFicheiro(undefined)
+    setDireitos(false)
+    setTocarAoAbrir(true)
+    setInfo(infoVazia)
+    setPers(personalizacaoInicial)
+    setFoto(undefined)
+    setMaxPasso(0)
+    irPara(0)
+  }
 
   // ao mudar de passo, o foco vai para o título do passo (leitores de ecrã e teclado)
   React.useEffect(() => {
@@ -115,6 +170,11 @@ export default function CriarConvite() {
     if (window.scrollY > topo) window.scrollTo({ top: topo, behavior: reduzir ? "auto" : "smooth" })
   }, [passo])
 
+  // cada formato mostra só os seus modelos; se o modelo escolhido não existe no novo formato, limpa-se
+  const modelosDoFormato = formato ? modelos.filter((m) => modeloTemFormato(m, formato)) : modelos
+  React.useEffect(() => {
+    if (formato && slug && !modelos.some((m) => m.slug === slug && modeloTemFormato(m, formato))) setSlug(undefined)
+  }, [formato, slug])
   const modelo = modelos.find((m) => m.slug === slug)
   const plano = planosCasamento.find((p) => p.id === planoId)
   const q = Number.parseInt(quantidade, 10)
@@ -171,6 +231,14 @@ export default function CriarConvite() {
     setFicheiro({ nome: f.name })
   }
 
+  const escolherFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    if (!f.type.startsWith("image/")) return setFoto({ nome: f.name, erro: P.fotoTipo })
+    if (f.size > fotoMaxMB * 1024 * 1024) return setFoto({ nome: f.name, erro: P.fotoGrande(fotoMaxMB) })
+    setFoto({ url: URL.createObjectURL(f), nome: f.name })
+  }
+
   const textoMusica = () => {
     if (tipoMusica === "nenhuma") return T.digital.tipos.nenhuma
     const nome = tipoMusica === "biblioteca" ? musicas.find((m) => m.id === faixa)?.nome : ficheiro?.nome
@@ -196,6 +264,15 @@ export default function CriarConvite() {
     if (formato === "digital" && plano) {
       l.push([T.resumo.plano, `${plano.nome} · ${euros(plano.preco * 100)}`])
       l.push([T.resumo.musica, textoMusica()])
+    }
+    if (modelo && maxPasso >= 3) {
+      l.push([T.resumo.cor, P.cores[pers.cor]])
+      l.push([T.resumo.letra, P.letras[pers.letra]])
+      if (formato === "digital") {
+        const off = seccoes.filter((x) => !pers.seccoes[x]).map((x) => P.seccoesNomes[x])
+        if (off.length) l.push([T.resumo.seccoesDesligadas, off.join(", ")])
+        if (foto?.url) l.push([T.resumo.foto, T.resumo.fotoSim])
+      }
     }
     return l
   }
@@ -246,7 +323,7 @@ export default function CriarConvite() {
 
   const passoModelo = (
     <div className="ovs-opcoes ovs-opcoes-3">
-      {modelos.map((m) => (
+      {modelosDoFormato.map((m) => (
         <div key={m.slug} className="ovs-opcao ovs-opcao-modelo" data-on={slug === m.slug ? "" : undefined}>
           <div className="ovs-opcao-art" style={{ "--t1": m.cores.fundo, "--t2": m.cores.moldura } as CSSProperties}>
             <InviteMock modelo={m} />
@@ -262,10 +339,10 @@ export default function CriarConvite() {
               </span>
             ) : null}
           </button>
-          <Link className="ovs-opcao-link" href={`/modelos/${m.slug}`} target="_blank">
+          <button type="button" className="ovs-opcao-link" onClick={() => setPrevia({ slug: m.slug, exemplo: true })}>
             {T.modelo.ver}
             <span className="ovs-sr"> · {m.nome}</span>
-          </Link>
+          </button>
         </div>
       ))}
     </div>
@@ -430,6 +507,37 @@ export default function CriarConvite() {
     <div className="ovs-form">
       <p className="ovs-grupo-ajuda">{T.info.ajuda}</p>
       <fieldset className="ovs-grupo">
+        <legend>{P.cor}</legend>
+        <p className="ovs-grupo-ajuda">{P.corAjuda}</p>
+        <div className="ovs-cores" role="radiogroup" aria-label={P.cor}>
+          {coresDestaque.map((c) => (
+            <label
+              key={c.id}
+              className="ovs-cor"
+              style={{ "--c1": c.moldura ?? modelo?.cores.moldura, "--c2": c.nome ?? modelo?.cores.nome } as CSSProperties}
+            >
+              <input type="radio" name="cv-cor" checked={pers.cor === c.id} onChange={() => setPers((x) => ({ ...x, cor: c.id }))} />
+              <i aria-hidden="true" />
+              {P.cores[c.id]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="ovs-grupo">
+        <legend>{P.letra}</legend>
+        <div className="ovs-escolhas" role="radiogroup" aria-label={P.letra}>
+          {letras.map((l) => (
+            <label key={l.id} className="ovs-chip">
+              <input type="radio" name="cv-letra" checked={pers.letra === l.id} onChange={() => setPers((x) => ({ ...x, letra: l.id }))} />
+              <span className="ovs-letra-ex" style={{ fontFamily: l.familia, fontStyle: l.italico ? "italic" : "normal" }} aria-hidden="true">
+                Aa
+              </span>
+              {P.letras[l.id]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="ovs-grupo">
         <legend>{T.info.nomes}</legend>
         <div className="ovs-campos">
           <div className="ovs-campo">
@@ -538,7 +646,51 @@ export default function CriarConvite() {
               <input {...campo("alojamento")} />
             </div>
           </div>
+          <div className="ovs-campo">
+            <label htmlFor="cv-foto">{P.foto}</label>
+            <div className="ovs-foto">
+              {foto?.url ? (
+                <span className="ovs-foto-mini">
+                  <Image src={foto.url} alt="" fill sizes="64px" unoptimized />
+                </span>
+              ) : null}
+              <input
+                id="cv-foto"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={escolherFoto}
+                aria-describedby="cv-foto-ajuda"
+                aria-invalid={foto?.erro ? true : undefined}
+              />
+              {foto?.url ? (
+                <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm" onClick={() => setFoto(undefined)}>
+                  {P.fotoRemover}
+                </button>
+              ) : null}
+            </div>
+            <small id="cv-foto-ajuda" className={foto?.erro ? "ovs-erro" : undefined}>
+              {foto?.erro ?? P.fotoAjuda(fotoMaxMB)}
+            </small>
+          </div>
           <p className="ovs-grupo-ajuda">{T.info.fotos}</p>
+        </fieldset>
+      ) : null}
+      {formato === "digital" ? (
+        <fieldset className="ovs-grupo">
+          <legend>{P.seccoes}</legend>
+          <p className="ovs-grupo-ajuda">{P.seccoesAjuda}</p>
+          <div className="ovs-seccoes">
+            {seccoes.map((x: SeccaoId) => (
+              <label key={x} className="ovs-caixa">
+                <input
+                  type="checkbox"
+                  checked={pers.seccoes[x]}
+                  onChange={(e) => setPers((p) => ({ ...p, seccoes: { ...p.seccoes, [x]: e.target.checked } }))}
+                />
+                <span>{P.seccoesNomes[x]}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
       ) : null}
     </div>
@@ -582,6 +734,21 @@ export default function CriarConvite() {
       </p>
     </div>
   )
+
+  const estiloAtivo = modelo ? estiloConvite(modelo, pers) : undefined
+  const previaModelo = previa ? modelos.find((m) => m.slug === previa.slug) : undefined
+  const fecharPrevia = React.useCallback(() => setPrevia(undefined), [])
+  const musicaPrevia =
+    formato === "digital" && tipoMusica !== "nenhuma" && !previa?.exemplo
+      ? tipoMusica === "biblioteca"
+        ? (() => {
+            const m = musicas.find((x) => x.id === faixa)
+            return m ? { nome: m.nome, src: m.src, tocarAoAbrir } : undefined
+          })()
+        : ficheiro && !ficheiro.erro
+          ? { nome: ficheiro.nome, tocarAoAbrir }
+          : undefined
+      : undefined
 
   const conteudo = [passoFormato, passoModelo, formato === "impresso" ? passoImpresso : passoDigital, passoInfo, passoResumo][passo]
   const titulos = [T.formato.h, T.modelo.h, formato === "impresso" ? T.impresso.h : T.digital.h, T.info.h, T.resumo.h]
@@ -650,9 +817,14 @@ export default function CriarConvite() {
           <span>{T.resumo.aside}</span>
         </p>
         {modelo ? (
-          <div className="ovs-opcao-art ovs-aside-art" style={{ "--t1": modelo.cores.fundo, "--t2": modelo.cores.moldura } as CSSProperties}>
-            <InviteMock modelo={modelo} />
-          </div>
+          <>
+            <div className="ovs-opcao-art ovs-aside-art" style={{ "--t1": modelo.cores.fundo, "--t2": modelo.cores.moldura } as CSSProperties}>
+              <InviteMock modelo={modelo} dados={comExemplo(info, modelo)} estilo={estiloAtivo} />
+            </div>
+            <button type="button" className="ovs-btn ovs-btn-dark ovs-aside-previa" onClick={() => setPrevia({ slug: modelo.slug, exemplo: false })}>
+              {T.previa.abrir}
+            </button>
+          </>
         ) : null}
         {formato ? (
           <dl className="ovs-conta-l">
@@ -672,7 +844,27 @@ export default function CriarConvite() {
             <b>{euros(total)}</b>
           </p>
         ) : null}
+        {formato ? (
+          <p className="ovs-rascunho">
+            <span>{T.rascunho.guardado}</span>
+            <button type="button" onClick={recomecar}>
+              {T.rascunho.recomecar}
+            </button>
+          </p>
+        ) : null}
       </aside>
+
+      {previaModelo ? (
+        <ConvitePrevia
+          modelo={previaModelo}
+          info={previa?.exemplo ? infoVazia : info}
+          pers={previa?.exemplo ? personalizacaoInicial : pers}
+          formato={formato ?? "digital"}
+          foto={previa?.exemplo ? undefined : foto?.url}
+          musica={musicaPrevia}
+          onFechar={fecharPrevia}
+        />
+      ) : null}
     </div>
   )
 }

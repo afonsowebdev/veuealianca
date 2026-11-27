@@ -16,7 +16,7 @@ Lê este ficheiro antes de qualquer tarefa. Resume todas as decisões tomadas so
 ## 2. Produto — primeira versão (só casamentos)
 
 **Criar o convite (noivos)**
-- Escolher um dos 6 modelos da coleção
+- Escolher um dos modelos da coleção (digitais, impressos ou nos dois formatos)
 - Personalizar nomes, data, local, textos, cores, fotografias e música de fundo
 - Animação de entrada: o envelope com selo de cera abre-se e a música começa
 - Pré-visualização grátis; paga-se só para enviar
@@ -46,7 +46,7 @@ Lê este ficheiro antes de qualquer tarefa. Resume todas as decisões tomadas so
 - Livro de mensagens (texto, voz, vídeo)
 - Texto do convite escrito com ajuda de IA, em pt-PT
 - MB Way e Multibanco integrados
-- Modelos com identidade lusófona e africana (Esmeralda & Ouro)
+- Modelos próprios para o digital e para o papel (acrílico, faixa de seda, papel ondulado ou artesanal)
 
 **Versões seguintes:** aniversários, batizados e outros eventos; conta para profissionais (organizadoras, quintas) com marca própria; marketplace de fornecedores; app iOS/Android com Capacitor.
 
@@ -121,18 +121,26 @@ Pagamento único, sem mensalidades (exceto o Profissional). O convite fica onlin
 
 **Estilo:** luxo discreto, muito espaço em branco, linhas douradas finas, sombras suaves, molduras em arco (como os convites), selo de cera. Sem gradientes chamativos nem emojis. Contraste mínimo AA.
 
-## 8. Coleção de modelos de convite (v1)
+## 8. Coleção de modelos de convite (atualizada a 27/11/2026)
 
-| Modelo | Fundo | Cor do nome | Moldura | Estilo | Exemplo |
-|---|---|---|---|---|---|
-| Marfim & Ouro | #FFFDF8 | #7A5A22 | #C9A96E | Clássico, arco dourado, rosas brancas, selo | Beatriz & Rodrigo · 19/06/2027 · Sintra |
-| Blush Romântico | #F8E6E3 | #8E4A4E | #C98B8B | Rosas rosa e bordô, pétalas a cair | Inês & Tiago · 24/07/2027 · Douro |
-| Bordô Real | #5C1424 | #E6C98A | #C9A15A | Gala, outono/inverno | Carolina & Afonso · 16/10/2027 · Lisboa |
-| Terracota | #F6E6D6 | #9A4A24 | #C46A3E | Campo, rosas laranja, pôr do sol | Marta & Nuno · 11/09/2027 · Évora |
-| Sálvia Minimal | #E6EADF | #3E4A35 | #8C9A78 | Moderno, ramo de oliveira | Sofia & Duarte · 02/10/2027 · Comporta |
-| Esmeralda & Ouro | #0F3B30 | #E2C688 | #C9A15A | Assinatura, padrão geométrico africano | Nzinga & Kiala · 16/10/2027 · Lisboa |
+Os 6 modelos de exemplo iniciais (Marfim & Ouro, Blush Romântico, Bordô Real, Terracota, Sálvia Minimal, Esmeralda & Ouro) foram retirados. A coleção tem agora 10 modelos originais, desenhados em código (`components/ovs/InviteMock.tsx`, um `layout` por modelo) a partir das famílias de estilo das referências. Os dados vivem em `data/modelos.ts`: cada modelo tem `formato` (`digital`, `impresso` ou `ambos`), `layout`, `categoria` (preço do impresso), cores e `destaque` (aparece na faixa da página inicial).
 
-As referências de inspiração são 28 convites do Pinterest (casamento premium). Usam-se só como inspiração; nunca se copiam imagens nem layouts.
+| Modelo | Formato | Desenho (`layout`) | Estilo de preço | Exemplo |
+|---|---|---|---|---|
+| Hortênsia Azul | Digital | arco-flores | Romântico | Leonor & Miguel · 22/05/2027 · Cascais |
+| Pêssego em Flor | Digital | arco-flores | Romântico | Matilde & Gonçalo · 05/06/2027 · Óbidos |
+| Linha Pura | Digital | recorte | Moderno | Clara & Henrique · 17/04/2027 · Porto |
+| Mármore Dourado | Digital | marmore | Elegante | Joana & Ricardo · 25/09/2027 · Sintra |
+| Monograma & Oliveira | Digital e impresso | monograma | Elegante | Alice & Eduardo · 26/06/2027 · Alentejo |
+| Moldura Real | Impresso | moldura | Elegante | Sara & Diogo · 15/05/2027 · Coimbra |
+| Acrílico Floral | Impresso | acrilico | Luxo | Helena & Vasco · 13/11/2027 · Lisboa |
+| Faixa de Seda | Impresso | faixa | Luxo | Rita & Bernardo · 10/07/2027 · Arrábida |
+| Onda de Papel | Impresso | onda | Luxo | Mariana & Pedro · 09/10/2027 · Douro |
+| Papel Artesanal | Impresso | deckle | Rústico | Beatriz & Tomás · 04/09/2027 · Monsaraz |
+
+**Onde aparece o formato:** etiqueta em cada cartão ("Digital", "Impresso", "Digital e impresso"); filtro Todos/Digital/Impresso em `/modelos` (aceita `?formato=digital|impresso`); ligações "Ver modelos digitais/impressos" na secção da coleção da página inicial; no `/criar`, cada formato só mostra os seus modelos.
+
+As referências de inspiração são 28 convites do Pinterest (casamento premium), guardadas em `referencia/convites-pinterest/` (fora do repositório, no `.gitignore`). São imagens de terceiros: usam-se só como inspiração; nunca se copiam imagens nem layouts, nem se publicam no site.
 
 Fórmula premium: moldura em arco com linha dourada fina; flores realistas em aguarela nos cantos (nunca por trás do texto); nomes numa fonte caligráfica com o resto em maiúsculas serifadas espaçadas; bloco de data "SÁBADO | 19 | ÀS 15H30"; selo de cera; textura de papel; ícones finos de calendário, mapa e presentes.
 
@@ -198,6 +206,8 @@ O cliente passa a escolher **como quer o convite**: **digital** (o produto origi
 **Fica para depois:** o atelier (loja presencial) e o sistema de pedidos de orçamento que foram propostos antes não fazem parte desta fase.
 
 **Estado:** registado a 26/11/2026. Página `/criar` feita (componente `components/ovs/CriarConvite.tsx`): formato, modelo, quantidade com total e portes ou plano e música, informações e resumo; o pedido segue por email até haver pagamentos. Biblioteca de músicas em `data/musicas.ts` (faixas por escolher). A primeira fase é só front-end (escolha do formato e do modelo, quantidade com total automático, formulário das informações e resumo). Gravar os pedidos, as contas e os pagamentos precisam do back-end, que ainda não existe.
+
+**Editor do convite (27/11/2026, só front-end):** o passo 4 do `/criar` passou a "Personalizar". Tem as informações do casamento, a cor de destaque, a letra dos nomes e, no digital, a fotografia de capa e as secções a ligar ou desligar (`data/personalizar.ts`). O convite ao lado muda ao vivo (`InviteMock` com `dados` e `estilo`) e trocar de modelo não apaga nada. "Pré-visualizar o convite" abre por cima da página (`components/ovs/ConvitePrevia.tsx`): envelope com selo, convite, contagem, programa, locais, dress code, alojamento e confirmação de presença. Nada sai do `/criar` (sem ligações externas) e nada é gravado no servidor. O rascunho fica no `localStorage` (`va-criar-rascunho-v1`), sem a fotografia. Os tipos e as funções estão em `lib/convite.ts`; quando houver back-end, são o formato a gravar e a base da página `/c/[codigo]`.
 
 ## 13. Conta de cliente (decidido a 26/11/2026)
 
