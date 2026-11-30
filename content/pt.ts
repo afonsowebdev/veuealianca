@@ -153,20 +153,30 @@ export const pt = {
 
     // À esquerda do logótipo: conhecer o produto (modelos, exemplos, preços, como funciona).
     // À direita: a marca, ajuda e orçamento, antes do botão "Criar convite".
-    links: [
-      { label: "Modelos", href: "/modelos" },
-      { label: "Exemplos", href: "/exemplos" },
-      { label: "Preços", href: "/precos" },
-      { label: "Como funciona", href: "/como-funciona" },
-      { label: "Sobre nós", href: "/sobre" },
-      { label: "Ajuda", href: "/ajuda" },
-      { label: "Pedir orçamento", href: "/orcamento" },
-    ],
-    // Quantas ligações ficam à esquerda do logótipo (as restantes ficam à direita).
-    linksEsquerda: 4,
-    // Ligação que no header aparece com este nome curto, no grupo de "Sobre nós" e "Ajuda".
-    linkBotao: "/orcamento",
-    linkBotaoTexto: "Orçamento",
+    // Menu em dois grupos, pela ordem em que o cliente precisa deles:
+    // "Descobrir" (perceber, escolher, saber o preço) e "Apoio" (dúvidas e contacto).
+    // No header, "Descobrir" fica à esquerda do logótipo e "Apoio" à direita.
+    // `curto`: nome no header; `soMenu`: só aparece no menu do telemóvel (e no rodapé).
+    menu: [
+      {
+        titulo: "Descobrir",
+        links: [
+          { label: "Como funciona", href: "/como-funciona" },
+          { label: "Modelos", href: "/modelos" },
+          { label: "Exemplos", href: "/exemplos", soMenu: true },
+          { label: "Preços", href: "/precos" },
+        ],
+      },
+      {
+        titulo: "Apoio",
+        links: [
+          { label: "Sobre nós", href: "/sobre" },
+          { label: "Ajuda", href: "/ajuda" },
+          { label: "Pedir orçamento", href: "/orcamento", curto: "Orçamento" },
+          { label: "Contactos", href: "/contactos", soMenu: true },
+        ],
+      },
+    ] as { titulo: string; links: { label: string; href: string; curto?: string; soMenu?: boolean }[] }[],
     // Ícone ao lado do botão do tema
     conta: { label: "A minha conta", href: "/entrar" },
 
@@ -417,18 +427,20 @@ export const pt = {
       feito: "Já está. A primeira carta chega no próximo mês.",
       columns: [
         {
-          title: "Produto",
+          title: "Descobrir",
           links: [
-            { label: "Modelos", href: "/modelos" },
             { label: "Como funciona", href: "/como-funciona" },
-            { label: "Preços", href: "/precos" },
+            { label: "Modelos", href: "/modelos" },
             { label: "Exemplos", href: "/exemplos" },
+            { label: "Preços", href: "/precos" },
           ],
         },
         {
           title: "Apoio",
           links: [
+            { label: "Sobre nós", href: "/sobre" },
             { label: "Ajuda", href: "/ajuda" },
+            { label: "Pedir orçamento", href: "/orcamento" },
             { label: "Contactos", href: "/contactos" },
             { label: "Instagram", href: "https://instagram.com/veuealianca" },
           ],

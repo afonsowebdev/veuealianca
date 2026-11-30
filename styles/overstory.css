@@ -1063,3 +1063,25 @@ button.ovs-opcao:hover,.ovs-opcao-modelo:hover{border-color:color-mix(in oklab,v
 .ovs-rascunho button:hover{color:var(--ovs-ink)}
 .ovs-opcao-link{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:13.5px}
 @media (max-width:640px){.ovs-seccoes{grid-template-columns:1fr}}
+
+/* menu do telemóvel em dois grupos: "Descobrir" e "Apoio" */
+.ovs-sheet{overflow-y:auto;overscroll-behavior:contain}
+.ovs-sheet-nav{border-top:0;gap:22px}
+.ovs-sheet-grupo ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--ovs-line)}
+.ovs-sheet-grupo-t{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ovs-ink2)}
+.ovs-sheet .ovs-sheet-link{font-size:clamp(24px,6.6vw,34px);padding:11px 2px}
+
+/* separadores do header: botões | ligações … ligações | Criar convite (só quando as ligações se veem) */
+.ovs-nav-sep{flex:none;width:1px;height:22px;margin:0 6px;background:currentColor;opacity:.22}
+@media (max-width:1320px){.ovs-nav-sep{display:none}}
+
+/* alinhamento do header (≥1321px, quando as ligações se veem):
+   - os dois grupos de ligações ficam encostados ao logótipo, à mesma distância dos dois lados;
+   - os botões redondos ficam com a mesma altura das ligações e do "Criar convite" (45px) */
+@media (min-width:1321px){
+  .ovs-nav .ovs-nav-in{column-gap:20px}
+  .ovs-nav .ovs-nav-start,.ovs-nav .ovs-nav-end{justify-self:stretch;min-width:0}
+  .ovs-nav .ovs-nav-in .ovs-nav-start .ovs-links{margin:0 0 0 auto}
+  .ovs-nav .ovs-nav-in .ovs-nav-end .ovs-links{margin:0 auto 0 0}
+  .ovs-nav .ovs-nav-start .ovs-icon-btn{width:45px;height:45px}
+}

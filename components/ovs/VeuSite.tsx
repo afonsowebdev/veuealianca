@@ -1608,10 +1608,12 @@ export default function VeuSite({ header, sections, children, planos = "casament
     "--ovs-soft": pal.soft,
   } as React.CSSProperties
 
-  // o menu divide-se em dois grupos, um de cada lado do logótipo
-  const linksEsquerda = S.links.slice(0, S.linksEsquerda)
-  // à direita do logótipo; o orçamento fica no mesmo grupo, com o nome curto
-  const linksDireita = S.links.slice(S.linksEsquerda).map((l) => (l.href === S.linkBotao ? { ...l, label: S.linkBotaoTexto } : l))
+  // o menu divide-se em dois grupos, um de cada lado do logótipo ("Descobrir" e "Apoio");
+  // no header usa-se o nome curto e ficam de fora as ligações só do menu do telemóvel
+  const doHeader = (g: (typeof S.menu)[number]) => g.links.filter((l) => !l.soMenu).map((l) => ({ label: l.curto ?? l.label, href: l.href }))
+  const linksEsquerda = doHeader(S.menu[0])
+  const linksDireita = doHeader(S.menu[1])
+  const totalMenu = S.menu.reduce((n, g) => n + g.links.length, 0)
   const navLink = (lista: readonly { label: string; href: string }[], label: string) => (
     <nav className="ovs-links" aria-label={label}>
       {lista.map((l) => (
@@ -2135,6 +2137,8 @@ export default function VeuSite({ header, sections, children, planos = "casament
                 </g>
               </svg>
             </Link>
+            {/* traço fino que separa os botões (tema e conta) das ligações */}
+            <span className="ovs-nav-sep" aria-hidden="true" />
             {navLink(linksEsquerda, S.ui.navegacao)}
           </div>
           <Link className="ovs-brand" href="/" aria-label={pt.marca.nome} onClick={(e) => { if (pathname === "/") { e.preventDefault(); toTop() } }}>
@@ -2142,29 +2146,43 @@ export default function VeuSite({ header, sections, children, planos = "casament
           </Link>
           <div className="ovs-nav-end">
             {navLink(linksDireita, S.ui.navegacaoMais)}
+            <span className="ovs-nav-sep" aria-hidden="true" />
             <GetStartedButton className="ovs-nav-criar" label={S.ui.criar} href={S.ui.criarHref} />
           </div>
         </div>
       </header>
       <div id={uid + "menu"} ref={sheet} className="ovs-sheet" role="dialog" aria-modal="true" aria-label={S.ui.menu} data-open={menu ? "" : undefined} hidden={!menu}>
         <nav className="ovs-sheet-nav" aria-label={S.ui.navegacao}>
-          {S.links.map((l, i) => (
-            <Link
-              key={l.label}
-              href={l.href}
-              className="ovs-sheet-link"
-              onClick={() => setMenu(false)}
-              data-on={isActive(l.href) ? "" : undefined}
-              aria-current={isActive(l.href) ? "page" : undefined}
-              style={{ "--i": i } as React.CSSProperties}
-            >
-              <span className="ovs-sheet-n">{String(i + 1).padStart(2, "0")}</span>
-              <span className="ovs-sheet-t">{l.label}</span>
-              <Arrow />
-            </Link>
-          ))}
+          {S.menu.map((g, gi) => {
+            const antes = S.menu.slice(0, gi).reduce((n, x) => n + x.links.length, 0)
+            return (
+              <div key={g.titulo} className="ovs-sheet-grupo">
+                <p className="ovs-sheet-grupo-t" id={uid + "mg" + gi} style={{ "--i": antes } as React.CSSProperties}>
+                  {g.titulo}
+                </p>
+                <ul aria-labelledby={uid + "mg" + gi}>
+                  {g.links.map((l, i) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        className="ovs-sheet-link"
+                        onClick={() => setMenu(false)}
+                        data-on={isActive(l.href) ? "" : undefined}
+                        aria-current={isActive(l.href) ? "page" : undefined}
+                        style={{ "--i": antes + i } as React.CSSProperties}
+                      >
+                        <span className="ovs-sheet-n">{String(antes + i + 1).padStart(2, "0")}</span>
+                        <span className="ovs-sheet-t">{l.label}</span>
+                        <Arrow />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
         </nav>
-        <div className="ovs-sheet-acoes" style={{ "--i": S.links.length } as React.CSSProperties}>
+        <div className="ovs-sheet-acoes" style={{ "--i": totalMenu } as React.CSSProperties}>
           <Link href={S.conta.href} className="ovs-sheet-conta" onClick={() => setMenu(false)}>
             <svg className="ovs-svg" viewBox="0 0 24 24" aria-hidden="true">
               <g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -2176,7 +2194,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
           </Link>
           <GetStartedButton className="ovs-sheet-criar" label={S.ui.criar} href={S.ui.criarHref} onClick={() => setMenu(false)} />
         </div>
-        <p className="ovs-sheet-contacto" style={{ "--i": S.links.length + 1 } as React.CSSProperties}>
+        <p className="ovs-sheet-contacto" style={{ "--i": totalMenu + 1 } as React.CSSProperties}>
           <a href={"mailto:" + pt.marca.email}>{pt.marca.email}</a>
           <a href={pt.marca.instagramUrl} target="_blank" rel="noreferrer">{pt.marca.instagram}</a>
         </p>
