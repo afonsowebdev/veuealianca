@@ -251,3 +251,8 @@ O cliente tem uma conta para **acompanhar o estado do convite e tomar decisões*
 **Ordem dos blocos** (ramo `site-por-casamento`, um commit por bloco, esperar aprovação entre blocos): 1 textos e página inicial · 2 estrutura do site do casal · 3 painel · 4 exemplo ao vivo · 5 impressos com QR · 6 preços, legal e limpeza · 7 telemóvel e acessibilidade.
 
 **Estado:** bloco 1 feito a 21/12/2026. Os textos já descrevem o produto final; endereço próprio, respostas, presentes e painel ainda não funcionam (blocos 2 a 5).
+
+**Textos finais (21/12/2026):** o Francisco entregou os textos de todo o site em `referencia/textos-site-2026-12-21.md` (só local, fora do git). Aplicam-se por blocos, com aprovação entre cada um. Regras: só o produto; nada sobre o fundador nem «feito em Bragança» fora da identificação legal; nenhuma promessa sem prova; «código de vestuário» em vez de «dress code»; contagens de modelos calculadas do catálogo.
+- Feito: secções 1 e 2 (cabeçalho, menu, rodapé, página inicial) e os cartões dos planos.
+- Por fazer: secções 3 a 14.
+- Por decidir: o documento diz papel a 3,90 € por convite, mas `data/estilos.ts` tem preços por estilo e quantidade (3,20 € a 6,10 €).

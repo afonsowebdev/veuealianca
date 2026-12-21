@@ -22,7 +22,7 @@ export const pt = {
   metadados: {
     titulo: "Véu & Aliança · O site do vosso casamento",
     descricao:
-      "O site do vosso casamento, pronto em minutos, com confirmações e presentes no mesmo link. Convites em papel para quem também os quer. Feito em Bragança.",
+      "O site do vosso casamento, pronto em minutos, com confirmações de presença, lista de presentes, programa e mapas num só link. Convites em papel como extra.",
   },
 
   header: {
@@ -144,7 +144,7 @@ export const pt = {
       tema: "Tema",
       temas: { auto: "Automático", light: "Claro", dark: "Escuro" },
       temaAjuda: "Automático: claro de dia e escuro à noite.",
-      criar: "Criar o site",
+      criar: "Criar o nosso site",
       criarHref: "/criar",
       copiado: "Copiado",
       copiadoLongo: "Copiado para a área de transferência",
@@ -154,14 +154,11 @@ export const pt = {
       excertoSeguinte: "Excerto seguinte",
       excertoN: (i: number, n: number) => `Excerto ${i} de ${n}`,
       introducao: "Introdução",
-      sobre: "Quem faz",
       voltarTopo: "Voltar ao início",
     },
 
-    // À esquerda do logótipo: conhecer o produto (modelos, exemplos, preços, como funciona).
-    // À direita: a marca, ajuda e orçamento, antes do botão "Criar convite".
-    // Menu em dois grupos, pela ordem em que o cliente precisa deles:
-    // "Descobrir" (perceber, escolher, saber o preço) e "Apoio" (dúvidas e contacto).
+    // Menu em três grupos: "Descobrir" (perceber, escolher, saber o preço), "Apoio"
+    // (dúvidas e contacto) e "Legal", que só aparece no menu do telemóvel e no rodapé.
     // No header, "Descobrir" fica à esquerda do logótipo e "Apoio" à direita.
     // `curto`: nome no header; `soMenu`: só aparece no menu do telemóvel (e no rodapé).
     menu: [
@@ -177,23 +174,28 @@ export const pt = {
       {
         titulo: "Apoio",
         links: [
-          { label: "Sobre nós", href: "/sobre" },
           { label: "Ajuda", href: "/ajuda" },
           { label: "Pedir orçamento", href: "/orcamento", curto: "Orçamento" },
           { label: "Contactos", href: "/contactos", soMenu: true },
+          { label: "Instagram", href: "https://instagram.com/veuealianca", soMenu: true },
+        ],
+      },
+      {
+        titulo: "Legal",
+        links: [
+          { label: "Privacidade", href: "/privacidade", soMenu: true },
+          { label: "Termos", href: "/termos", soMenu: true },
         ],
       },
     ] as { titulo: string; links: { label: string; href: string; curto?: string; soMenu?: boolean }[] }[],
     // Ícone ao lado do botão do tema
     conta: { label: "A minha conta", href: "/entrar" },
 
+    // \u2060 a seguir ao hífen: impede que "envia-se" parta em duas linhas
     hero: {
-      lead: "O site do vosso casamento",
-      // a 2.ª linha lê-se: "com [confirmações] no mesmo link."
-      antes: "com",
-      words: ["confirmações", "presentes", "horários", "mapas"],
-      tail: "no mesmo link.",
-      trusted: "Fica pronto em minutos e segue por WhatsApp. É o convite, e é também onde os convidados respondem e encontram tudo.",
+      lead: "O site do vosso casamento,",
+      tail: "num só link.",
+      trusted: "Confirmações de presença, lista de presentes, programa do dia e locais com mapa. Fica pronto em minutos e envia-\u2060se por WhatsApp.",
       criar: "Criar o nosso site",
       exemplos: "Ver os modelos",
       exemplosHref: "/modelos",
@@ -204,98 +206,86 @@ export const pt = {
     },
 
     // Funcionalidades mostradas por baixo do título (no lugar dos logótipos de clientes).
-    // 1.ª linha, como é o site; 2.ª linha, o que os noivos deixam de ter de fazer
     destaques: [
-      { name: "Um endereço só vosso", mark: "aliancas", type: "sans" },
+      { name: "Endereço com os vossos nomes", mark: "aliancas", type: "sans" },
       { name: "Sem instalar nada", mark: "telemovel", type: "sans" },
-      { name: "Confirmações", mark: "confirmar", type: "sans" },
+      { name: "Confirmações de presença", mark: "confirmar", type: "sans" },
       { name: "Lista de presentes", mark: "envelope", type: "sans" },
-      { name: "Papel, se quiserem", mark: "papel", type: "sans" },
+      { name: "Convites em papel, se quiserem", mark: "papel", type: "sans" },
     ],
 
     // Página inicial: cada problema com a solução ao lado
     problemas: {
       kicker: "Organizar um casamento",
       title: "Antes da festa, há muito para tratar.",
+      antes: "Antes",
+      depois: "Com o site",
       items: [
         {
-          p: "Mandam o convite e há sempre quem não responda.",
-          s: "Cada família confirma no próprio site: quem vem, o que come e que alergias tem. Vocês veem quem falta e mandam um lembrete já escrito, sem telefonar a ninguém.",
+          p: "As confirmações chegam por WhatsApp, SMS e telefonema. No fim, ninguém sabe quem já respondeu.",
+          s: "Cada família confirma de uma vez, no site. Vocês veem quem vem, quem não vem e quem ainda falta.",
         },
         {
-          p: "«A que horas é? E onde é que fica?»",
-          s: "Horas, moradas, mapa e sítios para dormir estão no link que toda a gente já tem no WhatsApp. Se alguma coisa mudar, corrigem uma vez e fica certo para todos.",
+          p: "Horas, moradas e código de vestuário repetem-\u2060se em dezenas de mensagens.",
+          s: "Está tudo no link: programa, mapas e o que vestir. Se uma hora mudar, mudam no site e todos veem a versão nova.",
         },
         {
-          p: "Ninguém gosta de pedir dinheiro.",
-          s: "A lista de presentes diz isso por vocês, com jeito. Quem quiser oferece por MB Way ou transferência, e o dinheiro vai direto para a vossa conta. Não passa por nós.",
+          p: "A lista de presentes diz-se um a um, com constrangimento, e há sempre presentes repetidos.",
+          s: "A lista está no site e cada presente fica reservado. Quem preferir contribui para a lua de mel por MB Way ou IBAN, direto para a vossa conta.",
         },
         {
-          p: "Um Excel, dois cadernos e uma lista na cabeça da mãe.",
-          s: "Convidados, respostas e presentes ficam num painel só, que os dois podem abrir. Quando a quinta pedir o número final, está lá.",
+          p: "Na véspera, o espaço pede a lista final e começa a caça às mensagens.",
+          s: "O painel exporta a lista pronta: nomes, menus, alergias e mesas.",
         },
       ],
     },
 
-    manifesto: {
-      kicker: "Quem faz",
-      text: "A Véu & Aliança é feita em Bragança por Francisco Afonso, programador. [leaf] Faz sites de casamento para casais que querem uma coisa bonita, que funcione e que não dê mais trabalho.",
-      iniciais: ["B&R", "I&T", "C&A"],
-    },
-
-    stats: [
-      { value: 1, label: "link para o convite, as respostas e os presentes" },
-      { value: 2, label: "línguas, à escolha do convidado: português e inglês" },
-      { value: 0, label: "aplicações ou contas para os convidados" },
-      { value: 12, suffix: " meses", label: "com o site online depois do casamento" },
-    ],
-
     servicos: {
       kicker: "O que o site faz",
       title: "Tudo o que os convidados precisam de saber, num link.",
-      text: "Cada casal tem o seu site, com o seu endereço, por exemplo ana-e-joao.veuealianca.pt. É esse o convite que mandam por WhatsApp.",
+      text: "Cada casal tem o seu site, com um endereço próprio, por exemplo ana-e-joao.veuealianca.pt. É esse link que funciona como convite.",
       // "time" é a etiqueta à direita de cada linha: o plano a partir do qual está incluído, ou "Extra"
       items: [
         {
           title: "O convite que se abre",
           art: "brand",
           time: "Essencial",
-          text: "O convidado toca no selo, o envelope abre-se, a vossa música começa e aparecem os vossos nomes. A seguir vem o resto: quanto falta, o programa do dia, os locais com mapa e a vossa história.",
-          tags: ["Endereço próprio", "Contagem decrescente", "Google Maps e Waze", "Português e inglês"],
+          text: "O convidado toca no selo, o envelope abre-se e aparecem os vossos nomes, a contagem decrescente, o programa do dia, os locais com mapa e a vossa história.",
+          tags: ["Endereço próprio", "Contagem decrescente", "Mapas", "Português e inglês"],
         },
         {
           title: "Confirmação de presença",
           art: "product",
           time: "Essencial",
-          text: "Só confirma quem está na vossa lista. Cada família responde por todos de uma vez e diz se há acompanhantes, menus especiais ou alergias.",
-          tags: ["Por pessoa ou família", "Acompanhantes", "Menu", "Alergias"],
+          text: "Só confirma quem está na vossa lista. Cada família responde por todos de uma vez e indica acompanhantes, menus especiais e alergias.",
+          tags: ["Por pessoa ou família", "Acompanhantes", "Menus", "Alergias"],
         },
         {
           title: "Lista de presentes",
           art: "site",
           time: "Premium",
-          text: "Quem quiser oferecer escolhe um presente, que fica reservado para ninguém o repetir. Ou ajuda na lua de mel, por MB Way ou IBAN, direto para vocês.",
-          tags: ["MB Way", "IBAN", "Quotas de 25, 50 e 100 €", "Sem repetidos"],
+          text: "Quem quiser oferecer escolhe um presente, que fica reservado para não se repetir. Também é possível contribuir para a lua de mel por MB Way ou IBAN, direto para a vossa conta. A Véu & Aliança não recebe esse dinheiro.",
+          tags: ["MB Way", "IBAN", "Sem presentes repetidos"],
         },
         {
           title: "Painel dos noivos",
           art: "system",
           time: "Premium",
-          text: "É a vossa parte do site. Veem as respostas a chegar, quem falta e o que já foi oferecido. Mudam textos, horas e fotografias quando quiserem.",
+          text: "É a vossa área privada. Veem as respostas a chegar, quem falta responder e os presentes escolhidos. Mudam textos, horas e fotografias quando quiserem.",
           tags: ["Lista de convidados", "Lembretes por WhatsApp", "Planta de mesas", "Exportar para Excel"],
         },
         {
-          title: "O próprio dia",
+          title: "O dia do casamento",
           art: "code",
           time: "Completo",
-          text: "No dia do casamento, o mesmo link mostra o programa ao minuto, a mesa de cada um e os vossos avisos. Se o jantar atrasar meia hora, toda a gente fica a saber.",
-          tags: ["Check-in por QR", "Álbum partilhado", "Livro de mensagens", "Avisos em direto"],
+          text: "No próprio dia, o mesmo link mostra o programa, a mesa de cada convidado e os avisos que publicarem. Se o jantar atrasar, todos ficam a saber.",
+          tags: ["Check-in por QR code", "Álbum partilhado", "Livro de mensagens", "Avisos aos convidados"],
         },
         {
           title: "Convites em papel",
           art: "papel",
           time: "Extra",
-          text: "Para os avós, para a gaveta das recordações ou porque sim. Levam um QR code que abre o vosso site. Mandamos uma prova e só imprimimos depois do vosso sim.",
+          text: "Para quem prefere papel, os convites impressos levam um QR code que abre o vosso site. Recebem uma prova digital e só imprimimos depois da vossa aprovação.",
           tags: ["QR code para o site", "Envelope incluído", "Prova antes de imprimir", "A partir de 30 convites"],
         },
       ],
@@ -303,12 +293,12 @@ export const pt = {
 
     colecao: {
       kicker: "A coleção",
-      title: "Escolham pelo que vos agrada à vista.",
-      text: "Os modelos que veem aqui são de demonstração, com casais inventados. Estamos a preparar a coleção de lançamento, com seis modelos. Em cada um dizemos se é para o site, para o papel ou para os dois.",
+      title: "Escolham o modelo do vosso site.",
+      text: "Os modelos apresentados são de demonstração, com casais inventados. A coleção de lançamento terá seis modelos, criados para o site e, em alguns casos, também para papel. Em cada modelo indicamos a que formato se destina.",
       filtroLabel: "Filtrar modelos por formato",
       filtros: { todos: "Todos", digital: "Site", impresso: "Papel" },
       formatoEtiqueta: { digital: "Site", impresso: "Papel", ambos: "Site e papel" },
-      verFormato: { digital: "Ver modelos de site", impresso: "Ver modelos em papel" },
+      verTodos: "Ver os modelos",
       next: "O próximo pode ser o vosso",
       nextBotao: "Escolher modelo",
       verModelo: "Ver modelo",
@@ -317,31 +307,31 @@ export const pt = {
 
     processo: {
       kicker: "Como funciona",
-      title: "Vocês respondem a umas perguntas. O site aparece feito.",
+      title: "Vocês respondem a umas perguntas. O site fica pronto.",
       steps: [
         {
           name: "Escolher",
           when: "Comecem por aqui",
           title: "Escolham o modelo",
-          text: "Vejam os modelos já com nomes e datas e fiquem com o que vos agradar. Se a meio mudarem de ideias, troquem: o que já escreveram não se perde.",
+          text: "Vejam os modelos com nomes e datas de exemplo e escolham o que preferirem. Se mudarem de ideias a meio, trocam de modelo sem perder o que já escreveram.",
         },
         {
           name: "Responder",
           when: "Uns minutos",
-          title: "Digam-nos o essencial",
-          text: "Os nomes, a data, os locais, o programa e o que quiserem contar. O site vai mudando ao lado enquanto escrevem. Se ainda não souberem tudo, deixem para depois.",
+          title: "Digam o essencial",
+          text: "Nomes, data, locais, programa e o que quiserem contar aos convidados. O site atualiza-se ao lado enquanto escrevem. O que ainda não souberem, completam depois.",
         },
         {
           name: "Ver",
           when: "Antes de pagar",
-          title: "Vejam-no pronto",
-          text: "Abram o envelope, façam scroll, experimentem no telemóvel. Só pagam se gostarem do que veem, e a conta cria-se no fim.",
+          title: "Vejam o site pronto",
+          text: "Abram o envelope, percorram as páginas e testem no telemóvel. Só pagam se gostarem do resultado. A conta cria-se no fim.",
         },
         {
-          name: "Partilhar",
+          name: "Enviar",
           when: "Quando quiserem",
-          title: "Mandem o link",
-          text: "Colam-no no WhatsApp da família e as respostas começam a chegar ao vosso painel. Quem quiser também papel encomenda os convites a seguir, com um QR code para o site.",
+          title: "Enviem o link",
+          text: "Partilhem o endereço por WhatsApp, SMS ou email. As respostas chegam ao vosso painel. Quem quiser convites em papel encomenda-os a seguir, com QR code para o site.",
         },
       ],
     },
@@ -374,12 +364,11 @@ export const pt = {
 
     precos: {
       kicker: "Preços",
-      title: "Pagam uma vez por casamento.",
-      text: "Criam o site e veem-no pronto sem pagar. Só pagam quando o quiserem mandar aos convidados. Fica online até 12 meses depois do casamento. Os convites em papel são à parte.",
+      title: "Preços claros, pagamento único.",
+      text: "O site paga-se uma vez por casamento, sem mensalidade. Os convites em papel são um extra e pagam-se por unidade. O preço final aparece sempre antes de confirmarem a encomenda.",
       porCasamento: "por casamento",
       porMes: "/mês",
       escolher: (nome: string) => `Escolher ${nome}`,
-      destaque: "O que sugerimos",
       profissional: {
         kicker: "Para profissionais",
         title: "Para quem organiza casamentos",
@@ -460,13 +449,15 @@ export const pt = {
 
     cta: {
       title: "Escrevam os vossos nomes e vejam o site aparecer.",
-      text: "Não custa nada experimentar e só criam conta no fim.",
+      text: "Criar e experimentar não custa nada. A conta cria-se no fim.",
       button: "Criar o nosso site",
       href: "/criar",
     },
 
     rodape: {
-      newsletter: "Ideias e modelos novos, uma vez por mês.",
+      newsletter: "Modelos novos e ideias para o vosso casamento, uma vez por mês.",
+      nota: "Sem spam. Podem cancelar quando quiserem.",
+      notaLigacao: "Ver política de privacidade.",
       placeholder: "o-vosso@email.pt",
       subscrever: "Subscrever",
       aEnviar: "A enviar",
@@ -486,7 +477,6 @@ export const pt = {
         {
           title: "Apoio",
           links: [
-            { label: "Sobre nós", href: "/sobre" },
             { label: "Ajuda", href: "/ajuda" },
             { label: "Pedir orçamento", href: "/orcamento" },
             { label: "Contactos", href: "/contactos" },
@@ -501,9 +491,7 @@ export const pt = {
           ],
         },
       ],
-      city: "Bragança",
-      timeZone: "Europe/Lisbon",
-      note: "Feito em Bragança.",
+      contacto: "Contacto",
     },
 
     paginas: {

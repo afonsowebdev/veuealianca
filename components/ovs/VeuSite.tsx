@@ -2,7 +2,7 @@
 
 // Esqueleto de todas as páginas públicas da Véu & Aliança, com o visual
 // "Overstory" (MIT, Kedhareswer Naidu) copiado tal como está: copas de árvores
-// vistas de baixo, subida pelo scroll, manifesto, índice, galeria horizontal,
+// vistas de baixo, subida pelo scroll, índice, galeria horizontal,
 // árvore que cresce, excertos, preços, perguntas, final e rodapé.
 //
 // Os textos vêm de content/pt.ts e os dados de data/. Os estilos estão em
@@ -78,7 +78,6 @@ export type OvsPlan = {
   /** Para onde leva o botão do plano. */
   href: string
   featured?: boolean
-  badge?: string
 }
 
 export type OvsFaq = { q: string; a: string }
@@ -307,14 +306,6 @@ function formatNumber(v: number, decimals = 0) {
 }
 
 const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim())
-
-/** Splits the manifesto into words and inline pictures: "[team]" and "[chart]". */
-function manifestoParts(text: string) {
-  return text.split(/\s+/).filter(Boolean).map((t) => {
-    const m = t.match(/^\[(team|chart|leaf)\]$/)
-    return m ? { pic: m[1], word: "" } : { pic: "", word: t }
-  })
-}
 
 /** Which step of the process a 0..1 progress is in. */
 function stepAt(progress: number, count: number) {
@@ -631,8 +622,8 @@ function Mark({ kind, uid }: { kind?: OvsMark; uid: string }) {
 }
 
 /** O símbolo da Véu & Aliança (public/brand/simbolo-ouro.png). Decorativo: o nome em texto identifica a marca. */
-function BrandMark() {
-  return <Image src={SIMBOLO} alt="" width={64} height={64} className="ovs-brandmark" />
+function BrandMark({ priority }: { priority?: boolean }) {
+  return <Image src={SIMBOLO} alt="" width={64} height={64} className="ovs-brandmark" priority={priority} />
 }
 
 function Logo({ logo, uid }: { logo: OvsLogo; uid: string }) {
@@ -644,120 +635,8 @@ function Logo({ logo, uid }: { logo: OvsLogo; uid: string }) {
   )
 }
 
-/* -------------------------------------------------------------- word morph */
-
 // a plain space inside an inline-block letter collapses to nothing
 const NBSP = String.fromCharCode(160)
-// a palavra já não é condensada (Poppins); manter igual ao scaleX de .ovs-morph-word
-const CONDENSE = 1
-
-function WordMorph({ words, still }: { words: string[]; still: boolean }) {
-  const [i, setI] = React.useState(0)
-  const box = React.useRef(null as HTMLSpanElement | null)
-  const word = React.useRef(null as HTMLSpanElement | null)
-  const paused = React.useRef(false)
-  const first = React.useRef(true)
-
-  // a palavra é escrita e apagada letra a letra, devagar, como numa máquina de escrever;
-  // o espaço da palavra abre e fecha com cada letra, antes de ela aparecer, para nunca pisar o "em"
-  const folgaDe = (w: HTMLElement) => parseFloat(getComputedStyle(w).fontSize) * 0.06
-  const fimDe = (ch: HTMLElement | undefined) => (ch ? ch.offsetLeft + ch.offsetWidth : 0)
-
-  useIso(() => {
-    const b = box.current
-    const w = word.current
-    if (!b || !w) return
-    const folga = folgaDe(w)
-    const letras = Array.from(w.children) as HTMLElement[]
-    if (first.current || still) {
-      first.current = false
-      b.style.width = w.offsetWidth * CONDENSE + folga + "px"
-      return
-    }
-    letras.forEach((ch) => (ch.style.opacity = "0"))
-    b.style.width = folga + "px"
-    const tl = gsap.timeline({ delay: 0.35 })
-    let t = 0
-    letras.forEach((ch) => {
-      tl.call(
-        () => {
-          b.style.width = fimDe(ch) + folga + "px"
-          gsap.fromTo(ch, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: "power1.out" })
-        },
-        undefined,
-        t,
-      )
-      // ritmo de quem escreve com calma: um pouco irregular
-      t += 0.12 + Math.random() * 0.07
-    })
-    return () => {
-      tl.kill()
-      gsap.killTweensOf(letras)
-    }
-  }, [i, still])
-
-  React.useEffect(() => {
-    if (still || words.length < 2) return
-    let tl: gsap.core.Timeline | null = null
-    const t = window.setInterval(() => {
-      const w = word.current
-      const b = box.current
-      if (paused.current || !w || !b || document.hidden || tl?.isActive()) return
-      const folga = folgaDe(w)
-      const letras = Array.from(w.children) as HTMLElement[]
-      // apagar: da última letra para a primeira, um pouco mais depressa do que a escrever
-      tl = gsap.timeline({ onComplete: () => setI((v) => (v + 1) % words.length) })
-      letras
-        .slice()
-        .reverse()
-        .forEach((ch, k) => {
-          tl!.call(
-            () => {
-              gsap.to(ch, {
-                opacity: 0,
-                duration: 0.14,
-                ease: "power1.in",
-                onComplete: () => {
-                  b.style.width = ch.offsetLeft + folga + "px"
-                },
-              })
-            },
-            undefined,
-            k * 0.075,
-          )
-        })
-      tl.to({}, { duration: 0.4 })
-    }, 5600)
-    return () => {
-      window.clearInterval(t)
-      tl?.kill()
-    }
-  }, [still, words.length])
-
-  // resize with the font (it scales with the viewport)
-  React.useEffect(() => {
-    const ro = new ResizeObserver(() => {
-      const w = word.current
-      if (!box.current || !w) return
-      const visiveis = (Array.from(w.children) as HTMLElement[]).filter((c) => c.style.opacity !== "0")
-      box.current.style.width = fimDe(visiveis[visiveis.length - 1]) * CONDENSE + folgaDe(w) + "px"
-    })
-    if (word.current) ro.observe(word.current)
-    return () => ro.disconnect()
-  }, [i])
-
-  return (
-    <span className="ovs-morph" ref={box} onPointerEnter={() => (paused.current = true)} onPointerLeave={() => (paused.current = false)}>
-      <span className="ovs-morph-word" ref={word} key={i}>
-        {Array.from(words[i] || "").map((ch, k) => (
-          <span key={k} className="ovs-ch">
-            {ch === " " ? NBSP : ch}
-          </span>
-        ))}
-      </span>
-    </span>
-  )
-}
 
 /* ---------------------------------------------------------- little pieces */
 
@@ -994,23 +873,6 @@ function Price({ value, currency, still }: { value: number; currency: string; st
   return <span ref={ref}>{formatNumber(value) + " " + currency}</span>
 }
 
-function Clock({ timeZone }: { timeZone: string }) {
-  const [t, setT] = React.useState("")
-  React.useEffect(() => {
-    let f: Intl.DateTimeFormat
-    try {
-      f = new Intl.DateTimeFormat("pt-PT", { hour: "2-digit", minute: "2-digit", timeZone })
-    } catch {
-      f = new Intl.DateTimeFormat("pt-PT", { hour: "2-digit", minute: "2-digit" })
-    }
-    const tick = () => setT(f.format(new Date()))
-    tick()
-    const id = window.setInterval(tick, 15000)
-    return () => window.clearInterval(id)
-  }, [timeZone])
-  return <time>{t || "--:--"}</time>
-}
-
 /* ------------------------------------------------------------- vídeo do topo */
 
 /**
@@ -1113,7 +975,7 @@ function VideoFundo({ video, still, lazy = false, onReady, onFail }: { video: Vi
 
 /* ------------------------------------------------------------------ a página */
 
-export type VeuSecao = "problemas" | "manifesto" | "servicos" | "colecao" | "grelha" | "processo" | "excertos" | "precos" | "faq" | "slot" | "cta"
+export type VeuSecao = "problemas" | "servicos" | "colecao" | "grelha" | "processo" | "excertos" | "precos" | "faq" | "slot" | "cta"
 
 export interface VeuSiteProps {
   /** Cabeçalho de página. Sem ele, o topo é o das copas (página inicial). */
@@ -1167,7 +1029,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
   const pathname = usePathname()
   const pal = SEASONS[SEASON]
   const H = S.hero
-  const words = [...H.words]
   const isHome = !header
 
   const [scheme, setScheme] = React.useState("light" as "light" | "dark")
@@ -1442,29 +1303,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
         gsap.set(rv, { autoAlpha: 0, y: 34 })
         ScrollTrigger.batch(rv, { start: "top 90%", once: true, onEnter: (b) => gsap.to(b, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.08, ease: "expo.out", overwrite: true }) })
 
-        /* 4. o manifesto lê-se a si próprio */
-        const man = q("[data-manifesto]")[0]
-        if (man) {
-          gsap.fromTo(man.querySelectorAll("[data-mw]"), { opacity: 0.12 }, { opacity: 1, stagger: 0.08, ease: "none", scrollTrigger: { trigger: man, start: "top 78%", end: "bottom 45%", scrub: true } })
-          gsap.fromTo(man.querySelectorAll(".ovs-pic"), { scale: 0, rotate: -12 }, { scale: 1, rotate: 0, ease: "back.out(2)", duration: 0.9, stagger: 0.2, scrollTrigger: { trigger: man, start: "top 60%", once: true } })
-        }
-        q("[data-count]").forEach((el: Element) => {
-          const e = el as HTMLElement
-          const to = Number(e.dataset.count)
-          const dec = Number(e.dataset.dec || 0)
-          const show = (v: number) => (e.textContent = (e.dataset.pre || "") + formatNumber(v, dec) + (e.dataset.suf || ""))
-          /* já visível (ou acima) ao carregar, ou valor 0: mostra logo o valor final, sem animar */
-          if (to === 0 || e.getBoundingClientRect().top < window.innerHeight * 0.88) return show(to)
-          const o = { v: 0 }
-          show(0)
-          const tw = gsap.to(o, { v: to, duration: 2.2, ease: "expo.out", paused: true, onUpdate: () => show(o.v), onComplete: () => show(to) })
-          ScrollTrigger.create({ trigger: e, start: "top 88%", once: true, onEnter: () => tw.play() })
-          /* segurança: se o ScrollTrigger não disparar, o número final aparece na mesma */
-          window.setTimeout(() => { if (!tw.isActive() && tw.progress() === 0 && e.getBoundingClientRect().top < window.innerHeight) tw.play() }, 1500)
-        })
-        q(".ovs-stat-rule").forEach((el: Element) => gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: el, start: "top 90%", once: true } }))
-
-        /* 5. serviços: as linhas desenham-se, a pré-visualização segue o cursor */
+        /* 4. serviços: as linhas desenham-se, a pré-visualização segue o cursor */
         const list = q(".ovs-svc-list")[0] as HTMLElement | undefined
         if (list) gsap.fromTo(q(".ovs-svc-row"), { "--ovs-rule": 0 }, { "--ovs-rule": 1, duration: 1.4, stagger: 0.08, ease: "expo.inOut", scrollTrigger: { trigger: list, start: "top 85%", once: true } })
         const prev = q(".ovs-svc-prev")[0] as HTMLElement | undefined
@@ -1494,7 +1333,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
           })
         }
 
-        /* 6. coleção: faixa horizontal em ecrãs largos, cartões que se inclinam com a velocidade */
+        /* 5. coleção: faixa horizontal em ecrãs largos, cartões que se inclinam com a velocidade */
         const workEl = q("[data-work]")[0] as HTMLElement | undefined
         const track = q("[data-track]")[0] as HTMLElement | undefined
         const stage = q("[data-workstage]")[0] as HTMLElement | undefined
@@ -1538,7 +1377,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
           })
         }
 
-        /* 7. processo: a árvore cresce com os passos */
+        /* 6. processo: a árvore cresce com os passos */
         const proc = q("[data-process]")[0] as HTMLElement | undefined
         if (proc) {
           const grow = gsap.timeline({ scrollTrigger: { trigger: proc.querySelector(".ovs-steps"), start: "top 65%", end: "bottom 70%", scrub: 0.8 } })
@@ -1553,7 +1392,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
           proc.querySelectorAll(".ovs-step").forEach((st) => ScrollTrigger.create({ trigger: st, start: "top 62%", end: "bottom 62%", toggleClass: { targets: st, className: "ovs-on" } }))
         }
 
-        /* 8. final: voltamos a descer para as árvores */
+        /* 7. final: voltamos a descer para as árvores */
         const fin = q("[data-fin]")[0] as HTMLElement | undefined
         if (fin) {
           const tl = gsap.timeline({ scrollTrigger: { trigger: fin, start: "top 75%", end: "bottom bottom", scrub: 0.9 } })
@@ -1564,7 +1403,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
           tl.fromTo(fin.querySelector(".ovs-fin-copy"), { autoAlpha: 0, y: 60, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.4, ease: "power2.out" }, 0.45)
         }
 
-        /* 9. rodapé: o nome sobe letra a letra */
+        /* 8. rodapé: o nome sobe letra a letra */
         const wm = q("[data-wordmark]")[0]
         if (wm) gsap.fromTo(wm.querySelectorAll("span"), { yPercent: 105 }, { yPercent: 0, duration: 1.4, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: wm, start: "top 98%", once: true } })
 
@@ -1635,7 +1474,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
     cta: S.precos.escolher(p.nome),
     href: `/criar?formato=digital&plano=${p.id}`,
     featured: p.destaque,
-    badge: p.destaque ? S.precos.destaque : undefined,
   }))
   const pro = planos === "todos" ? todosPlanos.find((p) => p.periodo === "mes") : undefined
   const isActive = (href: string) => (href.startsWith("#") ? active === href.slice(1) : pathname === href || pathname.startsWith(href + "/"))
@@ -1724,61 +1562,17 @@ export default function VeuSite({ header, sections, children, planos = "casament
               <ul className="ovs-prob-l">
                 {T.items.map((x) => (
                   <li key={x.p} className="ovs-prob" data-rv>
-                    <h3 className="ovs-prob-p">{x.p}</h3>
-                    <p className="ovs-prob-s">{x.s}</p>
+                    <div>
+                      <p className="ovs-prob-k">{T.antes}</p>
+                      <p className="ovs-prob-p">{x.p}</p>
+                    </div>
+                    <div>
+                      <p className="ovs-prob-k">{T.depois}</p>
+                      <p className="ovs-prob-s">{x.s}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
-            </div>
-          </section>
-        )
-      }
-
-      case "manifesto": {
-        const kn = nextN()
-        return (
-          <section key={key} className="ovs-sec ovs-manifesto" data-sec="about" aria-label={S.ui.sobre}>
-            <div className="ovs-wrap">
-              <Kicker n={kn} text={S.manifesto.kicker} />
-              <p className="ovs-man" data-manifesto>
-                {manifestoParts(S.manifesto.text).map((p, i) =>
-                  p.pic ? (
-                    <span key={i} className={"ovs-pic ovs-pic-" + p.pic} aria-hidden="true">
-                      {p.pic === "team" ? (
-                        <>
-                          {S.manifesto.iniciais.map((t) => (
-                            <i key={t}>
-                              <b>{t}</b>
-                            </i>
-                          ))}
-                        </>
-                      ) : p.pic === "chart" ? (
-                        <svg className="ovs-svg" viewBox="0 0 80 40">
-                          <path d="M4 34 L20 26 L32 30 L48 16 L60 20 L76 6" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                          <circle cx="76" cy="6" r="4" fill="currentColor" />
-                        </svg>
-                      ) : (
-                        <BrandMark />
-                      )}
-                    </span>
-                  ) : (
-                    <React.Fragment key={i}>
-                      <span data-mw>{p.word}</span>{" "}
-                    </React.Fragment>
-                  ),
-                )}
-              </p>
-              <dl className="ovs-stats">
-                {S.stats.map((s: OvsStat) => (
-                  <div key={s.label} className="ovs-stat" data-rv>
-                    <span className="ovs-stat-rule" />
-                    <dd data-count={s.value} data-dec={s.decimals || 0} data-pre={s.prefix || ""} data-suf={s.suffix || ""}>
-                      {(s.prefix || "") + formatNumber(s.value, s.decimals || 0) + (s.suffix || "")}
-                    </dd>
-                    <dt>{s.label}</dt>
-                  </div>
-                ))}
-              </dl>
             </div>
           </section>
         )
@@ -1854,13 +1648,10 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   </span>
                   <p className="ovs-work-text">{S.colecao.text}</p>
                   <p className="ovs-work-links">
-                    {(["digital", "impresso"] as const).map((f) => (
-                      <Link key={f} href={"/modelos?formato=" + f} className="ovs-work-link">
-                        {S.colecao.verFormato[f]}
-                        <span className="ovs-filtro-n">{modelos.filter((m) => temFormato(m, f)).length}</span>
-                        <Arrow />
-                      </Link>
-                    ))}
+                    <Link href={S.hero.exemplosHref} className="ovs-work-link">
+                      {S.colecao.verTodos}
+                      <Arrow />
+                    </Link>
                   </p>
                 </div>
                 <div className="ovs-work-meter" aria-hidden="true">
@@ -2029,7 +1820,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
                     <div className="ovs-plan-in">
                       <p className="ovs-plan-name">
                         {p.name}
-                        {p.badge ? <span>{p.badge}</span> : null}
                       </p>
                       <p className="ovs-plan-price">
                         {p.price === null ? <span>{S.ui.sobConsulta}</span> : <Price value={p.price} currency="€" still={still} />}
@@ -2190,7 +1980,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
             {navLink(linksEsquerda, S.ui.navegacao)}
           </div>
           <Link className="ovs-brand" href="/" aria-label={pt.marca.nome} onClick={(e) => { if (pathname === "/") { e.preventDefault(); toTop() } }}>
-            <BrandMark />
+            <BrandMark priority />
           </Link>
           <div className="ovs-nav-end">
             {navLink(linksDireita, S.ui.navegacaoMais)}
@@ -2204,14 +1994,14 @@ export default function VeuSite({ header, sections, children, planos = "casament
           {S.menu.map((g, gi) => {
             const antes = S.menu.slice(0, gi).reduce((n, x) => n + x.links.length, 0)
             return (
-              <div key={g.titulo} className="ovs-sheet-grupo">
+              <div key={g.titulo} className={"ovs-sheet-grupo" + (gi === 2 ? " ovs-sheet-legal" : "")}>
                 <p className="ovs-sheet-grupo-t" id={uid + "mg" + gi} style={{ "--i": antes } as React.CSSProperties}>
                   {g.titulo}
                 </p>
                 <ul aria-labelledby={uid + "mg" + gi}>
                   {g.links.map((l, i) => (
                     <li key={l.href}>
-                      <Link
+                      <SmartLink
                         href={l.href}
                         className="ovs-sheet-link"
                         onClick={() => setMenu(false)}
@@ -2222,7 +2012,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
                         <span className="ovs-sheet-n">{String(antes + i + 1).padStart(2, "0")}</span>
                         <span className="ovs-sheet-t">{l.label}</span>
                         <Arrow />
-                      </Link>
+                      </SmartLink>
                     </li>
                   ))}
                 </ul>
@@ -2244,7 +2034,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
         </div>
         <p className="ovs-sheet-contacto" style={{ "--i": totalMenu + 1 } as React.CSSProperties}>
           <a href={"mailto:" + pt.marca.email}>{pt.marca.email}</a>
-          <a href={pt.marca.instagramUrl} target="_blank" rel="noreferrer">{pt.marca.instagram}</a>
         </p>
       </div>
 
@@ -2286,11 +2075,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   </span>
                   <span className="ovs-line">
                     <span>
-                      {H.antes}{" "}
-                      <span className="ovs-sr">{words.join(", ")} </span>
-                      <span aria-hidden="true">
-                        <WordMorph words={words} still={still} />
-                      </span>{" "}
                       <span className="ovs-h1-fim">{H.tail}</span>
                     </span>
                   </span>
@@ -2373,6 +2157,9 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   {mailState === "sending" ? S.rodape.aEnviar : S.rodape.subscrever}
                 </button>
               </div>
+              <p className="ovs-news-nota">
+                {S.rodape.nota} <Link href="/privacidade">{S.rodape.notaLigacao}</Link>
+              </p>
               <p id={uid + "mailmsg"} className="ovs-news-msg" aria-live="polite" data-state={mailState}>
                 {mailState === "invalid" ? S.rodape.invalido : mailState === "error" ? S.rodape.erro : mailState === "done" ? S.rodape.feito : ""}
               </p>
@@ -2391,12 +2178,8 @@ export default function VeuSite({ header, sections, children, planos = "casament
                 </div>
               ))}
               <div>
-                <p>{S.rodape.city}</p>
+                <p>{S.rodape.contacto}</p>
                 <ul>
-                  <li className="ovs-clock">
-                    <i />
-                    <Clock timeZone={S.rodape.timeZone} />
-                  </li>
                   <li>
                     <a href={"mailto:" + EMAIL}>{EMAIL}</a>
                   </li>
@@ -2414,7 +2197,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
           <span>
             © {new Date().getFullYear()} {BRAND}
           </span>
-          <span>{S.rodape.note}</span>
           <div className="ovs-tema" role="radiogroup" aria-label={S.ui.tema} title={S.ui.temaAjuda}>
             <span className="ovs-tema-l" aria-hidden="true">
               {S.ui.tema}
