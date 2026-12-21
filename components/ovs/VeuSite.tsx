@@ -15,11 +15,13 @@ import { usePathname } from "next/navigation"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { pt } from "@/content/pt"
-import { modelos, temFormato, type Modelo } from "@/data/modelos"
+import { temFormato, type Modelo } from "@/data/modelos"
+import { useModelos } from "@/lib/modelos-admin"
 import { planos as todosPlanos, planosCasamento } from "@/data/planos"
 import { InviteMock } from "@/components/ovs/InviteMock"
-import { videos, type VideoFundo as VideoFundoT, type VideoId } from "@/data/videos"
+import { topoSequencia, videos, type VideoFundo as VideoFundoT, type VideoId } from "@/data/videos"
 import GetStartedButton from "@/components/ui/get-started-button"
+import { guardarPreferencia, lerPreferencia, temaPelaHora, type PreferenciaTema } from "@/lib/tema"
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
@@ -1009,12 +1011,6 @@ function Clock({ timeZone }: { timeZone: string }) {
   return <time>{t || "--:--"}</time>
 }
 
-function readScheme(theme: "auto" | "light" | "dark") {
-  if (theme !== "auto") return theme
-  if (typeof document === "undefined") return "light"
-  return document.documentElement.classList.contains("dark") || document.body.classList.contains("dark") ? "dark" : "light"
-}
-
 /* ------------------------------------------------------------- vídeo do topo */
 
 /**
@@ -1022,32 +1018,41 @@ function readScheme(theme: "auto" | "light" | "dark") {
  * o zoom do cabeçalho e a descida do final funcionarem igual. Só toca quando
  * está perto do ecrã; com "reduzir movimento" fica parado na capa.
  */
-function VideoFundo({ video, still, lazy = false, onReady, onFail }: { video: VideoFundoT; still: boolean; lazy?: boolean; onReady?: () => void; onFail?: () => void }) {
+function VideoFundo({ video, still, lazy = false, onReady, onFail }: { video: VideoFundoT | VideoFundoT[]; still: boolean; lazy?: boolean; onReady?: () => void; onFail?: () => void }) {
+  const lista = Array.isArray(video) ? video : [video]
+  const varios = lista.length > 1
   const box = React.useRef(null as HTMLDivElement | null)
-  const ref = React.useRef(null as HTMLVideoElement | null)
+  const refs = React.useRef([] as (HTMLVideoElement | null)[])
+  const [ativo, setAtivo] = React.useState(0)
+  const ativoRef = React.useRef(0)
+  ativoRef.current = ativo
+  const visivel = React.useRef(false)
   const cbs = React.useRef({ onReady, onFail })
   cbs.current = { onReady, onFail }
 
   React.useEffect(() => {
-    const v = ref.current
+    const v = refs.current[0]
     if (!v) return
     // o vídeo pode ter carregado antes de o React ligar os eventos
     if (v.error) cbs.current.onFail?.()
     else if (v.readyState >= 2) cbs.current.onReady?.()
   }, [])
 
+  // só toca o vídeo ativo, e só quando está perto do ecrã
   React.useEffect(() => {
-    const v = ref.current
     const el = box.current
-    if (!v || !el) return
+    if (!el) return
+    const todos = () => refs.current.filter(Boolean) as HTMLVideoElement[]
     if (still) {
-      v.pause()
+      todos().forEach((v) => v.pause())
       return
     }
     const io = new IntersectionObserver(
       (es) => {
-        if (es.some((e) => e.isIntersecting)) v.play().catch(() => undefined)
-        else v.pause()
+        visivel.current = es.some((e) => e.isIntersecting)
+        const v = refs.current[ativoRef.current]
+        if (visivel.current) v?.play().catch(() => undefined)
+        else todos().forEach((x) => x.pause())
       },
       { rootMargin: "300px 0px" },
     )
@@ -1055,23 +1060,47 @@ function VideoFundo({ video, still, lazy = false, onReady, onFail }: { video: Vi
     return () => io.disconnect()
   }, [still])
 
+  // sequência: perto do fim do vídeo ativo, o seguinte começa e os dois cruzam-se
+  const FUNDIDO = 1.1
+  const aoAvancar = (i: number) => (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    if (!varios || still || i !== ativoRef.current) return
+    const v = e.currentTarget
+    if (!v.duration || v.duration - v.currentTime > FUNDIDO) return
+    const n = (i + 1) % lista.length
+    const prox = refs.current[n]
+    if (!prox) return
+    prox.currentTime = 0
+    if (visivel.current) prox.play().catch(() => undefined)
+    ativoRef.current = n
+    setAtivo(n)
+  }
+
   return (
-    <div ref={box} className="ovs-canopy ovs-photo ovs-video" data-photo aria-hidden="true">
+    <div ref={box} className={"ovs-canopy ovs-photo ovs-video" + (varios ? " ovs-video-seq" : "")} data-photo aria-hidden="true">
       <div className="ovs-layer" data-layer={0}>
         <div className="ovs-zoom" data-zoom={0}>
           <div className="ovs-sway ovs-sway-p">
-            <video
-              ref={ref}
-              className="ovs-cv ovs-pcv"
-              src={video.src}
-              poster={video.poster}
-              muted
-              loop
-              playsInline
-              preload={lazy ? "none" : "auto"}
-              onLoadedData={() => cbs.current.onReady?.()}
-              onError={() => cbs.current.onFail?.()}
-            />
+            {lista.map((vd, i) => (
+              <video
+                key={vd.src}
+                ref={(el) => {
+                  refs.current[i] = el
+                }}
+                className="ovs-cv ovs-pcv"
+                data-on={!varios || i === ativo ? "" : undefined}
+                src={vd.src}
+                poster={vd.poster}
+                muted
+                loop={!varios}
+                playsInline
+                // o primeiro carrega logo; os outros só quando estão quase a entrar
+                preload={lazy ? "none" : i === 0 || i === (ativo + 1) % lista.length ? "auto" : "none"}
+                onTimeUpdate={varios ? aoAvancar(i) : undefined}
+                onEnded={varios ? (e) => e.currentTarget.pause() : undefined}
+                onLoadedData={i === 0 ? () => cbs.current.onReady?.() : undefined}
+                onError={i === 0 ? () => cbs.current.onFail?.() : undefined}
+              />
+            ))}
           </div>
         </div>
       </div>
@@ -1142,7 +1171,8 @@ export default function VeuSite({ header, sections, children, planos = "casament
   const isHome = !header
 
   const [scheme, setScheme] = React.useState("light" as "light" | "dark")
-  const [override, setOverride] = React.useState(null as null | "light" | "dark")
+  // preferência do tema: "auto" segue a hora do dia; "light"/"dark" ficam fixos (escolha no rodapé)
+  const [preferencia, setPreferencia] = React.useState<PreferenciaTema>("auto")
   const [still, setStill] = React.useState(false)
   const [menu, setMenu] = React.useState(false)
   const [videoFail, setVideoFail] = React.useState(false)
@@ -1158,6 +1188,8 @@ export default function VeuSite({ header, sections, children, planos = "casament
   const [mailState, setMailState] = React.useState("idle" as "idle" | "sending" | "done" | "error" | "invalid")
   const [caseIdx, setCaseIdx] = React.useState(0)
   const [filtro, setFiltro] = React.useState<"todos" | "digital" | "impresso">("todos")
+  // coleção base mais os modelos publicados no admin
+  const modelos = useModelos()
   const filtrados = filtro === "todos" ? modelos : modelos.filter((m) => temFormato(m, filtro))
   // faixa da página inicial: só os modelos em destaque; o filtro vive na grelha de /modelos
   const naFaixa = modelos.filter((m) => m.destaque)
@@ -1170,20 +1202,29 @@ export default function VeuSite({ header, sections, children, planos = "casament
   React.useEffect(() => {
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh())
     return () => cancelAnimationFrame(raf)
-  }, [filtro])
+  }, [filtro, modelos.length])
   const heroIn = React.useRef(null as null | (() => void))
   const heroReady = React.useRef(false)
   const gust = React.useRef(null as null | ((x: number) => void))
 
-  // esquema: o botão do menu, senão a classe .dark do documento
+  // tema: lê a escolha guardada; em "auto" segue o nascer e o pôr do sol e volta a ver a cada minuto
   React.useEffect(() => {
-    const apply = () => setScheme(override || readScheme("auto"))
+    setPreferencia(lerPreferencia())
+  }, [])
+  React.useEffect(() => {
+    if (preferencia !== "auto") {
+      setScheme(preferencia)
+      return
+    }
+    const apply = () => setScheme(temaPelaHora())
     apply()
-    if (override) return
-    const mo = new MutationObserver(apply)
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
-    return () => mo.disconnect()
-  }, [override])
+    const id = window.setInterval(apply, 60_000)
+    return () => window.clearInterval(id)
+  }, [preferencia])
+  const escolherTema = (p: PreferenciaTema) => {
+    setPreferencia(p)
+    guardarPreferencia(p)
+  }
 
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -2111,18 +2152,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
               <span />
               <span />
             </button>
-            <button type="button" className="ovs-icon-btn ovs-tema-btn" onClick={() => setOverride(scheme === "dark" ? "light" : "dark")} aria-label={scheme === "dark" ? S.ui.paraDia : S.ui.paraNoite}>
-              <svg className="ovs-svg" viewBox="0 0 24 24" aria-hidden="true">
-                {scheme === "dark" ? (
-                  <g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                    <circle cx="12" cy="12" r="4.2" />
-                    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
-                  </g>
-                ) : (
-                  <path d="M20 14.6A8.4 8.4 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                )}
-              </svg>
-            </button>
             <Link
               className="ovs-icon-btn ovs-conta-btn"
               href={S.conta.href}
@@ -2213,7 +2242,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
               }}
             >
               {media === "video" ? (
-                <VideoFundo video={videos.topo} still={still} onReady={onHeroReady} onFail={() => setVideoFail(true)} />
+                <VideoFundo video={topoSequencia.map((id) => videos[id])} still={still} onReady={onHeroReady} onFail={() => setVideoFail(true)} />
               ) : (
                 <Canopy seed={SEED} scheme={scheme} palette={pal} onReady={onHeroReady} />
               )}
@@ -2358,6 +2387,16 @@ export default function VeuSite({ header, sections, children, planos = "casament
             © {new Date().getFullYear()} {BRAND}
           </span>
           <span>{S.rodape.note}</span>
+          <div className="ovs-tema" role="radiogroup" aria-label={S.ui.tema} title={S.ui.temaAjuda}>
+            <span className="ovs-tema-l" aria-hidden="true">
+              {S.ui.tema}
+            </span>
+            {(["auto", "light", "dark"] as const).map((t) => (
+              <button key={t} type="button" role="radio" aria-checked={preferencia === t} onClick={() => escolherTema(t)}>
+                {S.ui.temas[t]}
+              </button>
+            ))}
+          </div>
           <button type="button" className="ovs-top" onClick={toTop}>
             {S.ui.voltarTopo}
             <svg className="ovs-svg ovs-arrow" viewBox="0 0 16 16" aria-hidden="true">

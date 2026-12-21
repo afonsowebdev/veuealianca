@@ -1,5 +1,6 @@
-import type { CSSProperties, ReactNode } from "react"
-import type { LayoutModelo, Modelo } from "@/data/modelos"
+import type { CSSProperties, PointerEvent as PointerEventReact, ReactNode } from "react"
+import type { LayoutModelo, Modelo, Zona, ZonaId } from "@/data/modelos"
+import { letras } from "@/data/personalizar"
 import { blocoData } from "@/lib/datas"
 import { pt } from "@/content/pt"
 
@@ -13,17 +14,21 @@ import { pt } from "@/content/pt"
 export type DadosMock = { nome1: string; nome2: string; data: string; hora: string; local: string }
 /** Cores e letra escolhidas no editor; por omissão, as do modelo. */
 export type EstiloMock = { nome: string; moldura: string; letra?: string; italico?: boolean }
+/** Só no admin: as zonas de texto podem ser arrastadas no convite. */
+export type EditarZonas = { ativa?: ZonaId; onEscolher: (id: ZonaId) => void; onMover: (id: ZonaId, x: number, y: number) => void }
 
 export function InviteMock({
   modelo,
   grande = false,
   dados,
   estilo,
+  editar,
 }: {
   modelo: Modelo
   grande?: boolean
   dados?: DadosMock
   estilo?: EstiloMock
+  editar?: EditarZonas
 }) {
   const ex = modelo.exemplo
   const v = dados ?? { nome1: ex.noivos[0], nome2: ex.noivos[1], data: ex.data, hora: ex.hora, local: ex.local }
@@ -38,21 +43,39 @@ export function InviteMock({
   } as CSSProperties
   const a = v.nome1
   const b = v.nome2
+  const arte = modelo.arte
+  const soArte = arte?.modo === "fundo"
 
   return (
     <div
       className={"ovs-invite" + (grande ? " ovs-invite-xl" : "")}
       data-mock
-      data-layout={layout}
+      data-layout={soArte ? "arte" : layout}
+      data-arte={arte ? arte.modo : undefined}
+      data-editar={editar ? "" : undefined}
       data-escuro={modelo.escuro ? "" : undefined}
       style={style}
       aria-hidden="true"
     >
       {/* a folha mantém a proporção do convite; o fundo à volta pode ocupar o cartão inteiro */}
       <div className="ovs-invite-folha" data-folha>
+        {soArte ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- arte carregada no admin (data URL) */}
+            <img className="ovs-invite-arte" src={arte.src} alt="" draggable={false} />
+            {(arte.zonas ?? []).filter((z) => z.visivel).map((z) => (
+              <ZonaTexto key={z.id} zona={z} a={a} b={b} d={d} local={v.local} editar={editar} />
+            ))}
+          </>
+        ) : (
+          <>
         {layout === "onda" || layout === "deckle" ? <span className="ovs-invite-papel" style={{ clipPath: borda(layout) }} /> : null}
         {layout === "onda" ? <span className="ovs-invite-papel ovs-invite-papel-tras" style={{ clipPath: borda("onda", 1.7) }} /> : null}
         <Deco layout={layout} iniciais={(a.charAt(0) + b.charAt(0)).toUpperCase()} />
+        {arte?.modo === "camada" ? (
+          // eslint-disable-next-line @next/next/no-img-element -- arte carregada no admin (data URL)
+          <img className="ovs-invite-camada" src={arte.src} alt="" draggable={false} style={{ opacity: arte.opacidade ?? 1 }} />
+        ) : null}
         <div className="ovs-invite-arco">
           <p className="ovs-invite-k">{modelo.nome}</p>
           <p className="ovs-invite-nomes">
@@ -72,7 +95,88 @@ export function InviteMock({
           </p>
         </div>
         <span className="ovs-invite-selo" />
+          </>
+        )}
       </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------ arte própria */
+
+type Bloco = ReturnType<typeof blocoData>
+
+/** Uma zona de texto por cima da arte. No admin pode ser arrastada. */
+function ZonaTexto({
+  zona,
+  a,
+  b,
+  d,
+  local,
+  editar,
+}: {
+  zona: Zona
+  a: string
+  b: string
+  d: Bloco
+  local: string
+  editar?: EditarZonas
+}) {
+  const l = letras.find((x) => x.id === zona.letra) ?? letras[0]
+  const style = {
+    left: zona.x + "%",
+    top: zona.y + "%",
+    width: zona.largura + "%",
+    fontSize: zona.tamanho + "cqw",
+    textAlign: zona.alinhar,
+    color: zona.cor ?? "var(--iv-nome)",
+    // na arte própria a letra é a que foi escolhida no admin (faz parte do desenho)
+    fontFamily: l.familia,
+    fontStyle: l.italico ? "italic" : "normal",
+  } as CSSProperties
+
+  const mover = (e: PointerEventReact<HTMLDivElement>) => {
+    if (!editar || !(e.buttons & 1)) return
+    const folha = e.currentTarget.parentElement!.getBoundingClientRect()
+    const x = Math.min(100, Math.max(0, ((e.clientX - folha.left) / folha.width) * 100))
+    const y = Math.min(100, Math.max(0, ((e.clientY - folha.top) / folha.height) * 100))
+    editar.onMover(zona.id, Math.round(x * 2) / 2, Math.round(y * 2) / 2)
+  }
+
+  return (
+    <div
+      className="ovs-invite-zona"
+      data-zona={zona.id}
+      data-ativa={editar?.ativa === zona.id ? "" : undefined}
+      style={style}
+      onPointerDown={
+        editar
+          ? (e) => {
+              e.preventDefault()
+              e.currentTarget.setPointerCapture(e.pointerId)
+              editar.onEscolher(zona.id)
+            }
+          : undefined
+      }
+      onPointerMove={editar ? mover : undefined}
+    >
+      {zona.id === "texto" ? (zona.texto ?? "") : null}
+      {zona.id === "nomes" ? (
+        <>
+          {a} <em>&amp;</em> {b}
+        </>
+      ) : null}
+      {zona.id === "data" ? (
+        <>
+          <span className="ovs-zona-linha">
+            {d.diaSemana} <i>|</i> <b>{d.dia}</b> <i>|</i> {pt.envelope.as} {d.hora}
+          </span>
+          <span className="ovs-zona-linha">
+            {d.mes} {d.ano}
+          </span>
+        </>
+      ) : null}
+      {zona.id === "local" ? local : null}
     </div>
   )
 }

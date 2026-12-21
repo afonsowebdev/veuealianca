@@ -79,6 +79,10 @@ export function FormEntrar() {
             {E.verPainel}
           </Link>
         </div>
+        {/* acesso da equipa; quando houver contas, só aparece a quem for admin */}
+        <Link className="ovs-auth-link ovs-auth-admin" href="/admin">
+          {E.admin}
+        </Link>
       </div>
     </div>
   )

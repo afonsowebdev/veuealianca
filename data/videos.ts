@@ -20,6 +20,13 @@ export const videos = {
   brinde: { src: "/videos/brinde-amigas.mp4", poster: "/videos/brinde-amigas.jpg" },
   /** Final das páginas: selo de cera com fios dourados. */
   final: { src: "/videos/final-selo.mp4", poster: "/videos/final-selo.jpg" },
+  /** Convite verde com selo de cera, sapatos e flores, visto de cima (plano largo). */
+  verdeSapatos: { src: "/videos/convite-verde-sapatos.mp4", poster: "/videos/convite-verde-sapatos.jpg" },
+  /** Convite verde com selo de cera, em plano aproximado. */
+  verdeSelo: { src: "/videos/convite-verde-selo.mp4", poster: "/videos/convite-verde-selo.jpg" },
 } satisfies Record<string, VideoFundo>
 
 export type VideoId = keyof typeof videos
+
+/** Vídeos do topo da página inicial, por ordem; passam um a seguir ao outro, em ciclo. */
+export const topoSequencia: VideoId[] = ["verdeSapatos", "verdeSelo"]

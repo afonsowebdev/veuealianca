@@ -2,6 +2,7 @@
 // referências (pasta referencia/, fora do repositório). Nenhum copia uma imagem ou um layout: o desenho é feito em código (InviteMock).
 
 import type { EstiloId } from "./estilos";
+import type { LetraId } from "./personalizar";
 
 /** Em que formato o modelo existe: só digital, só impresso, ou os dois. */
 export type FormatoModelo = "digital" | "impresso" | "ambos";
@@ -18,6 +19,40 @@ export type LayoutModelo =
   | "faixa" // faixa de tecido a atravessar o cartão, com selo de cera
   | "onda" // papel em camadas com recorte ondulado
   | "deckle"; // papel artesanal com as margens rasgadas
+
+/** Zonas de texto de um modelo com arte própria (criado no admin). */
+export type ZonaId = "texto" | "nomes" | "data" | "local";
+
+export type Zona = {
+  id: ZonaId;
+  visivel: boolean;
+  /** Centro da zona, em % da largura e da altura do convite. */
+  x: number;
+  y: number;
+  /** Largura da zona, em % da largura do convite. */
+  largura: number;
+  /** Tamanho da letra, em % da largura do convite. */
+  tamanho: number;
+  alinhar: "left" | "center" | "right";
+  letra: LetraId;
+  /** Por omissão, a cor dos nomes do modelo. */
+  cor?: string;
+  /** Só na zona "texto": a frase fixa do modelo (por exemplo "Convidam para o seu casamento"). */
+  texto?: string;
+};
+
+/**
+ * Arte própria carregada no admin. "fundo": a imagem é o convite inteiro e o texto vai nas zonas.
+ * "camada": a imagem (de preferência PNG com transparência) fica por cima de um desenho em código.
+ */
+export type ArteModelo = {
+  modo: "fundo" | "camada";
+  /** Imagem em data URL (até haver back-end; depois, o endereço no Cloudinary ou R2). */
+  src: string;
+  /** Só na camada: opacidade de 0 a 1. */
+  opacidade?: number;
+  zonas?: Zona[];
+};
 
 export type Modelo = {
   slug: string;
@@ -44,6 +79,8 @@ export type Modelo = {
   };
   /** Fundo escuro: o texto secundário do cartão deve ser claro. */
   escuro: boolean;
+  /** Modelos criados no admin com arte própria. */
+  arte?: ArteModelo;
 };
 
 export const modelos: Modelo[] = [

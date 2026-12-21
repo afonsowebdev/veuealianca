@@ -1085,3 +1085,110 @@ button.ovs-opcao:hover,.ovs-opcao-modelo:hover{border-color:color-mix(in oklab,v
   .ovs-nav .ovs-nav-in .ovs-nav-end .ovs-links{margin:0 auto 0 0}
   .ovs-nav .ovs-nav-start .ovs-icon-btn{width:45px;height:45px}
 }
+
+/* "Criar convite" no header (≥1321px): botão redondo de 45px só com a seta, como os
+   ícones do outro lado; ao passar o rato ou com foco abre para a esquerda e mostra o texto.
+   O texto continua no HTML, por isso os leitores de ecrã leem sempre "Criar convite". */
+@media (min-width:1321px){
+  .ovs-nav .ovs-nav-end .ovs-nav-criar{min-width:0;width:auto;height:45px;padding:0 12.5px;gap:0;overflow:hidden;transition:padding .45s cubic-bezier(.22,1,.36,1),gap .45s cubic-bezier(.22,1,.36,1),transform .3s}
+  .ovs-nav .ovs-nav-end .ovs-nav-criar>span{display:inline-block;max-width:0;opacity:0;white-space:nowrap;transition:max-width .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+  .ovs-nav .ovs-nav-end .ovs-nav-criar svg{flex:none;width:18px;height:18px}
+  .ovs-nav .ovs-nav-end .ovs-nav-criar:is(:hover,:focus-visible){padding:0 18px;gap:8px}
+  .ovs-nav .ovs-nav-end .ovs-nav-criar:is(:hover,:focus-visible)>span{max-width:140px;opacity:1}
+}
+@media (min-width:1321px) and (prefers-reduced-motion:reduce){
+  .ovs-nav .ovs-nav-end .ovs-nav-criar,.ovs-nav .ovs-nav-end .ovs-nav-criar>span{transition:none}
+}
+
+/* tema e conta (≥1321px): círculos brancos como o "Criar convite" do outro lado */
+@media (min-width:1321px){
+  .ovs-nav .ovs-nav-start :is(.ovs-tema-btn,.ovs-conta-btn){border-radius:50%;border:1px solid #fff;background:#fff;color:#10150d;text-shadow:none;box-shadow:0 8px 24px -14px rgba(10,20,8,.55);transition:transform .3s,background .3s,color .3s}
+  .ovs-nav .ovs-nav-start :is(.ovs-tema-btn,.ovs-conta-btn):hover{background:#fff;transform:translateY(-1px)}
+  .ovs-nav .ovs-nav-start :is(.ovs-tema-btn,.ovs-conta-btn):focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #10150d}
+  /* página da conta aberta: o círculo fica escuro */
+  .ovs-nav .ovs-nav-start .ovs-conta-btn[data-on],.ovs-root[data-photo]:not([data-solid]):not([data-menu]) .ovs-nav .ovs-nav-start .ovs-conta-btn[data-on]{background:#10150d;border-color:#10150d}
+  .ovs-nav .ovs-nav-start .ovs-conta-btn[data-on] .ovs-svg,.ovs-root[data-photo]:not([data-solid]):not([data-menu]) .ovs-nav .ovs-nav-start .ovs-conta-btn[data-on] .ovs-svg{color:#fff}
+}
+@media (min-width:1321px) and (prefers-reduced-motion:reduce){
+  .ovs-nav .ovs-nav-start :is(.ovs-tema-btn,.ovs-conta-btn){transition:none}
+  .ovs-nav .ovs-nav-start :is(.ovs-tema-btn,.ovs-conta-btn):hover{transform:none}
+}
+
+/* sem botão do tema no header (o tema muda sozinho; a escolha manual está no rodapé).
+   Ficam dois botões nas laterais: "A minha conta" à esquerda e "Criar convite" à direita.
+   No telemóvel: menu à esquerda e "A minha conta" à direita, no sítio do antigo botão do tema. */
+@media (max-width:640px){
+  .ovs-nav .ovs-nav-start .ovs-conta-btn{display:grid;grid-column:3;grid-row:1;justify-self:end;width:46px;height:46px;border-radius:50%;border:1px solid transparent;transition:background var(--ovs-nav-t),border-color var(--ovs-nav-t),box-shadow var(--ovs-nav-t)}
+  .ovs-root:is([data-solid],[data-menu]) .ovs-nav .ovs-nav-start .ovs-conta-btn{background:color-mix(in oklab,var(--ovs-paper) 72%,transparent);border-color:var(--ovs-line);box-shadow:0 10px 30px -16px rgba(10,20,8,.4);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+  .ovs-root[data-scheme="dark"]:is([data-solid],[data-menu]) .ovs-nav .ovs-nav-start .ovs-conta-btn{background:rgba(8,14,30,.5);border-color:rgba(255,255,255,.14)}
+}
+
+/* rodapé: escolha do tema, discreta, ao lado do "voltar ao topo" */
+.ovs-tema{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(237,241,230,.14)}
+.ovs-tema-l{padding:0 8px 0 10px;font-size:12.5px;color:rgba(237,241,230,.6)}
+.ovs-tema button{height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:rgba(237,241,230,.75);transition:background .25s,color .25s}
+.ovs-tema button:hover{color:#edf1e6}
+.ovs-tema button[aria-checked="true"]{background:rgba(237,241,230,.14);color:#edf1e6}
+.ovs-tema button:focus-visible{outline:2px solid #edf1e6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ovs-tema button{transition:none}}
+
+/* topo da página inicial com vários vídeos: ficam uns por cima dos outros e cruzam-se */
+.ovs-video-seq .ovs-sway-p>video{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+.ovs-video-seq .ovs-sway-p>video[data-on]{opacity:1}
+@media (prefers-reduced-motion:reduce){.ovs-video-seq .ovs-sway-p>video{transition:none}}
+
+/* Topo da página inicial: letra branca com a sombra por trás mais suave, para o vídeo não ficar escuro */
+.ovs-root[data-photo] .ovs-hero .ovs-copy::before{background:radial-gradient(closest-side,rgba(8,12,6,.26),rgba(8,12,6,.12) 60%,rgba(8,12,6,0));filter:blur(22px)}
+.ovs-root[data-photo] .ovs-hero .ovs-copy{text-shadow:0 1px 2px rgba(0,0,0,.28),0 2px 18px rgba(0,0,0,.18)}
+.ovs-root[data-photo] .ovs-hero .ovs-trusted,
+.ovs-root[data-photo] .ovs-hero .ovs-logo-row>span{text-shadow:0 1px 2px rgba(0,0,0,.5),0 0 10px rgba(0,0,0,.25)}
+.ovs-root[data-photo] .ovs-hero .ovs-logo-row svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+
+/* ---------- modelos com arte própria (criados no admin) ---------- */
+.ovs-invite-arte,.ovs-invite-camada{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;user-select:none;-webkit-user-select:none}
+.ovs-invite-camada{z-index:0}
+.ovs-invite[data-arte="fundo"] .ovs-invite-folha{container-type:inline-size;overflow:hidden}
+.ovs-invite-zona{position:absolute;z-index:1;transform:translate(-50%,-50%);line-height:1.15;overflow-wrap:anywhere}
+.ovs-invite-zona[data-zona="nomes"]{line-height:1.05;letter-spacing:-.01em}
+.ovs-invite-zona[data-zona="nomes"] em{font-size:.62em;margin:0 .12em}
+.ovs-invite-zona:is([data-zona="texto"],[data-zona="data"],[data-zona="local"]){text-transform:uppercase;letter-spacing:.16em}
+.ovs-invite-zona[data-zona="data"] b{font-size:1.9em;font-weight:500;letter-spacing:0;vertical-align:-.18em}
+.ovs-invite-zona[data-zona="data"] i{font-style:normal;opacity:.55;margin:0 .3em}
+.ovs-zona-linha{display:block}
+.ovs-zona-linha+.ovs-zona-linha{margin-top:.5em}
+.ovs-invite[data-editar] .ovs-invite-zona{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:1px dashed rgba(16,21,13,.35);outline-offset:4px;border-radius:2px}
+.ovs-invite[data-editar] .ovs-invite-zona:active{cursor:grabbing}
+.ovs-invite[data-editar] .ovs-invite-zona[data-ativa]{outline:2px solid #C9A15A}
+
+/* ---------- admin dos modelos ---------- */
+.ovs-admin{display:flex;flex-direction:column;gap:28px}
+.ovs-admin-ok{font-size:15px;font-weight:550}
+.ovs-admin-ok:empty{display:none}
+.ovs-admin-origem{cursor:pointer;font:inherit;color:inherit}
+.ovs-admin-origem:hover{border-color:color-mix(in oklab,var(--ovs-ink) 40%,transparent)}
+.ovs-admin-origem:focus-visible{outline:2px solid var(--ovs-ink);outline-offset:3px}
+.ovs-admin-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.ovs-admin-item{display:flex;flex-direction:column;gap:16px;padding:16px;border-radius:24px;background:var(--ovs-card);border:1px solid var(--ovs-line)}
+.ovs-admin-info{display:flex;flex-direction:column;gap:10px}
+.ovs-admin-nome{font-size:20px;font-weight:550;letter-spacing:-.01em}
+.ovs-admin-etiquetas{display:flex;flex-wrap:wrap;gap:6px}
+.ovs-admin-etiquetas span{padding:4px 10px;border-radius:999px;border:1px solid var(--ovs-line);font-size:12.5px}
+.ovs-admin-etiquetas [data-estado="publicado"]{background:var(--ovs-ink);border-color:var(--ovs-ink);color:var(--ovs-paper)}
+.ovs-admin-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.ovs-admin-apagar{color:#9b2c2c}
+.ovs-root[data-scheme="dark"] .ovs-admin-apagar{color:#f1a3a3}
+.ovs-admin-editor{grid-template-columns:minmax(0,1fr) 400px}
+.ovs-admin-cores{display:flex;flex-wrap:wrap;gap:16px}
+.ovs-admin-cor input[type="color"]{width:72px;min-height:46px;padding:4px;cursor:pointer}
+.ovs-admin-cor input[type="color"]:disabled{opacity:.4;cursor:not-allowed}
+.ovs-admin-desl label{display:flex;justify-content:space-between;gap:12px}
+.ovs-admin-desl output{font-variant-numeric:tabular-nums;font-weight:450;opacity:.75}
+.ovs-admin-desl input[type="range"]{min-height:auto;padding:0;border:0;background:none;accent-color:var(--ovs-ink);height:28px}
+.ovs-admin-zona{display:flex;flex-direction:column;gap:18px;padding:20px;border-radius:20px;border:1px solid var(--ovs-line)}
+.ovs-admin-rot{font-size:14px;font-weight:550}
+.ovs-chip[data-oculta]{opacity:.5}
+.ovs-admin-vista{display:flex;align-items:center;justify-content:center;padding:22px;border-radius:18px;background:radial-gradient(120% 90% at 80% 10%,var(--t1),var(--t2))}
+.ovs-admin-vista .ovs-invite{width:100%;max-width:320px}
+.ovs-admin-semarte{display:grid;place-items:center;width:100%;max-width:320px;aspect-ratio:5/7;padding:28px;border:1.5px dashed color-mix(in oklab,var(--ovs-ink) 35%,transparent);border-radius:14px;background:var(--ovs-card);text-align:center;font-size:14px;line-height:1.5}
+@media (max-width:1020px){.ovs-admin-editor{grid-template-columns:1fr}}
+.ovs-auth-admin{display:inline-block;margin-top:22px;padding-top:18px;border-top:1px solid var(--ovs-line);width:100%}

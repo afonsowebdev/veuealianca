@@ -10,7 +10,8 @@ import * as React from "react"
 import Image from "next/image"
 import type { CSSProperties } from "react"
 import { pt } from "@/content/pt"
-import { modelos, temFormato as modeloTemFormato, type Modelo } from "@/data/modelos"
+import { temFormato as modeloTemFormato, type Modelo } from "@/data/modelos"
+import { todosOsModelos, useModelos } from "@/lib/modelos-admin"
 import { getEstilo, estilos } from "@/data/estilos"
 import { origemEnvio, zonaDoCodigoPostal } from "@/data/portes"
 import { planosCasamento, type Plano } from "@/data/planos"
@@ -52,6 +53,7 @@ const desdeImpresso = Math.min(...estilos.map((e) => e.escaloes[e.escaloes.lengt
 const desdeDigital = Math.min(...planosCasamento.map((p) => p.preco)) * 100
 
 export default function CriarConvite() {
+  const modelos = useModelos()
   const [passo, setPasso] = React.useState(0)
   const [maxPasso, setMaxPasso] = React.useState(0)
   const [tentou, setTentou] = React.useState(false)
@@ -80,6 +82,8 @@ export default function CriarConvite() {
     // 1) rascunho guardado neste browser
     let rPasso = 0
     let rMax = 0
+    // inclui os modelos publicados no admin, que o useModelos ainda não trouxe
+    const modelos = todosOsModelos()
     try {
       const r = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? "null")
       if (r && typeof r === "object") {
@@ -174,7 +178,7 @@ export default function CriarConvite() {
   const modelosDoFormato = formato ? modelos.filter((m) => modeloTemFormato(m, formato)) : modelos
   React.useEffect(() => {
     if (formato && slug && !modelos.some((m) => m.slug === slug && modeloTemFormato(m, formato))) setSlug(undefined)
-  }, [formato, slug])
+  }, [formato, slug, modelos])
   const modelo = modelos.find((m) => m.slug === slug)
   const plano = planosCasamento.find((p) => p.id === planoId)
   const q = Number.parseInt(quantidade, 10)
