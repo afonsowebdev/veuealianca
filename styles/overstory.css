@@ -17,8 +17,7 @@
 .ovs-wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 
 /* nav */
-.ovs-nav{position:sticky;top:0;z-index:60;height:84px;margin-bottom:-84px;display:flex;align-items:center;padding:0 clamp(12px,2.4vw,28px);transition:transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.ovs-root[data-navhide] .ovs-nav{transform:translateY(-110%)}
+.ovs-nav{position:sticky;top:0;z-index:60;height:84px;margin-bottom:-84px;display:flex;align-items:center;padding:0 clamp(12px,2.4vw,28px);pointer-events:none}
 .ovs-nav-in{pointer-events:auto;width:100%;max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:20px;height:60px;padding:0 10px 0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.3);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);transition:background .5s,border-color .5s,box-shadow .5s;color:var(--ovs-hero-ink)}
 .ovs-root[data-scheme="dark"] .ovs-nav-in{background:rgba(8,14,30,.34);border-color:rgba(255,255,255,.12)}
 .ovs-root[data-solid] .ovs-nav-in{background:color-mix(in oklab,var(--ovs-paper) 72%,transparent);border-color:var(--ovs-line);box-shadow:0 10px 40px -18px rgba(10,20,8,.35);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);color:var(--ovs-ink)}
@@ -805,7 +804,7 @@ button.ovs-opcao:hover,.ovs-opcao-modelo:hover{border-color:color-mix(in oklab,v
 /* abaixo de 1320px os vizinhos do botão são os botões redondos (42px): o botão acompanha essa altura */
 @media (max-width:1320px){.ovs-nav-end .ovs-nav-criar{height:42px}}
 
-/* telemóvel: ao fazer scroll não aparece a barra; só o menu e o tema ganham um círculo próprio e a logo fica sozinha */
+/* telemóvel: sem barra no topo e com o menu aberto; ao fazer scroll a barra aparece (regra no fim do ficheiro) */
 @media (max-width:640px){
   .ovs-nav-in,.ovs-root[data-scheme="dark"] .ovs-nav-in,.ovs-root[data-solid] .ovs-nav-in,.ovs-root[data-menu] .ovs-nav-in{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   .ovs-nav-start .ovs-burger,.ovs-nav-start .ovs-tema-btn{width:46px;height:46px;border-radius:50%;border:1px solid transparent;transition:background var(--ovs-nav-t),border-color var(--ovs-nav-t),box-shadow var(--ovs-nav-t)}
@@ -1076,13 +1075,15 @@ button.ovs-opcao:hover,.ovs-opcao-modelo:hover{border-color:color-mix(in oklab,v
 @media (max-width:1320px){.ovs-nav-sep{display:none}}
 
 /* alinhamento do header (≥1321px, quando as ligações se veem):
-   - os dois grupos de ligações ficam encostados ao logótipo, à mesma distância dos dois lados;
+   - cada grupo de ligações fica ao centro do espaço entre os botões e o logótipo;
+   - o "Criar convite" abre por cima do espaço livre, para não empurrar as ligações;
    - os botões redondos ficam com a mesma altura das ligações e do "Criar convite" (45px) */
 @media (min-width:1321px){
   .ovs-nav .ovs-nav-in{column-gap:20px}
   .ovs-nav .ovs-nav-start,.ovs-nav .ovs-nav-end{justify-self:stretch;min-width:0}
-  .ovs-nav .ovs-nav-in .ovs-nav-start .ovs-links{margin:0 0 0 auto}
-  .ovs-nav .ovs-nav-in .ovs-nav-end .ovs-links{margin:0 auto 0 0}
+  .ovs-nav .ovs-nav-in :is(.ovs-nav-start,.ovs-nav-end) .ovs-links{margin:0 auto}
+  .ovs-nav .ovs-nav-end{position:relative;padding-right:51px}
+  .ovs-nav .ovs-nav-end .ovs-nav-criar{position:absolute;right:0;top:50%;margin-top:-22.5px}
   .ovs-nav .ovs-nav-start .ovs-icon-btn{width:45px;height:45px}
 }
 
@@ -1192,3 +1193,10 @@ button.ovs-opcao:hover,.ovs-opcao-modelo:hover{border-color:color-mix(in oklab,v
 .ovs-admin-semarte{display:grid;place-items:center;width:100%;max-width:320px;aspect-ratio:5/7;padding:28px;border:1.5px dashed color-mix(in oklab,var(--ovs-ink) 35%,transparent);border-radius:14px;background:var(--ovs-card);text-align:center;font-size:14px;line-height:1.5}
 @media (max-width:1020px){.ovs-admin-editor{grid-template-columns:1fr}}
 .ovs-auth-admin{display:inline-block;margin-top:22px;padding-top:18px;border-top:1px solid var(--ovs-line);width:100%}
+
+/* telemóvel e tablet: ao fazer scroll o header ganha a mesma barra do computador,
+   para o logótipo não passar por cima dos textos; os botões deixam de precisar de fundo próprio */
+@media (max-width:1320px){
+  .ovs-root[data-solid]:not([data-menu]) .ovs-nav .ovs-nav-in{background:color-mix(in oklab,var(--ovs-paper) 86%,transparent);border-color:var(--ovs-line);box-shadow:0 10px 40px -18px rgba(10,20,8,.35);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+  .ovs-root[data-solid]:not([data-menu]) .ovs-nav .ovs-nav-start :is(.ovs-burger,.ovs-tema-btn,.ovs-conta-btn):not([data-on]){background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+}

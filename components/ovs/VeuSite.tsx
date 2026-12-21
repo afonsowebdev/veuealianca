@@ -1247,11 +1247,10 @@ export default function VeuSite({ header, sections, children, planos = "casament
   // fecha o menu do telemóvel ao mudar de página
   React.useEffect(() => setMenu(false), [pathname])
 
-  // menu: sólido ao sair do topo, esconde-se a descer, a ligação ativa segue a secção
+  // header: fica sempre fixo ao fazer scroll, com fundo sólido ao sair do topo; a ligação ativa segue a secção
   React.useEffect(() => {
     const r = root.current
     if (!r) return
-    let last = window.scrollY
     let raf = 0
     const onScroll = () => {
       cancelAnimationFrame(raf)
@@ -1259,9 +1258,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
         const y = window.scrollY
         const top = r.getBoundingClientRect().top + y
         r.toggleAttribute("data-solid", y > top + 40)
-        r.toggleAttribute("data-navhide", y > last + 4 && y > top + 400)
-        if (y < last - 4) r.removeAttribute("data-navhide")
-        last = y
       })
     }
     window.addEventListener("scroll", onScroll, { passive: true })
