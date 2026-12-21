@@ -2267,7 +2267,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   </span>
                   <span className="ovs-line">
                     <span>
-                      <span className="ovs-sr">{words[0]} </span>
+                      <span className="ovs-sr">{words.join(" ou ")} </span>
                       <span aria-hidden="true">
                         <WordMorph words={words} still={still} />
                       </span>{" "}

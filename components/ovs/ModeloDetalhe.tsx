@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 import Link from "next/link"
 import { InviteMock } from "@/components/ovs/InviteMock"
 import { pt } from "@/content/pt"
-import type { Modelo } from "@/data/modelos"
+import { temFormato, type Modelo } from "@/data/modelos"
 import { blocoData } from "@/lib/datas"
 
 const P = pt.site.paginas.modelo
@@ -49,17 +49,19 @@ export function ModeloDetalhe({ m, titulo = false }: { m: Modelo; titulo?: boole
               </dd>
             </div>
           </dl>
-          <div>
-            <p className="ovs-kicker">
-              <span className="ovs-kicker-n">( ✦ )</span>
-              <span>{P.inclui}</span>
-            </p>
-            <ul className="ovs-check">
-              {P.incluiLista.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          </div>
+          {(["digital", "impresso"] as const).filter((f) => temFormato(m, f)).map((f) => (
+            <div key={f}>
+              <p className="ovs-kicker">
+                <span className="ovs-kicker-n">( ✦ )</span>
+                <span>{P.inclui[f]}</span>
+              </p>
+              <ul className="ovs-check">
+                {P.incluiLista[f].map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
           <div className="ovs-actions">
             <Link className="ovs-btn ovs-btn-dark" href={`/criar?modelo=${m.slug}`}>
               {P.escolher}

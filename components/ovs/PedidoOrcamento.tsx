@@ -46,6 +46,7 @@ export default function PedidoOrcamento() {
     setTentou(true)
     if (invalido) return
     const linhas = [
+      `${T.emailAbertura}\n`,
       `${C.nomes}: ${d.nomes.trim()}`,
       `${C.email}: ${d.email.trim()}`,
       d.telemovel.trim() && `${C.telemovel}: ${d.telemovel.trim()}`,
@@ -55,6 +56,7 @@ export default function PedidoOrcamento() {
       `${C.modelo}: ${nomeModelo(d.modelo)}`,
       d.quantidade && `${C.quantidade}: ${d.quantidade}`,
       d.notas.trim() && `\n${C.notas}:\n${d.notas.trim()}`,
+      `\n${T.emailFecho(d.nomes.trim())}`,
     ].filter(Boolean)
     window.location.href = `mailto:${pt.marca.email}?subject=${encodeURIComponent(T.assunto(d.nomes.trim()))}&body=${encodeURIComponent(linhas.join("\n"))}`
     setPronto(true)

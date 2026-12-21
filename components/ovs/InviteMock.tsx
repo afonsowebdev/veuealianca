@@ -197,7 +197,8 @@ function Flor({ x, y, r, rot = 0 }: { x: number; y: number; r: number; rot?: num
 
 // folha simples, apontada na direção `rot`
 function Folha({ x, y, s, rot }: { x: number; y: number; s: number; rot: number }) {
-  return <path className="iv-folha" transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} d="M0 0C3-5 9-6 14-4C10 1 4 3 0 0Z" />
+  // arredondado: o servidor e o browser diferem nas últimas casas do seno e o React avisa na consola
+  return <path className="iv-folha" transform={`translate(${+x.toFixed(3)} ${+y.toFixed(3)}) rotate(${rot}) scale(${s})`} d="M0 0C3-5 9-6 14-4C10 1 4 3 0 0Z" />
 }
 
 // ramo: um caule curvo com folhas alternadas

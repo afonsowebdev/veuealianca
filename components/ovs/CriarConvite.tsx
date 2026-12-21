@@ -282,7 +282,7 @@ export default function CriarConvite() {
   }
 
   const corpoEmail = () => {
-    const linhas = linhasResumo().map(([a, b]) => `${a}: ${b}`)
+    const linhas = [T.resumo.emailAbertura(nomeFormato), "", ...linhasResumo().map(([a, b]) => `${a}: ${b}`)]
     if (total != null) linhas.push(`${T.resumo.total}: ${euros(total)}`)
     linhas.push("", `${T.resumo.casamento}:`)
     const rotulos: Record<keyof Info, string> = {
@@ -303,6 +303,7 @@ export default function CriarConvite() {
     }
     for (const k of Object.keys(rotulos) as (keyof Info)[]) if (info[k].trim()) linhas.push(`${rotulos[k]}: ${info[k].trim()}`)
     if (formato === "impresso" && cp) linhas.push(`${T.impresso.cp}: ${cp}`)
+    linhas.push("", T.resumo.emailFecho([info.nome1, info.nome2].map((x) => x.trim()).filter(Boolean).join(" e ")))
     return linhas.join("\n")
   }
 
