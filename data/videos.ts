@@ -6,7 +6,7 @@
 //   <nome>-capa.jpg  imagem de capa (primeira imagem do vídeo)
 // As alternativas de cada página já estão em public/videos/ nos dois formatos.
 //
-// Os originais em 1080p ficam só no computador (pastas Hero*/ e videos-*/, fora do git).
+// Os originais em 1080p ficam só no computador (pasta videos-originais/, uma subpasta por página, fora do git).
 // Para preparar um vídeo novo:
 //   ffmpeg -i original.mp4 -map 0:v:0 -an -map_metadata -1 -vf "scale='min(1280,iw)':-2,setsar=1,fps=30" -c:v libx264 -preset slow -crf 27 -maxrate 1600k -bufsize 3200k -pix_fmt yuv420p -movflags +faststart public/videos/<nome>-web.mp4
 // No topo da página inicial, que ocupa o ecrã todo, usar -crf 18 e tirar -maxrate e -bufsize: mais nítido.
