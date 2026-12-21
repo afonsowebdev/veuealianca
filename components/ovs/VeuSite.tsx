@@ -29,7 +29,7 @@ if (typeof window !== "undefined") {
   gsap.config({ nullTargetWarn: false })
 }
 
-const SIMBOLO = "/brand/simbolo-ouro.png"
+const SIMBOLO = "/brand/simbolo-mais-curto-ouro.png"
 
 const useIso = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect
 
@@ -621,7 +621,7 @@ function Mark({ kind, uid }: { kind?: OvsMark; uid: string }) {
   }
 }
 
-/** O símbolo da Véu & Aliança (public/brand/simbolo-ouro.png). Decorativo: o nome em texto identifica a marca. */
+/** O símbolo da Véu & Aliança (public/brand/simbolo-mais-curto-ouro.png). Decorativo: o nome em texto identifica a marca. */
 function BrandMark({ priority }: { priority?: boolean }) {
   return <Image src={SIMBOLO} alt="" width={64} height={64} className="ovs-brandmark" priority={priority} />
 }
@@ -875,94 +875,141 @@ function Price({ value, currency, still }: { value: number; currency: string; st
 
 /* ------------------------------------------------------------- vídeo do topo */
 
+/** Segundos em que um vídeo se cruza com o seguinte, quando há mais do que um. */
+const FUNDIDO = 1.2
+
 /**
  * Vídeo de fundo com as mesmas camadas da fotografia do design, para a subida,
- * o zoom do cabeçalho e a descida do final funcionarem igual. Só toca quando
- * está perto do ecrã; com "reduzir movimento" fica parado na capa.
+ * o zoom do cabeçalho e a descida do final funcionarem igual. Só carrega quando
+ * está perto do ecrã e pausa quando sai. Com vários vídeos, passam um a seguir
+ * ao outro, em ciclo. Com "reduzir movimento", ou se os vídeos falharem, fica a
+ * imagem de capa.
  */
 function VideoFundo({ video, still, lazy = false, onReady, onFail }: { video: VideoFundoT | VideoFundoT[]; still: boolean; lazy?: boolean; onReady?: () => void; onFail?: () => void }) {
-  const lista = Array.isArray(video) ? video : [video]
-  const varios = lista.length > 1
+  const todos = Array.isArray(video) ? video : [video]
   const box = React.useRef(null as HTMLDivElement | null)
-  const refs = React.useRef([] as (HTMLVideoElement | null)[])
-  const [ativo, setAtivo] = React.useState(0)
-  const ativoRef = React.useRef(0)
-  ativoRef.current = ativo
+  const refs = React.useRef({} as Record<string, HTMLVideoElement | null>)
+  const [perto, setPerto] = React.useState(!lazy)
+  const [falhas, setFalhas] = React.useState([] as string[])
+  const [ativo, setAtivo] = React.useState(todos[0].src)
+  const lista = todos.filter((v) => !falhas.includes(v.src))
+  const varios = lista.length > 1
+  const atual = lista.some((v) => v.src === ativo) ? ativo : lista[0]?.src
+  const capa = still || !lista.length
+  const atualRef = React.useRef(atual)
+  atualRef.current = atual
   const visivel = React.useRef(false)
-  const cbs = React.useRef({ onReady, onFail })
-  cbs.current = { onReady, onFail }
+  const ready = React.useRef(onReady)
+  ready.current = onReady
 
-  React.useEffect(() => {
-    const v = refs.current[0]
-    if (!v) return
-    // o vídeo pode ter carregado antes de o React ligar os eventos
-    if (v.error) cbs.current.onFail?.()
-    else if (v.readyState >= 2) cbs.current.onReady?.()
+  // a capa já está no sítio: a entrada da página não espera pelo vídeo
+  React.useEffect(() => ready.current?.(), [])
+
+  const tocar = React.useCallback((src?: string) => {
+    const v = src ? refs.current[src] : null
+    if (!v || !visivel.current || !v.paused) return
+    v.muted = true
+    v.play().catch(() => undefined)
   }, [])
 
-  // só toca o vídeo ativo, e só quando está perto do ecrã
   React.useEffect(() => {
     const el = box.current
-    if (!el) return
-    const todos = () => refs.current.filter(Boolean) as HTMLVideoElement[]
-    if (still) {
-      todos().forEach((v) => v.pause())
-      return
-    }
-    const io = new IntersectionObserver(
+    if (!el || capa) return
+    // área visível > 0: dentro de uma linha fechada, o vídeo não conta como visível
+    const visto = (es: IntersectionObserverEntry[]) => es[es.length - 1].intersectionRatio > 0
+    const parar = () => Object.values(refs.current).forEach((v) => v?.pause())
+    const carregar = new IntersectionObserver(
       (es) => {
-        visivel.current = es.some((e) => e.isIntersecting)
-        const v = refs.current[ativoRef.current]
-        if (visivel.current) v?.play().catch(() => undefined)
-        else todos().forEach((x) => x.pause())
+        if (!visto(es)) return
+        setPerto(true)
+        const v = atualRef.current ? refs.current[atualRef.current] : null
+        if (v) v.preload = "auto"
+        carregar.disconnect()
       },
-      { rootMargin: "300px 0px" },
+      { rootMargin: "300px 0px", threshold: [0, 0.01] },
     )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [still])
+    const ver = new IntersectionObserver(
+      (es) => {
+        visivel.current = visto(es)
+        if (visivel.current) tocar(atualRef.current)
+        else parar()
+      },
+      { threshold: [0, 0.01] },
+    )
+    carregar.observe(el)
+    ver.observe(el)
+    return () => {
+      carregar.disconnect()
+      ver.disconnect()
+      parar()
+    }
+  }, [capa, tocar])
 
-  // sequência: perto do fim do vídeo ativo, o seguinte começa e os dois cruzam-se
-  const FUNDIDO = 1.1
-  const aoAvancar = (i: number) => (e: React.SyntheticEvent<HTMLVideoElement>) => {
-    if (!varios || still || i !== ativoRef.current) return
+  // o vídeo ativo mudou (passou ao seguinte ou o anterior falhou)
+  React.useEffect(() => {
+    if (!capa) tocar(atual)
+  }, [atual, capa, tocar])
+
+  const seguinte = (src: string) => lista[(lista.findIndex((v) => v.src === src) + 1) % lista.length].src
+
+  // perto do fim, o seguinte começa e os dois cruzam-se; se ainda não carregou, este repete
+  const aoAvancar = (src: string) => (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const v = e.currentTarget
-    if (!v.duration || v.duration - v.currentTime > FUNDIDO) return
-    const n = (i + 1) % lista.length
-    const prox = refs.current[n]
-    if (!prox) return
+    if (src !== atualRef.current || !v.duration || v.duration - v.currentTime > FUNDIDO) return
+    const proxSrc = seguinte(src)
+    const prox = refs.current[proxSrc]
+    if (!prox || prox.readyState < 3) return
     prox.currentTime = 0
-    if (visivel.current) prox.play().catch(() => undefined)
-    ativoRef.current = n
-    setAtivo(n)
+    atualRef.current = proxSrc
+    setAtivo(proxSrc)
   }
 
   return (
-    <div ref={box} className={"ovs-canopy ovs-photo ovs-video" + (varios ? " ovs-video-seq" : "")} data-photo aria-hidden="true">
+    <div ref={box} className={"ovs-canopy ovs-photo ovs-video" + (todos.length > 1 ? " ovs-video-seq" : "")} data-photo aria-hidden="true">
       <div className="ovs-layer" data-layer={0}>
         <div className="ovs-zoom" data-zoom={0}>
           <div className="ovs-sway ovs-sway-p">
-            {lista.map((vd, i) => (
-              <video
-                key={vd.src}
-                ref={(el) => {
-                  refs.current[i] = el
-                }}
-                className="ovs-cv ovs-pcv"
-                data-on={!varios || i === ativo ? "" : undefined}
-                src={vd.src}
-                poster={vd.poster}
-                muted
-                loop={!varios}
-                playsInline
-                // o primeiro carrega logo; os outros só quando estão quase a entrar
-                preload={lazy ? "none" : i === 0 || i === (ativo + 1) % lista.length ? "auto" : "none"}
-                onTimeUpdate={varios ? aoAvancar(i) : undefined}
-                onEnded={varios ? (e) => e.currentTarget.pause() : undefined}
-                onLoadedData={i === 0 ? () => cbs.current.onReady?.() : undefined}
-                onError={i === 0 ? () => cbs.current.onFail?.() : undefined}
-              />
-            ))}
+            {capa ? (
+              // eslint-disable-next-line @next/next/no-img-element -- mesma capa do vídeo, já leve
+              <img className="ovs-cv ovs-pcv" src={todos[0].poster} alt="" loading={lazy ? "lazy" : undefined} onError={onFail} />
+            ) : (
+              lista.map((vd, i) => (
+                <video
+                  key={vd.src}
+                  ref={(el) => {
+                    refs.current[vd.src] = el
+                  }}
+                  className="ovs-cv ovs-pcv"
+                  data-on={vd.src === atual ? "" : undefined}
+                  style={vd.brilho ? { filter: `brightness(${vd.brilho})` } : undefined}
+                  src={vd.src}
+                  // os seguintes só aparecem já carregados: não precisam de capa
+                  poster={perto && i === 0 ? vd.poster : undefined}
+                  muted
+                  loop={!varios}
+                  playsInline
+                  disablePictureInPicture
+                  tabIndex={-1}
+                  preload="none"
+                  // se o primeiro arranque for interrompido, volta a tentar quando há imagem
+                  onCanPlay={() => {
+                    if (vd.src === atualRef.current) tocar(vd.src)
+                  }}
+                  // o seguinte só carrega depois de este começar
+                  onPlaying={() => {
+                    const p = varios ? refs.current[seguinte(vd.src)] : null
+                    if (p) p.preload = "auto"
+                  }}
+                  onTimeUpdate={varios ? aoAvancar(vd.src) : undefined}
+                  onEnded={(e) => {
+                    if (vd.src !== atualRef.current) return
+                    e.currentTarget.currentTime = 0
+                    tocar(vd.src)
+                  }}
+                  onError={() => setFalhas((f) => (f.includes(vd.src) ? f : [...f, vd.src]))}
+                />
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -979,7 +1026,7 @@ export type VeuSecao = "problemas" | "servicos" | "colecao" | "grelha" | "proces
 
 export interface VeuSiteProps {
   /** Cabeçalho de página. Sem ele, o topo é o das copas (página inicial). */
-  header?: { kicker: string; title: string; text?: string; video?: VideoId }
+  header?: { kicker: string; title: string; text?: string; video?: VideoId; /** Só a imagem de capa, sem vídeo (painel e admin). */ soCapa?: boolean; /** Cabeçalho mais baixo, para o conteúdo aparecer logo. */ baixo?: boolean }
   /** Secções por ordem. "slot" é onde entram os `children`. */
   sections: VeuSecao[]
   children?: React.ReactNode
@@ -995,6 +1042,8 @@ const EMAIL = pt.marca.email
 const SEASON: OvsSeason = "summer"
 const SEED = 7
 const HEIGHT = "100svh"
+
+const videosTopo: VideoFundoT[] = topoSequencia.map((id) => videos[id])
 
 const isExternal = (href: string) => /^https?:/.test(href)
 
@@ -1485,9 +1534,9 @@ export default function VeuSite({ header, sections, children, planos = "casament
 
   // o menu divide-se em dois grupos, um de cada lado do logótipo ("Descobrir" e "Apoio");
   // no header usa-se o nome curto e ficam de fora as ligações só do menu do telemóvel
-  const doHeader = (g: (typeof S.menu)[number]) => g.links.filter((l) => !l.soMenu).map((l) => ({ label: l.curto ?? l.label, href: l.href }))
-  const linksEsquerda = doHeader(S.menu[0])
-  const linksDireita = doHeader(S.menu[1])
+  const noHeader = S.menu.flatMap((g, i) => g.links.filter((l) => !l.soMenu).map((l) => ({ label: l.curto ?? l.label, href: l.href, direita: i > 0 || !!l.direita })))
+  const linksEsquerda = noHeader.filter((l) => !l.direita)
+  const linksDireita = noHeader.filter((l) => l.direita)
   const totalMenu = S.menu.reduce((n, g) => n + g.links.length, 0)
   const navLink = (lista: readonly { label: string; href: string }[], label: string) => (
     <nav className="ovs-links" aria-label={label}>
@@ -1595,7 +1644,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
                 </p>
               </div>
               <div className="ovs-svc-list" onPointerLeave={() => setSvcHover(svcOpen >= 0 ? svcOpen : 0)}>
-                <div className="ovs-svc-prev" aria-hidden="true">
+                <div className="ovs-svc-prev" aria-hidden="true" data-oculta={svcOpen === svcHover && svcItems[svcOpen]?.art === "papel" ? "" : undefined}>
                   {svcItems.map((s, i) => (
                     <div key={i} className="ovs-svc-art" data-on={i === svcHover ? "" : undefined}>
                       <ServiceArt art={s.art} />
@@ -1616,13 +1665,18 @@ export default function VeuSite({ header, sections, children, planos = "casament
                       </h3>
                       <div id={uid + "svc" + i} className="ovs-fold" role="region" aria-label={s.title}>
                         <div>
-                          <div className="ovs-svc-body">
+                          <div className={"ovs-svc-body" + (s.art === "papel" ? " ovs-svc-body-video" : "")}>
                             <p>{s.text}</p>
                             <ul>
                               {s.tags.map((t) => (
                                 <li key={t}>{t}</li>
                               ))}
                             </ul>
+                            {s.art === "papel" ? (
+                              <div className="ovs-svc-video">
+                                <VideoFundo video={videos.impressos} still={still} lazy />
+                              </div>
+                            ) : null}
                           </div>
                         </div>
                       </div>
@@ -2050,7 +2104,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
               }}
             >
               {media === "video" ? (
-                <VideoFundo video={topoSequencia.map((id) => videos[id])} still={still} onReady={onHeroReady} onFail={() => setVideoFail(true)} />
+                <VideoFundo video={videosTopo} still={still} onReady={onHeroReady} onFail={() => setVideoFail(true)} />
               ) : (
                 <Canopy seed={SEED} scheme={scheme} palette={pal} onReady={onHeroReady} />
               )}
@@ -2066,7 +2120,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
               </div>
               <div className="ovs-copy">
                 <p className="ovs-hero-marca">
-                  <Image src={SIMBOLO} alt="" width={96} height={96} className="ovs-hero-marca-ico" priority />
                   <span>{pt.marca.nomeLogo}</span>
                 </p>
                 <h1 className="ovs-h1">
@@ -2111,9 +2164,9 @@ export default function VeuSite({ header, sections, children, planos = "casament
           </section>
         ) : (
           /* ------------------------------------------- cabeçalho de página */
-          <section className="ovs-phead" data-phead data-sec="top" aria-labelledby={uid + "ph"}>
+          <section className={"ovs-phead" + (header.baixo ? " ovs-phead-baixo" : "")} data-phead data-sec="top" aria-labelledby={uid + "ph"}>
             <div className="ovs-phead-win">
-              <VideoFundo video={videos[header.video ?? "cabecalho"]} still={still} />
+              <VideoFundo video={videos[header.video ?? "cabecalho"]} still={still || !!header.soCapa} />
               <div className="ovs-phead-copy">
                 <p className="ovs-kicker ovs-phead-k">
                   <span className="ovs-kicker-n">( ✦ )</span>

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: P.titulo, description: P.descricao, r
 
 export default function AdminModelosPage() {
   return (
-    <VeuSite header={{ kicker: P.kicker, title: P.title, text: P.text, video: "cabecalho" }} sections={["slot"]}>
+    <VeuSite header={{ kicker: P.kicker, title: P.title, text: P.text, video: "cabecalho", soCapa: true }} sections={["slot"]}>
       <section className="ovs-sec" aria-label={P.titulo}>
         <AdminModelos />
       </section>

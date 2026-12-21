@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: P.titulo, description: P.descricao }
 
 export default function CriarPage() {
   return (
-    <VeuSite header={{ kicker: P.kicker, title: P.title, text: P.text, video: "cabecalho" }} sections={["slot", "faq"]}>
+    <VeuSite header={{ kicker: P.kicker, title: P.title, text: P.text, video: "criar", baixo: true }} sections={["slot", "faq"]}>
       <section className="ovs-sec" aria-label={P.titulo}>
         <CriarConvite />
       </section>

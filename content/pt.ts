@@ -159,7 +159,8 @@ export const pt = {
 
     // Menu em três grupos: "Descobrir" (perceber, escolher, saber o preço), "Apoio"
     // (dúvidas e contacto) e "Legal", que só aparece no menu do telemóvel e no rodapé.
-    // No header, "Descobrir" fica à esquerda do logótipo e "Apoio" à direita.
+    // No header, "Descobrir" fica à esquerda do logótipo e "Apoio" à direita (três de cada lado).
+    // `direita`: link de "Descobrir" que no header passa para o lado direito.
     // `curto`: nome no header; `soMenu`: só aparece no menu do telemóvel (e no rodapé).
     menu: [
       {
@@ -169,6 +170,7 @@ export const pt = {
           { label: "Modelos", href: "/modelos" },
           { label: "Exemplos", href: "/exemplos", soMenu: true },
           { label: "Preços", href: "/precos" },
+          { label: "O serviço", href: "/sobre", direita: true },
         ],
       },
       {
@@ -187,7 +189,7 @@ export const pt = {
           { label: "Termos", href: "/termos", soMenu: true },
         ],
       },
-    ] as { titulo: string; links: { label: string; href: string; curto?: string; soMenu?: boolean }[] }[],
+    ] as { titulo: string; links: { label: string; href: string; curto?: string; soMenu?: boolean; direita?: boolean }[] }[],
     // Ícone ao lado do botão do tema
     conta: { label: "A minha conta", href: "/entrar" },
 
@@ -784,34 +786,21 @@ export const pt = {
         },
       },
       sobre: {
-        titulo: "Sobre nós",
-        descricao: "A Véu & Aliança é feita em Bragança por Francisco Afonso, programador. Sites de casamento e convites em papel.",
-        kicker: "Sobre nós",
-        title: "Sites de casamento feitos em Bragança.",
-        text: "Para casais que querem uma coisa bonita, sem complicações.",
-        historia: {
-          h: "Porque é que isto existe",
-          paragrafos: [
-            "Casar já dá trabalho que chegue. Há convidados que não respondem, perguntas que se repetem e listas espalhadas por todo o lado. Sou programador e achei que um site bem feito resolvia boa parte disto.",
-            "Por isso, na Véu & Aliança, o convite é um site. Tem o vosso endereço e os vossos nomes, e os convidados respondem ali mesmo. Quem gosta de papel não fica a perder: os convites impressos levam um QR code que abre esse site e seguem de Bragança para a vossa casa.",
-          ],
-        },
-        valores: {
-          kicker: "Podem contar com isto",
-          itens: [
-            { t: "É só vosso", d: "O site não aparece no Google e só o abre quem tiver o link. Confirmar presença, só quem estiver na vossa lista." },
-            { t: "O dinheiro é vosso", d: "Os presentes por MB Way ou transferência vão direto para a vossa conta. Nós não tocamos nesse dinheiro." },
-            { t: "Preço à vista", d: "O site paga-se uma vez e veem-no pronto antes de pagar. O papel é à parte, com o total e os portes antes de encomendarem." },
-          ],
-        },
-        fundador: {
-          kicker: "Quem está por trás",
-          nome: "Francisco Afonso",
-          papel: "Fundador",
-          texto: "Sou programador e faço a Véu & Aliança a partir de Bragança. Se nos escreverem, é comigo que falam.",
-        },
+        titulo: "O serviço",
+        descricao: "A Véu & Aliança junta num só link o convite, as confirmações de presença, a lista de presentes, o programa do dia e os locais.",
+        kicker: "O serviço",
+        title: "Um serviço feito para tirar trabalho aos noivos.",
+        paragrafos: [
+          "A Véu & Aliança junta num só link aquilo que normalmente anda espalhado por mensagens, folhas de cálculo e cadernos: o convite, as confirmações de presença, a lista de presentes, o programa do dia e os locais.",
+          "Os convidados encontram tudo no telemóvel, sem instalar nada. Vocês veem as respostas no painel e mudam o site quando quiserem.",
+        ],
+        compromissos: [
+          "Pagamento único, sem mensalidade.",
+          "Criam e veem o site antes de pagar.",
+          "Os dados dos convidados servem apenas para o vosso casamento e não são vendidos a terceiros.",
+        ],
+        criar: "Criar o nosso site",
         orcamento: "Pedir orçamento",
-        criar: "Criar o site",
       },
       orcamento: {
         titulo: "Pedir orçamento",

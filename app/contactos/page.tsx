@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: P.titulo, description: P.descricao }
 
 export default function ContactosPage() {
   return (
-    <VeuSite header={{ kicker: P.kicker, title: P.title, text: P.text, video: "brinde" }} sections={["slot", "faq", "cta"]}>
+    <VeuSite header={{ kicker: P.kicker, title: P.title, text: P.text, video: "contactosAjuda" }} sections={["slot", "faq", "cta"]}>
       <section className="ovs-sec" aria-label={P.titulo}>
         <div className="ovs-wrap ovs-contact-grid">
           <article className="ovs-contact">

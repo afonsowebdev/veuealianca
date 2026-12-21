@@ -5,7 +5,7 @@ import styles from "./HeroEscultura.module.scss";
 
 const t = pt.hero;
 // Símbolo dourado com fundo transparente: as partículas são tiradas dos seus píxeis.
-const SIMBOLO = "/brand/simbolo-ouro.png";
+const SIMBOLO = "/brand/simbolo-mais-curto-ouro.png";
 
 // Topo da página inicial: o símbolo da marca desfaz-se em partículas douradas
 // quando o cursor (ou o dedo) passa por cima e volta a formar-se.

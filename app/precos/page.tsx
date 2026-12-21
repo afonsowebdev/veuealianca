@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: P.titulo, description: P.descricao }
 export default function PrecosPage() {
   return (
     <VeuSite
-      header={{ kicker: P.kicker, title: P.title, text: P.text, video: "praia" }}
+      header={{ kicker: P.kicker, title: P.title, text: P.text, video: "precos" }}
       sections={["precos", "servicos", "faq", "cta"]}
       planos="todos"
     />
