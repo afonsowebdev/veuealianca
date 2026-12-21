@@ -1113,7 +1113,7 @@ function VideoFundo({ video, still, lazy = false, onReady, onFail }: { video: Vi
 
 /* ------------------------------------------------------------------ a página */
 
-export type VeuSecao = "manifesto" | "servicos" | "colecao" | "grelha" | "processo" | "excertos" | "precos" | "faq" | "slot" | "cta"
+export type VeuSecao = "problemas" | "manifesto" | "servicos" | "colecao" | "grelha" | "processo" | "excertos" | "precos" | "faq" | "slot" | "cta"
 
 export interface VeuSiteProps {
   /** Cabeçalho de página. Sem ele, o topo é o das copas (página inicial). */
@@ -1711,6 +1711,29 @@ export default function VeuSite({ header, sections, children, planos = "casament
       case "slot":
         return <React.Fragment key={key}>{children}</React.Fragment>
 
+      case "problemas": {
+        const kn = nextN()
+        const T = S.problemas
+        return (
+          <section key={key} className="ovs-sec ovs-problemas" data-sec="problemas" aria-labelledby={uid + "pb"}>
+            <div className="ovs-wrap">
+              <Kicker n={kn} text={T.kicker} />
+              <div id={uid + "pb"}>
+                <Split text={T.title} className="ovs-h2 ovs-h2-wide" />
+              </div>
+              <ul className="ovs-prob-l">
+                {T.items.map((x) => (
+                  <li key={x.p} className="ovs-prob" data-rv>
+                    <h3 className="ovs-prob-p">{x.p}</h3>
+                    <p className="ovs-prob-s">{x.s}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )
+      }
+
       case "manifesto": {
         const kn = nextN()
         return (
@@ -2263,15 +2286,24 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   </span>
                   <span className="ovs-line">
                     <span>
-                      <span className="ovs-sr">{words.join(" ou ")} </span>
+                      {H.antes}{" "}
+                      <span className="ovs-sr">{words.join(", ")} </span>
                       <span aria-hidden="true">
                         <WordMorph words={words} still={still} />
                       </span>{" "}
-                      {H.tail}
+                      <span className="ovs-h1-fim">{H.tail}</span>
                     </span>
                   </span>
                 </h1>
                 <p className="ovs-trusted">{H.trusted}</p>
+                <div className="ovs-actions ovs-hero-acoes">
+                  <Link className="ovs-btn ovs-btn-xl ovs-hero-criar" href={S.ui.criarHref}>
+                    {H.criar} <Arrow />
+                  </Link>
+                  <Link className="ovs-btn ovs-btn-xl ovs-hero-ver" href={H.exemplosHref}>
+                    {H.exemplos}
+                  </Link>
+                </div>
                 <div className="ovs-logos" role="list" aria-label={H.destaquesLabel}>
                   {[S.destaques.slice(0, 2), S.destaques.slice(2)].map((row, r) => (
                     <div key={r} className="ovs-logo-row">
@@ -2284,7 +2316,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   ))}
                 </div>
               </div>
-              <a className="ovs-cue" href="#about" onClick={go("#about")}>
+              <a className="ovs-cue" href="#problemas" onClick={go("#problemas")}>
                 <span className="ovs-cue-line" />
                 {H.cue}
               </a>

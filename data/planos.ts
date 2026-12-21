@@ -17,9 +17,9 @@ export const planos: Plano[] = [
     nome: "Essencial",
     preco: 29,
     periodo: "casamento",
-    descricao: "O convite, o mapa e as respostas dos convidados.",
+    descricao: "O vosso site, com as respostas dos convidados.",
     inclui: [
-      "Convite com envelope e música",
+      "Site do casamento, com envelope e música",
       "Confirmação de presença",
       "Mapa com Google Maps e Waze",
       "Até 100 convidados",

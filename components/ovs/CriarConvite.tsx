@@ -282,7 +282,7 @@ export default function CriarConvite() {
   }
 
   const corpoEmail = () => {
-    const linhas = [T.resumo.emailAbertura(nomeFormato), "", ...linhasResumo().map(([a, b]) => `${a}: ${b}`)]
+    const linhas = [T.resumo.emailAbertura, "", ...linhasResumo().map(([a, b]) => `${a}: ${b}`)]
     if (total != null) linhas.push(`${T.resumo.total}: ${euros(total)}`)
     linhas.push("", `${T.resumo.casamento}:`)
     const rotulos: Record<keyof Info, string> = {

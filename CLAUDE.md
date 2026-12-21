@@ -234,3 +234,20 @@ O cliente tem uma conta para **acompanhar o estado do convite e tomar decisões*
 **Precisa do back-end:** base de dados com contas e regras de acesso (cada cliente só vê os seus pedidos; o admin vê tudo), envio de emails e pagamentos.
 
 **Estado (26/11/2026):** parte visual feita, sem back-end. Ícone "A minha conta" no header (no telemóvel, no menu); `/entrar` e `/recuperar` validam os campos mas ainda não entram; `/painel` mostra dados de exemplo (`data/painel-exemplo.ts`) com os estados (`data/estados.ts`), a aprovação da prova, as informações, os pagamentos, os convidados e o convite ao outro noivo. As ações só mudam o ecrã. Componentes: `components/ovs/Acesso.tsx` e `components/ovs/Painel.tsx`.
+
+## 14. Nova direção: um site por casamento (21/12/2026)
+
+**Substitui o que estiver em contradição nas secções 1, 2, 5, 8 e 12.** Vende-se um **site por casamento**, criado dentro do serviço, com endereço próprio (por exemplo `ana-e-joao.veuealianca.pt`). Esse site é o convite que se envia por WhatsApp. Os **convites impressos são um extra** do mesmo serviço, com QR code que abre o site do casal.
+
+- **Modelos:** 6 no lançamento, desenhados só pelo Francisco. Os 10 atuais são demonstração. Nunca inventar modelos nem recriar um desenho de memória: montar com os elementos que ele entregar e mostrar lado a lado para aprovar.
+- **Site principal:** vende pelo problema (convidados que não respondem, perguntas repetidas, pedir dinheiro, listas em Excel), com a solução ao lado.
+- **Criação:** por perguntas simples, com pré-visualização; vê-se pronto antes de pagar e a conta cria-se no fim. O endereço escolhe-se na criação, com aviso de que mudá-lo quebra o link já partilhado.
+- **Site do casal:** abertura, contagem, programa, locais com mapa, história, galeria, presentes (MB Way/IBAN direto aos noivos, sem retermos dinheiro), perguntas frequentes e confirmação por pessoa ou família. Português e inglês, à escolha do convidado. Fora do Google; só abre quem tem o link e só confirma quem está na lista.
+- **Painel:** respostas em tempo real, quem falta, presentes, exportação, mensagem e lembrete por WhatsApp, edição livre. Sem painel de exemplo público nem ligação "admin" no login.
+- **Textos:** voz humana, frases curtas, "vocês"; sem equipa, clientes nem testemunhos inventados.
+
+**Por decidir pelo Francisco (não implementar valores sem perguntar):** 29/59 € ou 39/69 €; plano com papel (preço e quantidade); revisão humana em 24 h e alterações incluídas; devolução em 7 dias; IVA; renovação depois dos 12 meses; quantos modelos em cada plano.
+
+**Ordem dos blocos** (ramo `site-por-casamento`, um commit por bloco, esperar aprovação entre blocos): 1 textos e página inicial · 2 estrutura do site do casal · 3 painel · 4 exemplo ao vivo · 5 impressos com QR · 6 preços, legal e limpeza · 7 telemóvel e acessibilidade.
+
+**Estado:** bloco 1 feito a 21/12/2026. Os textos já descrevem o produto final; endereço próprio, respostas, presentes e painel ainda não funcionam (blocos 2 a 5).
