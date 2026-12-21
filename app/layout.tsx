@@ -6,6 +6,8 @@ import "./globals.scss";
 import "../styles/overstory.css";
 // fontes dos sites de casamento (data/fontes.ts): só se descarregam quando usadas
 import "../styles/fontes-casamento.css";
+// site do casal e editor por partes (/criar)
+import "../styles/site-casal.css";
 
 // Lamoric Rowen: títulos e logótipo (só tem maiúsculas).
 const lamoric = localFont({

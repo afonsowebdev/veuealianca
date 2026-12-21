@@ -1,26 +1,25 @@
 "use client"
 
-// Fluxo para criar o convite: formato (digital ou impresso) → modelo → detalhes
-// (quantidade e portes, ou plano e música) → personalizar (informações, cores, letra,
-// secções e fotografia, com o convite a mudar ao vivo) → resumo.
+// Fluxo para criar: primeiro o formato. "Site do casamento" segue para o editor do site
+// (CriarSite + EditorSite). "Convites em papel" segue aqui: modelo → quantidade e portes →
+// personalizar (informações, cores e letras, com o convite a mudar ao vivo) → resumo.
 // A pré-visualização abre por cima da página (ConvitePrevia); nada sai do /criar.
 // Ainda não grava no servidor: o rascunho fica no browser e o pedido segue por email
 // até haver back-end e pagamentos.
 import * as React from "react"
-import Image from "next/image"
 import type { CSSProperties } from "react"
 import { pt } from "@/content/pt"
 import { temFormato as modeloTemFormato, type Modelo } from "@/data/modelos"
 import { todosOsModelos, useModelos } from "@/lib/modelos-admin"
 import { getEstilo, estilos } from "@/data/estilos"
 import { origemEnvio, zonaDoCodigoPostal } from "@/data/portes"
-import { planosCasamento, type Plano } from "@/data/planos"
-import { musicas, musicaPropriaMaxMB } from "@/data/musicas"
+import { planosCasamento } from "@/data/planos"
 import { calcularImpresso, euros } from "@/lib/impresso"
 import { InviteMock } from "@/components/ovs/InviteMock"
 import ConvitePrevia from "@/components/ovs/ConvitePrevia"
+import CriarSite from "@/components/ovs/CriarSite"
 import EscolhaLetra from "@/components/ovs/EscolhaLetra"
-import { coresDestaque, fotoMaxMB, letras, letrasTexto, letrasTitulos, seccoes, type SeccaoId } from "@/data/personalizar"
+import { coresDestaque, letras, letrasTexto, letrasTitulos } from "@/data/personalizar"
 import { letraNomes, letraTexto, letraTitulos, nomeLetra } from "@/data/fontes"
 import {
   comExemplo,
@@ -35,7 +34,6 @@ const T = pt.site.paginas.criar
 const P = T.personalizar
 
 type Formato = "digital" | "impresso"
-type TipoMusica = "biblioteca" | "propria" | "nenhuma"
 
 type Info = InfoConvite
 
@@ -63,15 +61,8 @@ export default function CriarConvite() {
   const [slug, setSlug] = React.useState<string>()
   const [quantidade, setQuantidade] = React.useState("100")
   const [cp, setCp] = React.useState("")
-  const [planoId, setPlanoId] = React.useState<Plano["id"]>(planosCasamento.find((p) => p.destaque)?.id ?? planosCasamento[0].id)
-  const [tipoMusica, setTipoMusica] = React.useState<TipoMusica>("biblioteca")
-  const [faixa, setFaixa] = React.useState<string>()
-  const [ficheiro, setFicheiro] = React.useState<{ nome: string; erro?: string }>()
-  const [direitos, setDireitos] = React.useState(false)
-  const [tocarAoAbrir, setTocarAoAbrir] = React.useState(true)
   const [info, setInfo] = React.useState<Info>(infoVazia)
   const [pers, setPers] = React.useState<Personalizacao>(personalizacaoInicial)
-  const [foto, setFoto] = React.useState<{ url?: string; nome?: string; erro?: string }>()
   // pré-visualização aberta: com o modelo escolhido ("atual") ou com o exemplo de outro modelo
   const [previa, setPrevia] = React.useState<{ slug: string; exemplo: boolean }>()
   // só se grava o rascunho depois de o ler (senão o estado vazio inicial apagava-o)
@@ -93,10 +84,6 @@ export default function CriarConvite() {
         if (typeof r.slug === "string" && modelos.some((m) => m.slug === r.slug)) setSlug(r.slug)
         if (typeof r.quantidade === "string") setQuantidade(r.quantidade)
         if (typeof r.cp === "string") setCp(r.cp)
-        if (planosCasamento.some((p) => p.id === r.planoId)) setPlanoId(r.planoId)
-        if (r.tipoMusica === "biblioteca" || r.tipoMusica === "propria" || r.tipoMusica === "nenhuma") setTipoMusica(r.tipoMusica)
-        if (typeof r.faixa === "string") setFaixa(r.faixa)
-        if (typeof r.tocarAoAbrir === "boolean") setTocarAoAbrir(r.tocarAoAbrir)
         if (r.info && typeof r.info === "object") setInfo({ ...infoVazia, ...r.info })
         if (r.pers && typeof r.pers === "object")
           setPers({ ...personalizacaoInicial, ...r.pers, seccoes: { ...personalizacaoInicial.seccoes, ...r.pers.seccoes } })
@@ -107,17 +94,17 @@ export default function CriarConvite() {
       // rascunho estragado: ignora-se
     }
     setPronto(true)
-    // 2) o link (?formato, ?modelo, ?plano) tem prioridade sobre o rascunho
+    // 2) o link (?formato, ?modelo, ?plano) tem prioridade sobre o rascunho;
+    //    o site do casamento lê ?modelo e ?plano no CriarSite
     const q = new URLSearchParams(window.location.search)
     const p = planosCasamento.find((x) => x.id === q.get("plano"))
     const f = p ? "digital" : q.get("formato")
     const m = q.get("modelo")
     const temFormato = f === "digital" || f === "impresso"
     // o modelo só conta se existir no formato escolhido
-    const temModelo = !!m && modelos.some((x) => x.slug === m && (!temFormato || modeloTemFormato(x, f)))
+    const temModelo = f === "impresso" && !!m && modelos.some((x) => x.slug === m && modeloTemFormato(x, f))
     if (temFormato) setFormato(f)
     if (temModelo) setSlug(m)
-    if (p) setPlanoId(p.id)
     // salta os passos que já vêm escolhidos no link
     const inicio = temFormato ? (temModelo ? 2 : 1) : 0
     setPasso(temFormato ? inicio : rPasso)
@@ -127,21 +114,13 @@ export default function CriarConvite() {
   // guarda o rascunho a cada mudança (a fotografia não: fica só enquanto a página está aberta)
   React.useEffect(() => {
     if (!pronto) return
-    const r = { formato, slug, quantidade, cp, planoId, tipoMusica, faixa, tocarAoAbrir, info, pers, passo, maxPasso }
+    const r = { formato, slug, quantidade, cp, info, pers, passo, maxPasso }
     try {
       localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(r))
     } catch {
       // sem espaço ou modo privado: o editor continua a funcionar
     }
-  }, [pronto, formato, slug, quantidade, cp, planoId, tipoMusica, faixa, tocarAoAbrir, info, pers, passo, maxPasso])
-
-  // liberta a fotografia da memória quando é trocada ou a página fecha
-  React.useEffect(() => {
-    const url = foto?.url
-    return () => {
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [foto?.url])
+  }, [pronto, formato, slug, quantidade, cp, info, pers, passo, maxPasso])
 
   const recomecar = () => {
     if (!window.confirm(T.rascunho.confirmarRecomecar)) return
@@ -150,14 +129,8 @@ export default function CriarConvite() {
     setSlug(undefined)
     setQuantidade("100")
     setCp("")
-    setTipoMusica("biblioteca")
-    setFaixa(undefined)
-    setFicheiro(undefined)
-    setDireitos(false)
-    setTocarAoAbrir(true)
     setInfo(infoVazia)
     setPers(personalizacaoInicial)
-    setFoto(undefined)
     setMaxPasso(0)
     irPara(0)
   }
@@ -182,14 +155,12 @@ export default function CriarConvite() {
     if (formato && slug && !modelos.some((m) => m.slug === slug && modeloTemFormato(m, formato))) setSlug(undefined)
   }, [formato, slug, modelos])
   const modelo = modelos.find((m) => m.slug === slug)
-  const plano = planosCasamento.find((p) => p.id === planoId)
   const q = Number.parseInt(quantidade, 10)
   const conta = formato === "impresso" && modelo ? calcularImpresso(modelo.categoria, q, cp) : undefined
   const minimo = modelo ? getEstilo(modelo.categoria).escaloes[0].desde : estilos[0].escaloes[0].desde
   const cpValido = !!zonaDoCodigoPostal(cp)
 
-  const total =
-    formato === "impresso" ? conta?.totalCentimos : formato === "digital" && plano ? plano.preco * 100 : undefined
+  const total = formato === "impresso" ? conta?.totalCentimos : undefined
 
   // erros de cada passo (só aparecem depois de tentar continuar)
   const erroPasso = (n: number): string | undefined => {
@@ -198,10 +169,6 @@ export default function CriarConvite() {
     if (n === 2 && formato === "impresso") {
       if (!conta) return T.impresso.abaixo(minimo)
       if (!cpValido) return T.impresso.cpInvalido
-    }
-    if (n === 2 && formato === "digital") {
-      if (tipoMusica === "biblioteca" && !faixa) return T.digital.erroBiblioteca
-      if (tipoMusica === "propria" && (!ficheiro || ficheiro.erro || !direitos)) return T.digital.erroPropria
     }
     if (n === 3 && obrigatorios.some((k) => !info[k].trim())) return T.info.erro
     return undefined
@@ -229,29 +196,6 @@ export default function CriarConvite() {
     "aria-invalid": tentou && obrigatorios.includes(k) && !info[k].trim() ? true : undefined,
   })
 
-  const escolherFicheiro = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0]
-    if (!f) return setFicheiro(undefined)
-    if (!f.type.startsWith("audio/")) return setFicheiro({ nome: f.name, erro: T.digital.ficheiroTipo })
-    if (f.size > musicaPropriaMaxMB * 1024 * 1024) return setFicheiro({ nome: f.name, erro: T.digital.ficheiroGrande(musicaPropriaMaxMB) })
-    setFicheiro({ nome: f.name })
-  }
-
-  const escolherFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0]
-    if (!f) return
-    if (!f.type.startsWith("image/")) return setFoto({ nome: f.name, erro: P.fotoTipo })
-    if (f.size > fotoMaxMB * 1024 * 1024) return setFoto({ nome: f.name, erro: P.fotoGrande(fotoMaxMB) })
-    setFoto({ url: URL.createObjectURL(f), nome: f.name })
-  }
-
-  const textoMusica = () => {
-    if (tipoMusica === "nenhuma") return T.digital.tipos.nenhuma
-    const nome = tipoMusica === "biblioteca" ? musicas.find((m) => m.id === faixa)?.nome : ficheiro?.nome
-    if (!nome) return "—"
-    return `${nome} · ${tocarAoAbrir ? T.resumo.tocaAoAbrir : T.resumo.tocaNoBotao}`
-  }
-
   const nomeFormato = formato ? T.formato[formato].nome : ""
 
   const linhasResumo = (): [string, string][] => {
@@ -267,20 +211,11 @@ export default function CriarConvite() {
         l.push([T.resumo.portes, conta.portesCentimos != null ? euros(conta.portesCentimos) : T.resumo.portesPendente])
       }
     }
-    if (formato === "digital" && plano) {
-      l.push([T.resumo.plano, `${plano.nome} · ${euros(plano.preco * 100)}`])
-      l.push([T.resumo.musica, textoMusica()])
-    }
     if (modelo && maxPasso >= 3) {
       l.push([T.resumo.cor, P.cores[pers.cor]])
       l.push([T.resumo.letra, nomeLetra(letraNomes(pers.letra), P.letras)])
       l.push([T.resumo.letraTitulos, nomeLetra(letraTitulos(pers.letraTitulos), P.letras)])
       l.push([T.resumo.letraTexto, nomeLetra(letraTexto(pers.letraTexto), P.letras)])
-      if (formato === "digital") {
-        const off = seccoes.filter((x) => !pers.seccoes[x]).map((x) => P.seccoesNomes[x])
-        if (off.length) l.push([T.resumo.seccoesDesligadas, off.join(", ")])
-        if (foto?.url) l.push([T.resumo.foto, T.resumo.fotoSim])
-      }
     }
     return l
   }
@@ -429,87 +364,6 @@ export default function CriarConvite() {
     </div>
   )
 
-  const passoDigital = (
-    <div className="ovs-form">
-      <fieldset className="ovs-grupo">
-        <legend>{T.digital.plano}</legend>
-        <div className="ovs-opcoes ovs-opcoes-3">
-          {planosCasamento.map((p) => (
-            <button key={p.id} type="button" className="ovs-opcao" aria-pressed={planoId === p.id} onClick={() => setPlanoId(p.id)}>
-              <span className="ovs-opcao-t">{p.nome}</span>
-              <span className="ovs-opcao-d">{p.descricao}</span>
-              <span className="ovs-opcao-p">{euros(p.preco * 100)}</span>
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="ovs-grupo">
-        <legend>{T.digital.musica}</legend>
-        <p className="ovs-grupo-ajuda">{T.digital.semCusto}</p>
-        <div className="ovs-escolhas" role="radiogroup" aria-label={T.digital.musica}>
-          {(Object.keys(T.digital.tipos) as TipoMusica[]).map((t) => (
-            <label key={t} className="ovs-chip">
-              <input type="radio" name="cv-tipo-musica" checked={tipoMusica === t} onChange={() => setTipoMusica(t)} />
-              {T.digital.tipos[t]}
-            </label>
-          ))}
-        </div>
-
-        {tipoMusica === "biblioteca" ? (
-          <div className="ovs-faixas" role="radiogroup" aria-label={T.digital.biblioteca}>
-            {musicas.map((m) => (
-              <label key={m.id} className="ovs-faixa">
-                <input type="radio" name="cv-faixa" checked={faixa === m.id} onChange={() => setFaixa(m.id)} />
-                <span>
-                  <b>{m.nome}</b>
-                  <small>
-                    {m.ambiente}
-                    {m.src ? null : ` · ${T.digital.emBreve}`}
-                  </small>
-                </span>
-                {m.src ? <audio controls preload="none" src={m.src} aria-label={`${T.digital.ouvir}: ${m.nome}`} /> : null}
-              </label>
-            ))}
-          </div>
-        ) : null}
-
-        {tipoMusica === "propria" ? (
-          <div className="ovs-form">
-            <div className="ovs-campo">
-              <label htmlFor="cv-ficheiro">{T.digital.carregar}</label>
-              <input
-                id="cv-ficheiro"
-                type="file"
-                accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/*"
-                onChange={escolherFicheiro}
-                aria-describedby="cv-ficheiro-ajuda"
-                aria-invalid={ficheiro?.erro ? true : undefined}
-              />
-              <small id="cv-ficheiro-ajuda" className={ficheiro?.erro ? "ovs-erro" : undefined}>
-                {ficheiro?.erro ?? T.digital.formatos(musicaPropriaMaxMB)}
-              </small>
-            </div>
-            <label className="ovs-caixa">
-              <input type="checkbox" checked={direitos} onChange={(e) => setDireitos(e.target.checked)} />
-              <span>{T.digital.direitos}</span>
-            </label>
-          </div>
-        ) : null}
-
-        {tipoMusica !== "nenhuma" ? (
-          <label className="ovs-caixa">
-            <input type="checkbox" checked={tocarAoAbrir} onChange={(e) => setTocarAoAbrir(e.target.checked)} />
-            <span>
-              {T.digital.tocarAoAbrir}
-              <small>{T.digital.tocarAjuda}</small>
-            </span>
-          </label>
-        ) : null}
-      </fieldset>
-    </div>
-  )
-
   const marcaObrigatorio = <span className="ovs-obrig"> ({T.obrigatorio})</span>
 
   const passoInfo = (
@@ -649,71 +503,6 @@ export default function CriarConvite() {
           </div>
         </div>
       </fieldset>
-      {formato === "digital" ? (
-        <fieldset className="ovs-grupo">
-          <legend>{T.info.digitalExtra}</legend>
-          <div className="ovs-campo">
-            <label htmlFor="cv-programa">{T.info.programa}</label>
-            <textarea {...campo("programa")} rows={4} aria-describedby="cv-programa-ajuda" />
-            <small id="cv-programa-ajuda">{T.info.programaAjuda}</small>
-          </div>
-          <div className="ovs-campos">
-            <div className="ovs-campo">
-              <label htmlFor="cv-dress">{T.info.dress}</label>
-              <input {...campo("dress")} />
-            </div>
-            <div className="ovs-campo">
-              <label htmlFor="cv-alojamento">{T.info.alojamento}</label>
-              <input {...campo("alojamento")} />
-            </div>
-          </div>
-          <div className="ovs-campo">
-            <label htmlFor="cv-foto">{P.foto}</label>
-            <div className="ovs-foto">
-              {foto?.url ? (
-                <span className="ovs-foto-mini">
-                  <Image src={foto.url} alt="" fill sizes="64px" unoptimized />
-                </span>
-              ) : null}
-              <input
-                id="cv-foto"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={escolherFoto}
-                aria-describedby="cv-foto-ajuda"
-                aria-invalid={foto?.erro ? true : undefined}
-              />
-              {foto?.url ? (
-                <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm" onClick={() => setFoto(undefined)}>
-                  {P.fotoRemover}
-                </button>
-              ) : null}
-            </div>
-            <small id="cv-foto-ajuda" className={foto?.erro ? "ovs-erro" : undefined}>
-              {foto?.erro ?? P.fotoAjuda(fotoMaxMB)}
-            </small>
-          </div>
-          <p className="ovs-grupo-ajuda">{T.info.fotos}</p>
-        </fieldset>
-      ) : null}
-      {formato === "digital" ? (
-        <fieldset className="ovs-grupo">
-          <legend>{P.seccoes}</legend>
-          <p className="ovs-grupo-ajuda">{P.seccoesAjuda}</p>
-          <div className="ovs-seccoes">
-            {seccoes.map((x: SeccaoId) => (
-              <label key={x} className="ovs-caixa">
-                <input
-                  type="checkbox"
-                  checked={pers.seccoes[x]}
-                  onChange={(e) => setPers((p) => ({ ...p, seccoes: { ...p.seccoes, [x]: e.target.checked } }))}
-                />
-                <span>{P.seccoesNomes[x]}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
     </div>
   )
 
@@ -759,20 +548,12 @@ export default function CriarConvite() {
   const estiloAtivo = modelo ? estiloConvite(modelo, pers) : undefined
   const previaModelo = previa ? modelos.find((m) => m.slug === previa.slug) : undefined
   const fecharPrevia = React.useCallback(() => setPrevia(undefined), [])
-  const musicaPrevia =
-    formato === "digital" && tipoMusica !== "nenhuma" && !previa?.exemplo
-      ? tipoMusica === "biblioteca"
-        ? (() => {
-            const m = musicas.find((x) => x.id === faixa)
-            return m ? { nome: m.nome, src: m.src, tocarAoAbrir } : undefined
-          })()
-        : ficheiro && !ficheiro.erro
-          ? { nome: ficheiro.nome, tocarAoAbrir }
-          : undefined
-      : undefined
 
-  const conteudo = [passoFormato, passoModelo, formato === "impresso" ? passoImpresso : passoDigital, passoInfo, passoResumo][passo]
-  const titulos = [T.formato.h, T.modelo.h, formato === "impresso" ? T.impresso.h : T.digital.h, T.info.h, T.resumo.h]
+  const conteudo = [passoFormato, passoModelo, passoImpresso, passoInfo, passoResumo][passo]
+  const titulos = [T.formato.h, T.modelo.h, T.impresso.h, T.info.h, T.resumo.h]
+
+  // o site do casamento tem o seu próprio caminho: começar e editor por partes
+  if (formato === "digital" && passo > 0) return <CriarSite onOutroFormato={() => irPara(0)} />
 
   return (
     <div className="ovs-wrap ovs-criar">
@@ -880,9 +661,7 @@ export default function CriarConvite() {
           modelo={previaModelo}
           info={previa?.exemplo ? infoVazia : info}
           pers={previa?.exemplo ? personalizacaoInicial : pers}
-          formato={formato ?? "digital"}
-          foto={previa?.exemplo ? undefined : foto?.url}
-          musica={musicaPrevia}
+          formato="impresso"
           onFechar={fecharPrevia}
         />
       ) : null}
