@@ -4,6 +4,8 @@ import { Cormorant_Garamond, Inter, Poppins } from "next/font/google";
 import { pt } from "@/content/pt";
 import "./globals.scss";
 import "../styles/overstory.css";
+// fontes dos sites de casamento (data/fontes.ts): só se descarregam quando usadas
+import "../styles/fontes-casamento.css";
 
 // Lamoric Rowen: títulos e logótipo (só tem maiúsculas).
 const lamoric = localFont({

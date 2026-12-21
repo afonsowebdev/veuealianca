@@ -49,6 +49,12 @@ export default function ConvitePrevia({ modelo, info, pers, formato, foto, music
     "--cv-flor": e.flor,
     "--cv-letra": e.letra,
     "--cv-estilo": e.italico ? "italic" : "normal",
+    "--cv-escala": e.escala,
+    "--cv-titulos": e.titulos,
+    "--cv-escala-titulos": e.escalaTitulos,
+    "--cv-titulos-estilo": e.italicoTitulos ? "italic" : "normal",
+    "--cv-texto": e.texto,
+    "--cv-escala-texto": e.escalaTexto,
   } as CSSProperties
 
   // foco no botão de fechar, Esc fecha, Tab fica dentro da janela; a página por trás não desliza
@@ -160,7 +166,7 @@ export default function ConvitePrevia({ modelo, info, pers, formato, foto, music
                   modelo={modelo}
                   grande
                   dados={v}
-                  estilo={{ nome: e.nome, moldura: e.moldura, letra: e.letra, italico: e.italico }}
+                  estilo={{ nome: e.nome, moldura: e.moldura, letra: e.letra, italico: e.italico, escala: e.escala }}
                 />
               </div>
             </section>

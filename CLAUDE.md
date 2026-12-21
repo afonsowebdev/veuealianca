@@ -100,6 +100,7 @@ Pagamento único, sem mensalidades (exceto o Profissional). O convite fica onlin
 - **Cormorant Garamond** (Google Fonts): frases de destaque e itálicos elegantes.
 - **Inter** (Google Fonts): interface, formulários, texto corrido.
 - Botões em maiúsculas, letter-spacing 2px, cantos retos.
+- **Fontes dos sites de casamento (21/12/2026):** 18 famílias do Google Fonts (licença SIL OFL 1.1) em `public/fonts/casamento/`, declaradas em `styles/fontes-casamento.css` e catalogadas em `data/fontes.ts` (nomes: 8 caligráficas; títulos: 7; texto: 2). Os noivos escolhem a letra dos nomes, dos títulos e do texto no passo Personalizar do `/criar`. As predefinições mantêm o aspeto de antes (Cormorant itálico, Cormorant, Inter).
 
 **Cores da marca (Opção B)**
 | Token | Hex | Uso |

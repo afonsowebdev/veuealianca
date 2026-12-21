@@ -19,7 +19,9 @@ import { musicas, musicaPropriaMaxMB } from "@/data/musicas"
 import { calcularImpresso, euros } from "@/lib/impresso"
 import { InviteMock } from "@/components/ovs/InviteMock"
 import ConvitePrevia from "@/components/ovs/ConvitePrevia"
-import { coresDestaque, fotoMaxMB, letras, seccoes, type SeccaoId } from "@/data/personalizar"
+import EscolhaLetra from "@/components/ovs/EscolhaLetra"
+import { coresDestaque, fotoMaxMB, letras, letrasTexto, letrasTitulos, seccoes, type SeccaoId } from "@/data/personalizar"
+import { letraNomes, letraTexto, letraTitulos, nomeLetra } from "@/data/fontes"
 import {
   comExemplo,
   estiloConvite,
@@ -271,7 +273,9 @@ export default function CriarConvite() {
     }
     if (modelo && maxPasso >= 3) {
       l.push([T.resumo.cor, P.cores[pers.cor]])
-      l.push([T.resumo.letra, P.letras[pers.letra]])
+      l.push([T.resumo.letra, nomeLetra(letraNomes(pers.letra), P.letras)])
+      l.push([T.resumo.letraTitulos, nomeLetra(letraTitulos(pers.letraTitulos), P.letras)])
+      l.push([T.resumo.letraTexto, nomeLetra(letraTexto(pers.letraTexto), P.letras)])
       if (formato === "digital") {
         const off = seccoes.filter((x) => !pers.seccoes[x]).map((x) => P.seccoesNomes[x])
         if (off.length) l.push([T.resumo.seccoesDesligadas, off.join(", ")])
@@ -528,20 +532,32 @@ export default function CriarConvite() {
           ))}
         </div>
       </fieldset>
-      <fieldset className="ovs-grupo">
-        <legend>{P.letra}</legend>
-        <div className="ovs-escolhas" role="radiogroup" aria-label={P.letra}>
-          {letras.map((l) => (
-            <label key={l.id} className="ovs-chip">
-              <input type="radio" name="cv-letra" checked={pers.letra === l.id} onChange={() => setPers((x) => ({ ...x, letra: l.id }))} />
-              <span className="ovs-letra-ex" style={{ fontFamily: l.familia, fontStyle: l.italico ? "italic" : "normal" }} aria-hidden="true">
-                Aa
-              </span>
-              {P.letras[l.id]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <EscolhaLetra
+        legenda={P.letra}
+        nome="cv-letra"
+        lista={letras}
+        valor={pers.letra}
+        nomes={P.letras}
+        onMudar={(id) => setPers((x) => ({ ...x, letra: id }))}
+      />
+      <EscolhaLetra
+        legenda={P.letraTitulos}
+        ajuda={P.letraTitulosAjuda}
+        nome="cv-letra-titulos"
+        lista={letrasTitulos}
+        valor={pers.letraTitulos}
+        nomes={P.letras}
+        onMudar={(id) => setPers((x) => ({ ...x, letraTitulos: id }))}
+      />
+      <EscolhaLetra
+        legenda={P.letraTexto}
+        ajuda={P.letraTextoAjuda}
+        nome="cv-letra-texto"
+        lista={letrasTexto}
+        valor={pers.letraTexto}
+        nomes={P.letras}
+        onMudar={(id) => setPers((x) => ({ ...x, letraTexto: id }))}
+      />
       <fieldset className="ovs-grupo">
         <legend>{T.info.nomes}</legend>
         <div className="ovs-campos">

@@ -2,14 +2,8 @@
 // Para acrescentar uma cor, uma letra ou uma secção, muda este ficheiro e o nome em content/pt.ts
 // (pt.site.paginas.criar.personalizar).
 
-export type LetraId = "caligrafica" | "classica" | "moderna"
-
-/** Letra dos nomes no convite: pilha de fontes em CSS e se vai em itálico. */
-export const letras: { id: LetraId; familia: string; italico: boolean }[] = [
-  { id: "caligrafica", familia: "var(--font-cormorant), var(--ovs-serif)", italico: true },
-  { id: "classica", familia: "var(--ovs-serif)", italico: false },
-  { id: "moderna", familia: "var(--font-inter), var(--ovs-sans)", italico: false },
-]
+// As letras (nomes, títulos e texto) estão em data/fontes.ts.
+export { letrasNomes as letras, letrasTitulos, letrasTexto, type LetraId, type LetraTitulosId, type LetraTextoId } from "./fontes"
 
 export type CorId = "modelo" | "ouro" | "bordo" | "salvia" | "azul" | "terracota" | "grafite"
 

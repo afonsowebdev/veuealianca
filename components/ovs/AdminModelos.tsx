@@ -11,6 +11,7 @@ import { pt } from "@/content/pt"
 import type { FormatoModelo, LayoutModelo, Modelo, Zona, ZonaId } from "@/data/modelos"
 import { estilos, type EstiloId } from "@/data/estilos"
 import { letras } from "@/data/personalizar"
+import { nomeLetra } from "@/data/fontes"
 import { InviteMock } from "@/components/ovs/InviteMock"
 import ConvitePrevia from "@/components/ovs/ConvitePrevia"
 import { infoVazia, personalizacaoInicial } from "@/lib/convite"
@@ -424,7 +425,7 @@ function Editor({ inicial, lista, onFechar }: { inicial: ModeloAdmin; lista: Mod
                         <span className="ovs-letra-ex" style={{ fontFamily: l.familia, fontStyle: l.italico ? "italic" : "normal" }} aria-hidden="true">
                           Aa
                         </span>
-                        {pt.site.paginas.criar.personalizar.letras[l.id]}
+                        {nomeLetra(l, pt.site.paginas.criar.personalizar.letras)}
                       </label>
                     ))}
                   </div>

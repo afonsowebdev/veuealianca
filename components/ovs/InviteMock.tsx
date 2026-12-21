@@ -13,7 +13,7 @@ import { pt } from "@/content/pt"
 /** Dados do convite a mostrar em vez do exemplo do modelo (editor do /criar). */
 export type DadosMock = { nome1: string; nome2: string; data: string; hora: string; local: string }
 /** Cores e letra escolhidas no editor; por omissão, as do modelo. */
-export type EstiloMock = { nome: string; moldura: string; letra?: string; italico?: boolean }
+export type EstiloMock = { nome: string; moldura: string; letra?: string; italico?: boolean; escala?: number }
 /** Só no admin: as zonas de texto podem ser arrastadas no convite. */
 export type EditarZonas = { ativa?: ZonaId; onEscolher: (id: ZonaId) => void; onMover: (id: ZonaId, x: number, y: number) => void }
 
@@ -39,7 +39,7 @@ export function InviteMock({
     "--iv-nome": estilo?.nome ?? modelo.cores.nome,
     "--iv-moldura": estilo?.moldura ?? modelo.cores.moldura,
     "--iv-flor": modelo.cores.flor ?? modelo.cores.moldura,
-    ...(estilo?.letra ? { "--iv-letra": estilo.letra, "--iv-estilo": estilo.italico ? "italic" : "normal" } : null),
+    ...(estilo?.letra ? { "--iv-letra": estilo.letra, "--iv-estilo": estilo.italico ? "italic" : "normal", "--iv-escala": estilo.escala ?? 1 } : null),
   } as CSSProperties
   const a = v.nome1
   const b = v.nome2
@@ -127,7 +127,7 @@ function ZonaTexto({
     left: zona.x + "%",
     top: zona.y + "%",
     width: zona.largura + "%",
-    fontSize: zona.tamanho + "cqw",
+    fontSize: zona.tamanho * l.escala + "cqw",
     textAlign: zona.alinhar,
     color: zona.cor ?? "var(--iv-nome)",
     // na arte própria a letra é a que foi escolhida no admin (faz parte do desenho)
