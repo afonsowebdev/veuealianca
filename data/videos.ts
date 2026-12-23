@@ -19,7 +19,9 @@ const video = (nome: string): VideoFundo => ({ src: `/videos/${nome}-web.mp4`, p
 
 export const videos = {
   /** Página inicial: abertura em ecrã inteiro. */
-  inicio: video("veu-alianca-criar-convite-rosa-aliancas-convite"),
+  // 23/12/2026: o vídeo do modelo Rosas Brancas (alianças num ramo de rosas brancas), a combinar com as pétalas a cair.
+  // O anterior: video("veu-alianca-criar-convite-rosa-aliancas-convite")
+  inicio: { src: "/videos/modelos/aliancas-rosas-brancas-1920.mp4", poster: "/videos/modelos/aliancas-rosas-brancas-capa.jpg", brilho: 0.82 },
   /** /modelos */
   modelos: video("veu-alianca-modelos-cartao-elegante"),
   /** /como-funciona */

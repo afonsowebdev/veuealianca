@@ -29,6 +29,10 @@ export const galeriaMax = 12
 
 export type Momento = { id: string; hora: string; titulo: string; local: string }
 export type Sugestao = { id: string; nome: string; texto: string }
+/** Um presente da lista de desejos: nome, valor (texto livre, por exemplo «120 €»), ligação para a loja e fotografia (endereço).
+ *  `lua`: é a lua de mel (vários convidados contribuem, nunca fica bloqueado).
+ *  `oferecido`: os noivos marcaram-no como já oferecido (fica bloqueado no site). */
+export type PresenteItem = { id: string; nome: string; valor: string; link: string; foto: string; lua: boolean; oferecido: boolean }
 export type Pergunta = { id: string; p: string; r: string }
 export type Local = { nome: string; morada: string }
 export type TipoMusica = "biblioteca" | "propria" | "nenhuma"
@@ -55,6 +59,8 @@ export type Site = {
   locais: { cerimonia: Local; copo: Local; mesmoLocal: boolean }
   confirmacao: {
     acompanhante: boolean
+    /** Os convidados casados podem indicar crianças (quantas, nome e idade). */
+    criancas: boolean
     menus: boolean
     alergias: boolean
     musica: boolean
@@ -67,16 +73,35 @@ export type Site = {
   }
   alojamento: { mostrar: boolean; texto: string; sugestoes: Sugestao[] }
   vestuario: { mostrar: boolean; texto: string }
-  presentes: { mostrar: boolean; texto: string; mbway: string; iban: string; titular: string }
+  presentes: {
+    mostrar: boolean
+    texto: string
+    /** Lista de desejos (fotografia, nome, valor e ligação para a loja). */
+    itens: PresenteItem[]
+    mbway: string
+    iban: string
+    titular: string
+    /** BIC/SWIFT, para transferências do estrangeiro. */
+    bic: string
+    /** Número do Multicaixa Express (Angola). */
+    express: string
+  }
   perguntas: { mostrar: boolean; itens: Pergunta[] }
   historia: { mostrar: boolean; titulo: string; texto: string }
   galeria: { mostrar: boolean }
+  /** O topo: um dos vídeos do sistema (o do modelo, se vazio) ou a fotografia dos noivos, com o enquadramento
+      de cada aparelho (a fotografia em si fica só no browser enquanto a página está aberta). */
+  capa: { tipo: "video" | "foto"; video: string; pc: Enquadramento; tel: Enquadramento }
   pers: PersSite
   musica: { tipo: TipoMusica; faixa?: string; tocarAoAbrir: boolean; direitos: boolean }
   plano: Plano["id"]
   /** Partes que os noivos marcaram como prontas. */
   feitas: Partial<Record<ParteId, boolean>>
 }
+
+/** Onde fica o centro da fotografia (0–100 %, como o object-position) e quanto se aproxima (1 = sem aproximar). */
+export type Enquadramento = { x: number; y: number; zoom: number }
+export const enquadramentoPadrao: Enquadramento = { x: 50, y: 50, zoom: 1 }
 
 /* ——————————————————————— partes ——————————————————————— */
 
@@ -235,13 +260,23 @@ export function siteInicial(modelo: string, nome1 = "", nome2 = "", data = "", h
       momentos: EX.momentos.map((m) => ({ id: novoId(), hora: m.hora, titulo: m.titulo, local: "" })),
     },
     locais: { cerimonia: { nome: "", morada: "" }, copo: { nome: "", morada: "" }, mesmoLocal: false },
-    confirmacao: { acompanhante: true, menus: true, alergias: true, musica: true, dataLimite: "", contacto: "", instagram: "", facebook: "", youtube: "" },
+    confirmacao: { acompanhante: true, criancas: true, menus: true, alergias: true, musica: true, dataLimite: "", contacto: "", instagram: "", facebook: "", youtube: "" },
     alojamento: { mostrar: true, texto: EX.alojamento, sugestoes: EX.sugestoes.map((x) => ({ id: novoId(), ...x })) },
     vestuario: { mostrar: true, texto: EX.vestuario },
-    presentes: { mostrar: true, texto: EX.presentes, mbway: "", iban: "", titular: "" },
+    presentes: {
+      mostrar: true,
+      texto: EX.presentes,
+      itens: EX.presentesItens.map((x) => ({ id: novoId(), link: "", lua: false, oferecido: false, ...x })),
+      mbway: "",
+      iban: "",
+      titular: "",
+      bic: "",
+      express: "",
+    },
     perguntas: { mostrar: true, itens: EX.perguntas.map((x) => ({ id: novoId(), ...x })) },
-    historia: { mostrar: false, titulo: EX.historiaTitulo, texto: EX.historia },
+    historia: { mostrar: true, titulo: EX.historiaTitulo, texto: EX.historia },
     galeria: { mostrar: false },
+    capa: { tipo: "video", video: "", pc: { ...enquadramentoPadrao }, tel: { ...enquadramentoPadrao } },
     pers: { cor: "modelo" },
     musica: { tipo: "nenhuma", tocarAoAbrir: true, direitos: false },
     plano,
@@ -255,6 +290,12 @@ const txt = (x: unknown, d = "") => (typeof x === "string" ? x : d)
 const sim = (x: unknown, d: boolean) => (typeof x === "boolean" ? x : d)
 
 /** Lê um rascunho guardado, completando o que faltar (rascunhos antigos continuam a abrir). */
+const limite = (v: unknown, a: number, b: number, d: number) => (typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d)
+const enquadramento = (x: unknown): Enquadramento => {
+  const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>
+  return { x: limite(o.x, 0, 100, 50), y: limite(o.y, 0, 100, 50), zoom: limite(o.zoom, 1, 3, 1) }
+}
+
 export function lerSite(raw: unknown): Site | undefined {
   const r = obj(raw)
   if (typeof r.modelo !== "string") return undefined
@@ -268,6 +309,7 @@ export function lerSite(raw: unknown): Site | undefined {
   const pr = obj(r.presentes)
   const pe = obj(r.perguntas)
   const hi = obj(r.historia)
+  const ca = obj(r.capa)
   const ga = obj(r.galeria)
   const mu = obj(r.musica)
   const local = (x: unknown): Local => ({ nome: txt(obj(x).nome), morada: txt(obj(x).morada) })
@@ -291,6 +333,7 @@ export function lerSite(raw: unknown): Site | undefined {
     locais: { cerimonia: local(lc.cerimonia), copo: local(lc.copo), mesmoLocal: sim(lc.mesmoLocal, false) },
     confirmacao: {
       acompanhante: sim(cf.acompanhante, true),
+      criancas: sim(cf.criancas, true),
       menus: sim(cf.menus, true),
       alergias: sim(cf.alergias, true),
       musica: sim(cf.musica, true),
@@ -309,16 +352,34 @@ export function lerSite(raw: unknown): Site | undefined {
     presentes: {
       mostrar: sim(pr.mostrar, true),
       texto: txt(pr.texto, b.presentes.texto),
+      itens:
+        lista(pr.itens, (x) => ({
+          id: txt(x.id) || novoId(),
+          nome: txt(x.nome),
+          valor: txt(x.valor),
+          link: txt(x.link),
+          foto: txt(x.foto),
+          lua: sim(x.lua, false),
+          oferecido: sim(x.oferecido, false),
+        })) ?? b.presentes.itens,
       mbway: txt(pr.mbway),
       iban: txt(pr.iban),
       titular: txt(pr.titular),
+      bic: txt(pr.bic),
+      express: txt(pr.express),
     },
     perguntas: {
       mostrar: sim(pe.mostrar, true),
       itens: lista(pe.itens, (x) => ({ id: txt(x.id) || novoId(), p: txt(x.p), r: txt(x.r) })) ?? b.perguntas.itens,
     },
-    historia: { mostrar: sim(hi.mostrar, false), titulo: txt(hi.titulo, b.historia.titulo), texto: txt(hi.texto, b.historia.texto) },
+    historia: { mostrar: sim(hi.mostrar, true), titulo: txt(hi.titulo, b.historia.titulo), texto: txt(hi.texto, b.historia.texto) },
     galeria: { mostrar: sim(ga.mostrar, false) },
+    capa: {
+      tipo: ca.tipo === "foto" ? "foto" : "video",
+      video: txt(ca.video),
+      pc: enquadramento(ca.pc),
+      tel: enquadramento(ca.tel),
+    },
     pers: {
       cor: coresDestaque.find((c) => c.id === pers.cor)?.id ?? "modelo",
       letra: letrasNomes.find((l) => l.id === pers.letra)?.id,
@@ -341,6 +402,20 @@ export const ordenarMomentos = (m: Momento[]) => [...m].sort((a, b) => (a.hora |
 
 /** "16:00" → "16h00". */
 /** «16:00» → «16h00»; «08:30» → «8h30». */
+/** Só endereços http(s): um «javascript:» escrito num campo nunca chega a um link nem a uma imagem. */
+export function urlSegura(v: string): string | undefined {
+  const t = v.trim()
+  if (!t) return undefined
+  // imagens nossas (por exemplo /modelos-site/presentes/…): caminho local, nunca «//outro-sítio»
+  if (/^\/[\w-]/.test(t)) return t
+  try {
+    const u = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`)
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export const horaPt = (h: string) => (h ? h.replace(":", "h").replace(/^0(\d)/, "$1") : "")
 
 /** Formata IBAN em grupos de 4. */
@@ -349,8 +424,14 @@ export const ibanBonito = (i: string) => i.replace(/\s+/g, "").toUpperCase().rep
 /* ——————————————————————— aspeto ——————————————————————— */
 
 /** Cores e letras do site: as do modelo, com o que os noivos mudaram por cima. */
-export function estiloSite(m: ModeloSite, p: PersSite) {
+export function estiloSite(m: ModeloSite, p: PersSite, tema: "claro" | "escuro" = "claro") {
   const c = coresDestaque.find((x) => x.id === p.cor)
+  const nomesL = letraNomes(p.letra ?? m.letras.nomes)
+  // tema escuro escolhido pelo convidado: a paleta escura do modelo, com a versão clara da cor de destaque dos noivos
+  if (tema === "escuro" && m.coresEscuras) {
+    const destaqueE = c?.escuro ?? m.coresEscuras.destaque
+    return { ...m.coresEscuras, destaque: destaqueE, escuro: true, nomes: nomesL, titulos: letraTitulos(p.letraTitulos ?? m.letras.titulos), texto: letraTexto(p.letraTexto ?? m.letras.texto) }
+  }
   const destaque = (m.escuro ? c?.escuro : c?.nome) ?? m.cores.destaque
   const nomes = letraNomes(p.letra ?? m.letras.nomes)
   const titulos = letraTitulos(p.letraTitulos ?? m.letras.titulos)

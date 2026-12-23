@@ -20,6 +20,7 @@ import { letraNomes, letraTexto, letraTitulos, nomeLetra } from "@/data/fontes"
 import { euros } from "@/lib/impresso"
 import EscolhaLetra from "@/components/ovs/EscolhaLetra"
 import Aparelho from "@/components/ovs/Dispositivo"
+import { Bx, type Boxicone } from "@/components/ovs/Boxicons"
 import { mockupPadrao } from "@/data/mockups"
 import SiteCasal, { type Lingua, type MusicaSite } from "@/components/ovs/SiteCasal"
 import {
@@ -39,7 +40,9 @@ import {
   podePublicar,
   progresso,
   visivel,
+  enquadramentoPadrao,
   type AspetoId,
+  type Enquadramento,
   type ParteId,
   type Site,
   type TipoMusica,
@@ -68,6 +71,8 @@ type Props = {
   setFotoCapa: (f?: Foto) => void
   fotos: Foto[]
   setFotos: (f: (x: Foto[]) => Foto[]) => void
+  fotosHistoria: (Foto | undefined)[]
+  setFotoHistoria: (i: number, f?: Foto) => void
   ficheiroMusica?: FicheiroMusica
   setFicheiroMusica: (f?: FicheiroMusica) => void
   onSair: () => void
@@ -168,6 +173,7 @@ export default function EditorSite(p: Props) {
     onLingua: setLingua,
     fotoCapa: p.fotoCapa?.url,
     fotos: p.fotos.map((f) => f.url),
+    fotosHistoria: [p.fotosHistoria[0]?.url, p.fotosHistoria[1]?.url],
     musica: musicaSite,
   }
 
@@ -331,7 +337,6 @@ function Lista(
 ) {
   const { site, nFotos } = p
   const prog = progresso(site, nFotos)
-  const pc = prog.total ? (prog.prontas / prog.total) * 100 : 0
   const resumoAspeto: Record<AspetoId, string> = {
     modelo: p.modelo.nome,
     cores: C.personalizar.cores[site.pers.cor],
@@ -343,33 +348,73 @@ function Lista(
           ? (musicas.find((m) => m.id === site.musica.faixa)?.nome ?? C.digital.tipos.biblioteca)
           : (p.ficheiroMusica?.nome ?? C.digital.tipos.propria),
   }
+  const est = estiloSite(p.modelo, site.pers)
+  const letraN = letraNomes(site.pers.letra ?? p.modelo.letras.nomes)
+  // a próxima parte a tratar: a primeira por preencher; se não houver, a primeira por rever
+  const estados = partes.map((x) => ({ id: x.id, e: estadoParte(site, x.id, nFotos) }))
+  const proxima = estados.find((x) => x.e === "porPreencher") ?? estados.find((x) => x.e === "porRever")
   return (
     <div className="ed-lista">
-      <h2 className="ed-h" ref={p.titulo} tabIndex={-1}>
-        {[site.nome1.trim(), site.nome2.trim()].filter(Boolean).join(" & ")}
-      </h2>
-      <p className="ed-endereco">
-        {site.endereco || "…"}.{dominio}
-      </p>
+      <header className="ed-cab">
+        <p className="ed-cab-k">{E.oVossoSite}</p>
+        <h2 className="ed-h" ref={p.titulo} tabIndex={-1}>
+          {[site.nome1.trim(), site.nome2.trim()].filter(Boolean).join(" & ")}
+        </h2>
+        <p className="ed-endereco">
+          <Bx i="globo" t={14} />
+          {site.endereco || "…"}.{dominio}
+        </p>
+      </header>
       <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm ed-so-estreito" onClick={p.verConvidado}>
         {E.verConvidado}
       </button>
 
+      {/* progresso: uma régua com um traço por parte, na cor do estado de cada uma */}
       <div className="ed-progresso">
         <p className="ed-progresso-n">
-          <b>{prog.prontas}</b> {E.progresso(prog.prontas, prog.total).replace(/^\d+\s/, "")}
+          <b>{prog.prontas}</b>
+          <span>{E.progresso(prog.prontas, prog.total).replace(/^\d+\s/, "")}</span>
         </p>
-        <div className="ed-barra-p" role="progressbar" aria-valuemin={0} aria-valuemax={prog.total} aria-valuenow={prog.prontas} aria-label={E.progresso(prog.prontas, prog.total)}>
-          <span style={{ width: pc + "%" }} />
+        <ol className="ed-regua" role="progressbar" aria-valuemin={0} aria-valuemax={prog.total} aria-valuenow={prog.prontas} aria-label={E.progresso(prog.prontas, prog.total)}>
+          {estados.map((x) => (
+            <li key={x.id} data-estado={x.e} title={`${S.partes[x.id].nome}: ${E.estados[x.e]}`} />
+          ))}
+        </ol>
+        <div className="ed-progresso-pe">
+          <p>{E.soVos}</p>
+          {proxima ? (
+            <button type="button" className="ed-progresso-b" onClick={() => p.abrirParte(proxima.id)}>
+              {E.aSeguir(S.partes[proxima.id].nome)}
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          ) : (
+            <p className="ed-progresso-ok">{E.tudoPronto}</p>
+          )}
         </div>
-        <p>{E.soVos}</p>
       </div>
 
       <h3 className="ed-grupo-h">{E.grupos.aspeto}</h3>
       <ul className="ed-aspetos">
         {aspetos.map((id) => (
           <li key={id}>
-            <button type="button" onClick={() => p.abrirAspeto(id)}>
+            <button type="button" onClick={() => p.abrirAspeto(id)} data-aspeto={id}>
+              <span className="ed-aspeto-v" aria-hidden="true">
+                {id === "modelo" ? (
+                  <Image src={videoModelo(p.modelo.slug).capa} alt="" fill sizes="120px" />
+                ) : id === "cores" ? (
+                  <>
+                    <i style={{ background: est.fundo }} />
+                    <i style={{ background: est.destaque }} />
+                    <i style={{ background: est.tinta }} />
+                  </>
+                ) : id === "letras" ? (
+                  <em style={{ fontFamily: letraN.familia, fontStyle: letraN.italico ? "italic" : "normal" }}>Aa</em>
+                ) : (
+                  <Bx i="musica" t={22} />
+                )}
+              </span>
               <span className="ed-item-n">{S.aspeto[id].nome}</span>
               <span className="ed-item-d">{resumoAspeto[id]}</span>
             </button>
@@ -387,7 +432,10 @@ function Lista(
                 const est = estadoParte(site, x.id, nFotos)
                 return (
                   <li key={x.id}>
-                    <button type="button" onClick={() => p.abrirParte(x.id)}>
+                    <button type="button" onClick={() => p.abrirParte(x.id)} data-estado={est}>
+                      <span className="ed-item-ic" aria-hidden="true">
+                        <Bx i={iconeParte[x.id]} t={18} />
+                      </span>
                       <span className="ed-item-n">
                         {S.partes[x.id].nome}
                         <span className="ed-selo" data-estado={est}>
@@ -408,6 +456,21 @@ function Lista(
       <p className="ovs-grupo-ajuda ed-nota">{S.textosNota}</p>
     </div>
   )
+}
+
+/** Ícone de cada parte na lista do editor. */
+const iconeParte: Record<ParteId, Boxicone> = {
+  capa: "camara",
+  boasVindas: "balao",
+  programa: "calendario",
+  locais: "local",
+  confirmacao: "envelope",
+  alojamento: "cama",
+  vestuario: "cabide",
+  presentes: "presente",
+  perguntas: "pergunta",
+  historia: "coracao",
+  galeria: "galeria",
 }
 
 /** Uma linha sobre o que já está em cada parte. */
@@ -577,6 +640,13 @@ function FormParte(p: Props & { id: ParteId; nFotos: number }) {
           <Campo id="ed-hi" rotulo={F.texto}>
             <textarea rows={7} {...ligado(site.historia.texto, (v) => mudar((s) => ({ ...s, historia: { ...s.historia, texto: v } })), "ed-hi")} />
           </Campo>
+          <fieldset className="ed-sub">
+            <legend>{F.historiaFotosH}</legend>
+            <p className="ovs-grupo-ajuda">{F.historiaFotosAjuda}</p>
+            {[F.historiaFoto1, F.historiaFoto2].map((rot, i) => (
+              <CampoFoto key={i} id={`ed-hi-f${i}`} rotulo={rot} foto={p.fotosHistoria[i]} onFoto={(f) => p.setFotoHistoria(i, f)} />
+            ))}
+          </fieldset>
         </>
       )
     case "galeria":
@@ -584,23 +654,13 @@ function FormParte(p: Props & { id: ParteId; nFotos: number }) {
   }
 }
 
-function FormCapa({ site, mudar, fotoCapa, setFotoCapa }: Props) {
-  const [erroFoto, setErroFoto] = React.useState<string>()
+function FormCapa({ site, mudar, fotoCapa, setFotoCapa, modelo, modelos }: Props) {
   const erroEnd = erroEndereco(site.endereco)
   const nome = (k: "nome1" | "nome2") => (v: string) =>
     mudar((s) => {
       const n = { ...s, [k]: v }
       return { ...n, endereco: s.enderecoManual ? s.endereco : enderecoDeNomes(n.nome1, n.nome2) }
     })
-  const escolherFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0]
-    e.target.value = ""
-    if (!f) return
-    if (!f.type.startsWith("image/")) return setErroFoto(F.fotoTipo)
-    if (f.size > fotoMaxMB * 1024 * 1024) return setErroFoto(F.fotoGrande(fotoMaxMB))
-    setErroFoto(undefined)
-    setFotoCapa({ url: URL.createObjectURL(f), nome: f.name })
-  }
   return (
     <>
       <div className="ovs-campos">
@@ -635,21 +695,7 @@ function FormCapa({ site, mudar, fotoCapa, setFotoCapa }: Props) {
         <input type="checkbox" checked={site.contagem} onChange={(e) => mudar((s) => ({ ...s, contagem: e.target.checked }))} />
         <span>{F.contagem}</span>
       </label>
-      <Campo id="ed-foto" rotulo={F.fotoCapa} ajuda={`${F.fotoCapaAjuda} ${F.fotoAjuda(fotoMaxMB)}`} erro={erroFoto}>
-        <div className="ovs-foto">
-          {fotoCapa ? (
-            <span className="ovs-foto-mini">
-              <Image src={fotoCapa.url} alt="" fill sizes="64px" unoptimized />
-            </span>
-          ) : null}
-          <input id="ed-foto" type="file" accept="image/jpeg,image/png,image/webp" onChange={escolherFoto} aria-describedby="ed-foto-ajuda" />
-          {fotoCapa ? (
-            <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm" onClick={() => setFotoCapa(undefined)}>
-              {F.fotoRemover}
-            </button>
-          ) : null}
-        </div>
-      </Campo>
+      <EscolhaCapa site={site} mudar={mudar} fotoCapa={fotoCapa} setFotoCapa={setFotoCapa} modelo={modelo} modelos={modelos} />
       <Campo id="ed-end" rotulo={F.endereco} ajuda={F.enderecoAjuda} erro={erroEnd ? F.enderecoErros[erroEnd] : undefined}>
         <div className="ed-endereco-campo">
           <input
@@ -682,6 +728,201 @@ function FormCapa({ site, mudar, fotoCapa, setFotoCapa }: Props) {
         </button>
       ) : null}
     </>
+  )
+}
+
+/** Um campo para uma fotografia: miniatura, escolher e remover. A fotografia fica só no browser. */
+function CampoFoto({ id, rotulo, ajuda, foto, onFoto }: { id: string; rotulo: string; ajuda?: string; foto?: Foto; onFoto: (f?: Foto) => void }) {
+  const [erro, setErro] = React.useState<string>()
+  const escolher = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = ""
+    if (!f) return
+    if (!f.type.startsWith("image/")) return setErro(F.fotoTipo)
+    if (f.size > fotoMaxMB * 1024 * 1024) return setErro(F.fotoGrande(fotoMaxMB))
+    setErro(undefined)
+    onFoto({ url: URL.createObjectURL(f), nome: f.name })
+  }
+  return (
+    <Campo id={id} rotulo={rotulo} ajuda={ajuda ?? F.fotoAjuda(fotoMaxMB)} erro={erro}>
+      <div className="ovs-foto">
+        {foto ? (
+          <span className="ovs-foto-mini">
+            <Image src={foto.url} alt="" fill sizes="64px" unoptimized />
+          </span>
+        ) : null}
+        <input id={id} type="file" accept="image/jpeg,image/png,image/webp" onChange={escolher} aria-describedby={`${id}-ajuda`} />
+        {foto ? (
+          <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm" onClick={() => onFoto(undefined)}>
+            {F.fotoRemover}
+          </button>
+        ) : null}
+      </div>
+    </Campo>
+  )
+}
+
+/** O topo do site: um dos vídeos do sistema ou a fotografia dos noivos, com o enquadramento de cada aparelho. */
+function EscolhaCapa({
+  site,
+  mudar,
+  fotoCapa,
+  setFotoCapa,
+  modelo,
+  modelos,
+}: Pick<Props, "site" | "mudar" | "fotoCapa" | "setFotoCapa" | "modelo" | "modelos">) {
+  const c = site.capa
+  const id = React.useId()
+  const tipo = (t: "video" | "foto") => mudar((s) => ({ ...s, capa: { ...s.capa, tipo: t } }))
+  // só os vídeos deste modelo: o dele e os que o ficheiro do modelo juntar em videosCapa
+  const opcoes = [modelo.slug, ...(modelo.videosCapa ?? []).filter((v) => v !== modelo.slug)]
+  const video = c.video && opcoes.includes(c.video) ? c.video : modelo.slug
+  return (
+    <fieldset className="ed-sub ed-capa">
+      <legend>{F.capaH}</legend>
+      <p className="ovs-grupo-ajuda">{F.capaAjuda}</p>
+      <div className="ed-capa-tipos" role="radiogroup" aria-label={F.capaH}>
+        {(
+          [
+            ["video", F.capaVideo, F.capaVideoTexto],
+            ["foto", F.capaFoto, F.capaFotoTexto],
+          ] as const
+        ).map(([t, n, d]) => (
+          <label key={t} className="ed-capa-tipo" data-escolhido={c.tipo === t || undefined}>
+            <input type="radio" name={`${id}-tipo`} checked={c.tipo === t} onChange={() => tipo(t)} />
+            <b>{n}</b>
+            <small>{d}</small>
+          </label>
+        ))}
+      </div>
+
+      {c.tipo === "video" ? (
+        <div className="ed-capa-videos" role="radiogroup" aria-label={F.capaVideosH}>
+          {opcoes.map((slug) => {
+            const v = videoModelo(slug)
+            const m = { slug, nome: modelos.find((x) => x.slug === slug)?.nome ?? modelo.nome }
+            const sel = video === m.slug
+            return (
+              <label key={m.slug} className="ed-capa-video" data-escolhido={sel || undefined}>
+                <input
+                  type="radio"
+                  name={`${id}-video`}
+                  checked={sel}
+                  onChange={() => mudar((s) => ({ ...s, capa: { ...s.capa, video: m.slug === modelo.slug ? "" : m.slug } }))}
+                />
+                <span className="ed-capa-video-img">
+                  <Image src={v.capa} alt="" fill sizes="140px" />
+                </span>
+                <span className="ed-capa-video-n">
+                  {m.nome}
+                  {m.slug === modelo.slug ? <small> · {F.capaDoModelo}</small> : null}
+                </span>
+              </label>
+            )
+          })}
+        </div>
+      ) : (
+        <>
+          <CampoFoto
+            id="ed-foto"
+            rotulo={F.fotoCapa}
+            ajuda={`${F.fotoCapaAjuda} ${F.fotoAjuda(fotoMaxMB)}`}
+            foto={fotoCapa}
+            onFoto={(f) => {
+              setFotoCapa(f)
+              if (f) tipo("foto")
+            }}
+          />
+          {fotoCapa ? <Enquadrar site={site} mudar={mudar} foto={fotoCapa} /> : <p className="ed-aviso">{F.semFotoAinda}</p>}
+        </>
+      )}
+    </fieldset>
+  )
+}
+
+/** Arrastar a fotografia (ou usar as setas) para escolher o que fica à vista, em cada aparelho, e aproximar. */
+function Enquadrar({ site, mudar, foto }: Pick<Props, "site" | "mudar"> & { foto: Foto }) {
+  const [aparelho, setAparelho] = React.useState<"pc" | "tel">("pc")
+  const e = site.capa[aparelho]
+  const caixa = React.useRef<HTMLDivElement>(null)
+  const arrasto = React.useRef<{ x: number; y: number; e: Enquadramento } | null>(null)
+  const por = (n: Partial<Enquadramento>) =>
+    mudar((s) => {
+      const a = { ...s.capa[aparelho], ...n }
+      a.x = Math.min(100, Math.max(0, a.x))
+      a.y = Math.min(100, Math.max(0, a.y))
+      a.zoom = Math.min(3, Math.max(1, a.zoom))
+      return { ...s, capa: { ...s.capa, [aparelho]: a } }
+    })
+  const mover = (ev: React.PointerEvent) => {
+    const a = arrasto.current
+    const el = caixa.current
+    if (!a || !el) return
+    const r = el.getBoundingClientRect()
+    // arrastar para a direita mostra mais do lado esquerdo da fotografia
+    por({ x: a.e.x - ((ev.clientX - a.x) / r.width) * 100 / a.e.zoom, y: a.e.y - ((ev.clientY - a.y) / r.height) * 100 / a.e.zoom })
+  }
+  const tecla = (ev: React.KeyboardEvent) => {
+    const passo = ev.shiftKey ? 10 : 2
+    const d: Record<string, Partial<Enquadramento>> = {
+      ArrowLeft: { x: e.x + passo },
+      ArrowRight: { x: e.x - passo },
+      ArrowUp: { y: e.y + passo },
+      ArrowDown: { y: e.y - passo },
+    }
+    if (!d[ev.key]) return
+    ev.preventDefault()
+    por(d[ev.key])
+  }
+  return (
+    <div className="ed-enq">
+      <p className="ed-enq-h">{F.posicaoH}</p>
+      <p className="ovs-grupo-ajuda">{F.posicaoAjuda}</p>
+      <div className="ed-enq-abas" role="tablist">
+        {(
+          [
+            ["pc", F.aparelhoPc],
+            ["tel", F.aparelhoTel],
+          ] as const
+        ).map(([a, t]) => (
+          <button key={a} type="button" role="tab" aria-selected={aparelho === a} onClick={() => setAparelho(a)}>
+            {t}
+          </button>
+        ))}
+      </div>
+      <div
+        ref={caixa}
+        className="ed-enq-caixa"
+        data-aparelho={aparelho}
+        tabIndex={0}
+        role="application"
+        aria-label={F.posicaoTeclado}
+        onKeyDown={tecla}
+        onPointerDown={(ev) => {
+          ;(ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId)
+          arrasto.current = { x: ev.clientX, y: ev.clientY, e }
+        }}
+        onPointerMove={mover}
+        onPointerUp={() => (arrasto.current = null)}
+        onPointerCancel={() => (arrasto.current = null)}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- pré-visualização local (blob) */}
+        <img
+          src={foto.url}
+          alt=""
+          draggable={false}
+          style={{ objectPosition: `${e.x}% ${e.y}%`, transform: `scale(${e.zoom})`, transformOrigin: `${e.x}% ${e.y}%` }}
+        />
+        <span className="ed-enq-grelha" aria-hidden="true" />
+      </div>
+      <div className="ed-enq-zoom">
+        <label htmlFor={`ed-enq-z-${aparelho}`}>{F.aproximar}</label>
+        <input id={`ed-enq-z-${aparelho}`} type="range" min={1} max={3} step={0.05} value={e.zoom} onChange={(ev) => por({ zoom: Number(ev.target.value) })} />
+        <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm" onClick={() => por({ ...enquadramentoPadrao })}>
+          {F.repor}
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -801,7 +1042,7 @@ function FormConfirmacao({ site, mudar }: Props) {
       <p className="ed-aviso">{F.soNaLista}</p>
       <fieldset className="ed-sub">
         <legend>{F.perguntar}</legend>
-        {(["acompanhante", "menus", "alergias", "musica"] as const).map((k) => (
+        {(["acompanhante", "criancas", "menus", "alergias", "musica"] as const).map((k) => (
           <label key={k} className="ovs-caixa">
             <input type="checkbox" checked={c[k]} onChange={(e) => set(k)(e.target.checked)} />
             <span>{F[k === "musica" ? "pedidoMusica" : k]}</span>
@@ -861,27 +1102,153 @@ function FormAlojamento({ site, mudar }: Props) {
 }
 
 function FormPresentes({ site, mudar }: Props) {
-  const pr = site.presentes
-  const set = (k: "texto" | "mbway" | "iban" | "titular") => (v: string) => mudar((s) => ({ ...s, presentes: { ...s.presentes, [k]: v } }))
-  const semDados = !pr.mbway.trim() && !pr.iban.trim()
+  const pr = site.presentes;
+  const set =
+    (k: "texto" | "mbway" | "iban" | "titular" | "bic" | "express") =>
+    (v: string) =>
+      mudar((s) => ({ ...s, presentes: { ...s.presentes, [k]: v } }));
+  const l = pr.itens;
+  const setItens = (f: (x: typeof l) => typeof l) =>
+    mudar((s) => ({
+      ...s,
+      presentes: { ...s.presentes, itens: f(s.presentes.itens) },
+    }));
+  const setItem =
+    (id: string, k: "nome" | "valor" | "link" | "foto") => (v: string) =>
+      setItens((y) => y.map((z) => (z.id === id ? { ...z, [k]: v } : z)));
+  const marcar = (id: string, k: "lua" | "oferecido", v: boolean) =>
+    setItens((y) => y.map((z) => (z.id === id ? { ...z, [k]: v, ...(k === "lua" && v ? { oferecido: false } : {}) } : z)));
+  const semDados = !pr.mbway.trim() && !pr.iban.trim();
   return (
     <>
       <Campo id="ed-pr" rotulo={F.texto}>
         <textarea rows={3} {...ligado(pr.texto, set("texto"), "ed-pr")} />
       </Campo>
-      <p className="ed-aviso">{F.presentesAjuda}</p>
-      <Campo id="ed-pr-m" rotulo={F.mbway} ajuda={F.mbwayAjuda}>
-        <input type="tel" inputMode="tel" autoComplete="tel" {...ligado(pr.mbway, set("mbway"), "ed-pr-m", true)} />
-      </Campo>
-      <Campo id="ed-pr-i" rotulo={F.iban}>
-        <input autoCapitalize="characters" spellCheck={false} placeholder="PT50 0000 0000 0000 0000 0000 0" {...ligado(pr.iban, set("iban"), "ed-pr-i")} />
-      </Campo>
-      <Campo id="ed-pr-t" rotulo={F.titular}>
-        <input autoComplete="name" {...ligado(pr.titular, set("titular"), "ed-pr-t")} />
-      </Campo>
+
+      <fieldset className="ed-sub">
+        <legend>{F.presentesListaT}</legend>
+        <ol className="ed-lista-itens">
+          {l.map((x, i) => (
+            <li key={x.id} className="ed-cartao">
+              <div className="ed-cartao-topo">
+                <b>{F.presenteItem(i + 1)}</b>
+                <AcoesItem
+                  rotulo={F.presenteItem(i + 1)}
+                  i={i}
+                  total={l.length}
+                  onMover={(d) => setItens((y) => mover(y, i, d))}
+                  onRemover={() =>
+                    setItens((y) => y.filter((z) => z.id !== x.id))
+                  }
+                />
+              </div>
+              <Campo id={`ed-pi-n-${x.id}`} rotulo={F.presenteNome}>
+                <input
+                  {...ligado(x.nome, setItem(x.id, "nome"), `ed-pi-n-${x.id}`)}
+                />
+              </Campo>
+              <Campo id={`ed-pi-v-${x.id}`} rotulo={F.presenteValor}>
+                <input
+                  inputMode="decimal"
+                  {...ligado(
+                    x.valor,
+                    setItem(x.id, "valor"),
+                    `ed-pi-v-${x.id}`,
+                  )}
+                />
+              </Campo>
+              <Campo id={`ed-pi-l-${x.id}`} rotulo={F.presenteLink}>
+                <input
+                  type="url"
+                  inputMode="url"
+                  spellCheck={false}
+                  placeholder="https://"
+                  {...ligado(x.link, setItem(x.id, "link"), `ed-pi-l-${x.id}`)}
+                />
+              </Campo>
+              <Campo
+                id={`ed-pi-f-${x.id}`}
+                rotulo={F.presenteFoto}
+                ajuda={F.presenteFotoAjuda}
+              >
+                <input
+                  type="url"
+                  inputMode="url"
+                  spellCheck={false}
+                  placeholder="https://"
+                  {...ligado(x.foto, setItem(x.id, "foto"), `ed-pi-f-${x.id}`)}
+                />
+              </Campo>
+              <label className="ovs-caixa">
+                <input type="checkbox" checked={x.lua} onChange={(e) => marcar(x.id, "lua", e.target.checked)} />
+                <span>{F.presenteLua}</span>
+              </label>
+              {!x.lua ? (
+                <label className="ovs-caixa">
+                  <input type="checkbox" checked={x.oferecido} onChange={(e) => marcar(x.id, "oferecido", e.target.checked)} />
+                  <span>{F.presenteOferecido}</span>
+                </label>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+        <button
+          type="button"
+          className="ovs-btn ovs-btn-line ovs-btn-sm ed-mais"
+          onClick={() =>
+            setItens((y) => [
+              ...y,
+              { id: novoId(), nome: "", valor: "", link: "", foto: "", lua: false, oferecido: false },
+            ])
+          }
+        >
+          + {F.novoPresente}
+        </button>
+      </fieldset>
+
+      <fieldset className="ed-sub">
+        <legend>{F.presentesDinheiroT}</legend>
+        <p className="ed-aviso">{F.presentesAjuda}</p>
+        <Campo id="ed-pr-m" rotulo={F.mbway} ajuda={F.mbwayAjuda}>
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            {...ligado(pr.mbway, set("mbway"), "ed-pr-m", true)}
+          />
+        </Campo>
+        <Campo id="ed-pr-i" rotulo={F.iban}>
+          <input
+            autoCapitalize="characters"
+            spellCheck={false}
+            placeholder="PT50 0000 0000 0000 0000 0000 0"
+            {...ligado(pr.iban, set("iban"), "ed-pr-i")}
+          />
+        </Campo>
+        <Campo id="ed-pr-t" rotulo={F.titular}>
+          <input
+            autoComplete="name"
+            {...ligado(pr.titular, set("titular"), "ed-pr-t")}
+          />
+        </Campo>
+        <Campo id="ed-pr-b" rotulo={F.bic} ajuda={F.bicAjuda}>
+          <input
+            autoCapitalize="characters"
+            spellCheck={false}
+            {...ligado(pr.bic, set("bic"), "ed-pr-b")}
+          />
+        </Campo>
+        <Campo id="ed-pr-e" rotulo={F.express} ajuda={F.expressAjuda}>
+          <input
+            type="tel"
+            inputMode="tel"
+            {...ligado(pr.express, set("express"), "ed-pr-e", true)}
+          />
+        </Campo>
+      </fieldset>
       {semDados ? <p className="ovs-grupo-ajuda">{F.presentesFalta}</p> : null}
     </>
-  )
+  );
 }
 
 function FormPerguntas({ site, mudar }: Props) {

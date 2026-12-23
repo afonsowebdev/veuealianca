@@ -26,10 +26,10 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-// Poppins: só na palavra que muda no título do topo (em teste).
+// Poppins: na palavra que muda no título do topo e nas ligações do menu do Rosas Brancas (em teste).
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["500"],
+  weight: ["400", "500"],
   variable: "--font-poppins",
   display: "swap",
 });

@@ -105,6 +105,8 @@ export default function PainelSite() {
         String(c.lugares),
         T.estados[estadoConvidado(c)],
         c.resposta?.vem ? String(c.resposta.pessoas) : "",
+        [c.resposta?.nome, c.resposta?.conjuge].filter(Boolean).join(" e "),
+        (c.resposta?.criancas ?? []).map((k) => `${k.nome} (${k.idade})`).join(", "),
         c.resposta?.menu ? MENUS[c.resposta.menu] : "",
         c.resposta?.alergias ?? "",
         c.resposta?.musica ?? "",
@@ -310,6 +312,18 @@ export default function PainelSite() {
                       {r.vem ? ` · ${T.pessoasVem(r.pessoas)}` : ""}
                     </p>
                     <dl>
+                      {r.nome ? (
+                        <div>
+                          <dt>{T.quemVem}</dt>
+                          <dd>{[r.nome, r.conjuge].filter(Boolean).join(" e ")}</dd>
+                        </div>
+                      ) : null}
+                      {r.criancas?.length ? (
+                        <div>
+                          <dt>{T.criancas}</dt>
+                          <dd>{r.criancas.map((k) => T.criancaIdade(k.nome, k.idade)).join(", ")}</dd>
+                        </div>
+                      ) : null}
                       {r.menu ? (
                         <div>
                           <dt>{T.menu}</dt>

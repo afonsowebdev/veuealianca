@@ -39,8 +39,12 @@ export default function ConviteConvidado({ codigo }: { codigo: string }) {
   const m = site.musica.tipo === "biblioteca" ? musicas.find((x) => x.id === site.musica.faixa) : undefined
   const musica: MusicaSite | undefined = m ? { nome: m.nome, src: m.src, tocarAoAbrir: site.musica.tocarAoAbrir } : undefined
 
+  // cada convite confirma uma só vez: uma resposta que já existe não é substituída
   const responder = (r: Resposta) =>
-    mudarSimulacao((s) => ({ ...s, convidados: s.convidados.map((c) => (c.codigo === codigo ? { ...c, resposta: r } : c)) }))
+    mudarSimulacao((s) => ({
+      ...s,
+      convidados: s.convidados.map((c) => (c.codigo === codigo && !c.resposta ? { ...c, resposta: r } : c)),
+    }))
 
   return (
     <main className="cc-pagina" data-scroll>

@@ -31,7 +31,10 @@ export type DadosCena = { nome1?: string; nome2?: string; data?: string; hora?: 
 /** O site de exemplo do modelo, como o convidado o vê. */
 function SiteExemplo({ modelo, dados }: { modelo: ModeloSite; dados?: DadosCena }) {
   const { nome1 = "", nome2 = "", data = "", hora = "" } = dados ?? {}
-  const site = React.useMemo(() => siteInicial(modelo.slug, nome1.trim(), nome2.trim(), data, hora), [modelo.slug, nome1, nome2, data, hora])
+  const site = React.useMemo(() => {
+    const s = siteInicial(modelo.slug, nome1.trim(), nome2.trim(), data, hora)
+    return { ...s, presentes: { ...s.presentes, ...pt.site.paginas.criar.site.exemplos.presentesDemo } }
+  }, [modelo.slug, nome1, nome2, data, hora])
   const [lingua, setLingua] = React.useState<Lingua>("pt")
   return <SiteCasal site={site} modelo={modelo} modo="editor" lingua={lingua} onLingua={setLingua} />
 }

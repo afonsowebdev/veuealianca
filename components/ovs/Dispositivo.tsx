@@ -127,7 +127,11 @@ export default function Dispositivo({ aparelho, endereco, fundo = "#fff", tinta 
               ref={ecra}
               data-scroll
               tabIndex={estatico ? -1 : undefined}
-              style={{ "--sc-alto": `${A - barra - 58}px` } as CSSProperties}
+              style={
+                // telemóvel: a barra de estado fica por cima do site (o topo do site chega ao cimo do ecrã);
+                // --dp-topo diz ao cabeçalho do site onde parar, logo abaixo dela
+                { "--sc-alto": `${A - barra - 58}px`, "--dp-topo": m.tipo === "telemovel" ? `${barra}px` : undefined } as CSSProperties
+              }
             >
               {children}
             </div>

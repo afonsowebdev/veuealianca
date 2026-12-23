@@ -40,3 +40,7 @@ next-env.d.ts
 
 # vídeos originais em 1080p (no site só entram as versões leves de public/videos)
 /videos-originais/
+
+# originais das flores e dos envelopes do Rosas Brancas (no site só entram as versões leves de public/modelos-site)
+/rosas-brancas-png/
+/envelopes-rosas-brancas/

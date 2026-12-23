@@ -38,11 +38,45 @@ export type ModeloSite = {
   /** Fundo escuro: as cores de destaque escolhidas no editor usam a versão clara. */
   escuro?: boolean
   cores: CoresSite
+  /** Paleta do tema escuro. Com ela, o site mostra o botão de tema claro/escuro (por agora, só na página em secções). */
+  coresEscuras?: CoresSite
   letras: { nomes: LetraId; titulos: LetraTitulosId; texto: LetraTextoId }
   /** Frase romântica do modelo, no topo da sua página (/modelos/[slug]). Com `autor`, é uma citação. */
   frase: { texto: string; autor?: string }
+  /** Fotografias de flores (PNG/WebP transparentes, em public/) que substituem os ornamentos desenhados na página em secções. */
+  ornamentos?: OrnamentosSite
+  /** Outros vídeos que os noivos podem pôr no topo (slugs em public/videos/modelos/); o do próprio modelo vem sempre primeiro. Sem lista, só o do modelo. */
+  videosCapa?: string[]
   /** Opções de desenho só deste modelo; o que faltar fica como em desenhoPadrao. */
   desenho?: Partial<DesenhoSite>
+}
+
+/** Onde vão as fotografias de flores na página em secções. Cada uma entra com um efeito quando aparece no ecrã. */
+export type OrnamentosSite = {
+  /** Pétalas soltas que caem no topo, à volta dos nomes. */
+  petalas?: string[]
+  /** Por cima do título do programa. */
+  programa?: string
+  /** Ao lado da história (no lugar do ramo de folhas desenhado). */
+  historia?: string
+  /** Nos cantos da galeria (a primeira em cima à esquerda, a segunda em baixo à direita). */
+  galeria?: [string, string]
+  /** No canto do alojamento. */
+  alojamento?: string
+  /** Na faixa «Contamos convosco!» (no lugar das flores desenhadas). */
+  faixa?: string
+  /** Pétalas espalhadas, muito leves, por trás da faixa. */
+  faixaFundo?: string
+  /** Envelope da faixa «Contamos convosco!» (no lugar do envelope desenhado). */
+  envelope?: string
+  /** Envelope fechado com lacre, onde a resposta «entra» depois de enviada. */
+  envelopeResposta?: string
+  /** Rosa pousada no canto do cartão dos presentes. */
+  presentes?: string
+  /** Pétalas a cair, ao lado das perguntas. */
+  perguntas?: string
+  /** Sobre a margem de cima do rodapé. */
+  rodape?: string
 }
 
 /** Opções de desenho de um modelo (vão para o site como data-*; as regras estão em styles/site-casal.css). */
@@ -63,7 +97,10 @@ export type DesenhoSite = {
   pagina: "lista" | "landing"
   /** Cabeçalho do site: "simples" (iniciais e língua) ou "menu" (iniciais, ligações às secções e, no telemóvel, menu lateral). */
   cabecalho: "simples" | "menu"
+  /** Centro do topo na página em secções: "convite" (cartão em arco com filete dourado, à direita da imagem)
+      ou "aberto" (sem cartão, ao centro, sobre a imagem com um véu marfim). */
+  centro: "convite" | "aberto"
 }
 
-export const desenhoPadrao: DesenhoSite = { topo: "baixo", veu: 1, cantos: "retos", titulos: "normal", texto: "centro", cabecalho: "simples", pagina: "lista" }
+export const desenhoPadrao: DesenhoSite = { topo: "baixo", veu: 1, cantos: "retos", titulos: "normal", texto: "centro", cabecalho: "simples", pagina: "lista", centro: "convite" }
 

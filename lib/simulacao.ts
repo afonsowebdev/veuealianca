@@ -20,6 +20,11 @@ export type Resposta = {
   alergias: string
   musica: string
   mensagem: string
+  /** Na carta de resposta: quem responde, se vem a dois e as crianças. */
+  estado?: "solteiro" | "casado"
+  nome?: string
+  conjuge?: string
+  criancas?: { nome: string; idade: string }[]
   /** ISO, quando respondeu. */
   em: string
 }

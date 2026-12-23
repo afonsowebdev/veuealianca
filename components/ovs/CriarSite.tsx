@@ -40,6 +40,8 @@ export default function CriarSite() {
   const [editor, setEditor] = React.useState(false)
   const [fotoCapa, setFotoCapa] = React.useState<Foto>()
   const [fotos, setFotos] = React.useState<Foto[]>([])
+  // «A nossa história»: [principal, segunda]
+  const [fotosHistoria, setFotosHistoria] = React.useState<(Foto | undefined)[]>([])
   const [ficheiroMusica, setFicheiroMusica] = React.useState<FicheiroMusica>()
   // formulário de começar
   const [nome1, setNome1] = React.useState("")
@@ -86,7 +88,7 @@ export default function CriarSite() {
 
   // liberta as fotografias da memória quando a página fecha
   const fotosRef = React.useRef<Foto[]>([])
-  fotosRef.current = [...fotos, ...(fotoCapa ? [fotoCapa] : [])]
+  fotosRef.current = [...fotos, ...(fotoCapa ? [fotoCapa] : []), ...fotosHistoria.filter((f): f is Foto => !!f)]
   React.useEffect(() => () => fotosRef.current.forEach((f) => URL.revokeObjectURL(f.url)), [])
 
   const mudarFotoCapa = (f?: Foto) => {
@@ -119,6 +121,8 @@ export default function CriarSite() {
     if (!window.confirm(K.confirmarRecomecar)) return
     fotos.forEach((f) => URL.revokeObjectURL(f.url))
     setFotos([])
+    fotosHistoria.forEach((f) => f && URL.revokeObjectURL(f.url))
+    setFotosHistoria([])
     mudarFotoCapa(undefined)
     setFicheiroMusica(undefined)
     setSite(undefined)
@@ -166,6 +170,15 @@ export default function CriarSite() {
             setFotoCapa={mudarFotoCapa}
             fotos={fotos}
             setFotos={setFotos}
+            fotosHistoria={fotosHistoria}
+            setFotoHistoria={(i, f) =>
+              setFotosHistoria((l) => {
+                const n = [...l]
+                if (n[i]) URL.revokeObjectURL(n[i]!.url)
+                n[i] = f
+                return n
+              })
+            }
             ficheiroMusica={ficheiroMusica}
             setFicheiroMusica={setFicheiroMusica}
             onSair={fecharEditor}

@@ -628,15 +628,6 @@ function BrandMark({ priority }: { priority?: boolean }) {
   return <Image src={SIMBOLO} alt="" width={64} height={64} className="ovs-brandmark" priority={priority} />
 }
 
-function Logo({ logo, uid }: { logo: OvsLogo; uid: string }) {
-  return (
-    <span className={"ovs-logo ovs-logo-" + (logo.type || "sans")}>
-      <Mark kind={logo.mark} uid={uid} />
-      <span>{logo.name}</span>
-    </span>
-  )
-}
-
 // a plain space inside an inline-block letter collapses to nothing
 const NBSP = String.fromCharCode(160)
 
@@ -1024,7 +1015,7 @@ function VideoFundo({ video, still, lazy = false, onReady, onFail }: { video: Vi
 
 /* ------------------------------------------------------------------ a página */
 
-export type VeuSecao = "problemas" | "servicos" | "colecao" | "grelha" | "processo" | "excertos" | "precos" | "faq" | "slot" | "cta"
+export type VeuSecao = "problemas" | "servicos" | "colecao" | "grelha" | "processo" | "excertos" | "precos" | "faq" | "slot" | "cta" | "resumo" | "destaques" | "passos" | "problemasJuntos" | "processoCurto"
 
 export interface VeuSiteProps {
   /** Cabeçalho de página. Sem ele, o topo é o das copas (página inicial). */
@@ -1617,6 +1608,152 @@ export default function VeuSite({ header, sections, children, planos = "casament
       case "slot":
         return <React.Fragment key={key}>{children}</React.Fragment>
 
+      // ——— página inicial simplificada (23/12/2026): blocos curtos, pouco texto ———
+      case "resumo": {
+        const kn = nextN()
+        const T = S.inicio.resumo
+        return (
+          <section key={key} className="ovs-sec ovs-resumo" data-sec="resumo" aria-labelledby={uid + "rs"}>
+            <div className="ovs-wrap">
+              <Kicker n={kn} text={T.kicker} />
+              <div id={uid + "rs"}>
+                <Split text={T.title} className="ovs-h2" />
+              </div>
+              <ul className="ovs-resumo-l">
+                {T.items.map((x, i) => (
+                  <li key={x.t} className="ovs-resumo-i" data-rv>
+                    <span className="ovs-resumo-ic" aria-hidden="true">
+                      <Mark kind={x.mark as OvsMark} uid={uid + "rs" + i} />
+                    </span>
+                    <h3>{x.t}</h3>
+                    <p>{x.p}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )
+      }
+
+      case "destaques": {
+        const kn = nextN()
+        const T = S.inicio.modelos
+        const tres = [...modelosSite.filter((m) => m.slug === "aliancas-rosas-brancas"), ...modelosSite.filter((m) => m.slug !== "aliancas-rosas-brancas")].slice(0, 3)
+        return (
+          <section key={key} className="ovs-sec ovs-destaques" data-sec="destaques" aria-labelledby={uid + "dq"}>
+            <div className="ovs-wrap">
+              <div className="ovs-destaques-cab">
+                <div>
+                  <Kicker n={kn} text={T.kicker} />
+                  <span id={uid + "dq"}>
+                    <Split text={T.title} className="ovs-h2" />
+                  </span>
+                </div>
+                <Link href="/modelos" className="ovs-work-link">
+                  {T.verTodos(modelosSite.length)}
+                  <Arrow />
+                </Link>
+              </div>
+              <div className="ovs-destaques-l">{tres.map(cartaoSite)}</div>
+            </div>
+          </section>
+        )
+      }
+
+      case "passos": {
+        const kn = nextN()
+        const T = S.inicio.passos
+        return (
+          <section key={key} className="ovs-sec ovs-passos" data-sec="passos" aria-labelledby={uid + "ps"}>
+            <div className="ovs-wrap">
+              <Kicker n={kn} text={T.kicker} />
+              <span id={uid + "ps"}>
+                <Split text={T.title} className="ovs-h2" />
+              </span>
+              <ol className="ovs-passos-l">
+                {T.steps.map((x, i) => (
+                  <li key={x.t} data-rv>
+                    <span className="ovs-passos-n">{i + 1}</span>
+                    <h3>{x.t}</h3>
+                    <p>{x.p}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="ovs-passos-cta">
+                <Link className="ovs-btn ovs-btn-dark ovs-btn-xl" href={S.ui.criarHref}>
+                  {T.botao} <Arrow />
+                </Link>
+              </p>
+            </div>
+          </section>
+        )
+      }
+
+      // problemas e o que o site faz numa só secção (página inicial, 23/12/2026)
+      case "problemasJuntos": {
+        const kn = nextN()
+        const T = S.problemas
+        return (
+          <section key={key} className="ovs-sec ovs-juntos" data-sec="problemas" aria-labelledby={uid + "pj"}>
+            <div className="ovs-wrap">
+              <div className="ovs-head">
+                <div>
+                  <Kicker n={kn} text={S.servicos.kicker} />
+                  <div id={uid + "pj"}>
+                    <Split text={T.title} className="ovs-h2" />
+                  </div>
+                </div>
+                <p className="ovs-lede" data-rv>
+                  {S.servicos.text}
+                </p>
+              </div>
+              <ul className="ovs-juntos-l">
+                {T.items.map((x) => (
+                  <li key={x.p} className="ovs-juntos-i" data-rv>
+                    <p className="ovs-juntos-antes">
+                      <span className="ovs-prob-k">{T.antes}</span>
+                      {x.p}
+                    </p>
+                    <p className="ovs-juntos-depois">
+                      <span className="ovs-prob-k">{T.depois}</span>
+                      {x.s}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )
+      }
+
+      // como funciona em 4 passos lado a lado, sem a árvore (página inicial, 23/12/2026)
+      case "processoCurto": {
+        const kn = nextN()
+        return (
+          <section key={key} className="ovs-sec ovs-proc-curto" data-sec="process" aria-labelledby={uid + "pr"}>
+            <div className="ovs-wrap">
+              <Kicker n={kn} text={S.processo.kicker} />
+              <span id={uid + "pr"}>
+                <Split text={S.processo.title} className="ovs-h2 ovs-h2-wide" />
+              </span>
+              <ol className="ovs-proc-curto-l">
+                {S.processo.steps.map((s, i) => (
+                  <li key={s.name} data-rv>
+                    <p className="ovs-step-k">
+                      <span>0{i + 1}</span>
+                      <b>{s.name}</b>
+                      <em>{s.when}</em>
+                    </p>
+                    <h3>{s.title}</h3>
+                    <p>{s.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )
+      }
+
       case "problemas": {
         const kn = nextN()
         const T = S.problemas
@@ -2130,10 +2267,9 @@ export default function VeuSite({ header, sections, children, planos = "casament
               <div className="ovs-falls" aria-hidden="true">
                 {Array.from({ length: 14 }, (_, i) => (
                   <span key={i} className="ovs-fall" data-fall={i < 5 ? "idle" : "burst"}>
-                    <svg className="ovs-svg" viewBox="0 0 24 24" style={{ color: i % 3 ? "var(--ovs-accent)" : "var(--ovs-soft)" }}>
-                      <path fill="currentColor" d="M2 12C6 5 14 3.5 22 12c-8 8.5-16 7-20 0z" />
-                      <path d="M3 12h17" stroke="rgba(0,0,0,.25)" strokeWidth="0.8" />
-                    </svg>
+                    {/* pétalas de rosa branca, as mesmas do modelo Rosas Brancas */}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- imagens decorativas pequenas, animadas pelo GSAP */}
+                    <img className="ovs-petala" src={`/modelos-site/rosas-brancas/petala-${(i % 4) + 1}.webp`} alt="" draggable={false} style={{ width: 30 + ((i * 7) % 20) }} />
                   </span>
                 ))}
               </div>
@@ -2151,7 +2287,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
                     </span>
                   </span>
                 </h1>
-                <p className="ovs-trusted">{H.trusted}</p>
                 <div className="ovs-actions ovs-hero-acoes">
                   <Link className="ovs-btn ovs-btn-xl ovs-hero-criar" href={S.ui.criarHref}>
                     {H.criar} <Arrow />
@@ -2159,17 +2294,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   <Link className="ovs-btn ovs-btn-xl ovs-hero-ver" href={H.exemplosHref}>
                     {H.exemplos}
                   </Link>
-                </div>
-                <div className="ovs-logos" role="list" aria-label={H.destaquesLabel}>
-                  {[S.destaques.slice(0, 2), S.destaques.slice(2)].map((row, r) => (
-                    <div key={r} className="ovs-logo-row">
-                      {row.map((l, i) => (
-                        <span role="listitem" key={l.name}>
-                          <Logo logo={l as OvsLogo} uid={uid + "h" + r + i} />
-                        </span>
-                      ))}
-                    </div>
-                  ))}
                 </div>
               </div>
               <a className="ovs-cue" href="#problemas" onClick={go("#problemas")}>

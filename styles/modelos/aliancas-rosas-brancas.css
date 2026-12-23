@@ -6,6 +6,120 @@
    .cv-bloco (cada secção), .sc-h2 (títulos), .cv-local (cartões dos locais), .sc-galeria, .cv-fim (rodapé).
    Cores do modelo: var(--sc-fundo), var(--sc-alt), var(--sc-tinta), var(--sc-suave), var(--sc-destaque). */
 
-/* dourado das linhas, do «&», dos ornamentos e do selo (página em secções) */
-[data-modelo="aliancas-rosas-brancas"]{--lp-ouro:#C9A15A}
-[data-modelo="aliancas-rosas-brancas"] .lp{--lp-ouro:#C9A15A}
+/* o dourado das linhas e dos ornamentos (--lp-ouro) é a cor de destaque do modelo;
+   definido no site inteiro para chegar também ao cabeçalho, que fica fora de .lp */
+.sc-site[data-modelo="aliancas-rosas-brancas"]{--lp-ouro:var(--sc-destaque)}
+
+/* ——— Cabeçalho suspenso: afastado das margens, cantos arredondados, vidro claro ——— */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-topo-menu{
+  top:14px;margin:14px 14px 0;min-height:68px;padding:8px 10px 8px 22px;
+  border:1px solid color-mix(in oklab,var(--lp-ouro) 38%,transparent);border-radius:20px;
+  background:color-mix(in oklab,var(--sc-fundo) 84%,transparent);
+  backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px -12px color-mix(in oklab,var(--sc-destaque) 30%,transparent),0 2px 6px -2px rgba(46,20,24,.08)}
+@container site (min-width:1000px){
+  .sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-topo-menu{top:18px;margin:18px clamp(20px,2.4cqi,40px) 0;padding:10px 12px 10px 30px;border-radius:999px;min-height:72px}
+}
+
+/* ligações: Cormorant, mais elegante; linha dourada fina que nasce do centro */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l{gap:clamp(16px,2cqi,34px)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a{
+  padding:10px 0;font-family:var(--cv-titulos),var(--ovs-serif);font-size:18px;font-weight:500;font-style:normal;
+  letter-spacing:.015em;color:color-mix(in oklab,var(--sc-tinta) 82%,transparent);transition:color .25s ease}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a:hover{color:var(--sc-destaque)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a::after{
+  bottom:3px;height:1px;background:var(--lp-ouro);transform-origin:center}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a[aria-current]{color:var(--sc-destaque);font-style:italic}
+
+/* línguas: mais discretas dentro da pílula */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-lingua button{width:34px;height:34px;font-size:12px;letter-spacing:.06em;border-color:color-mix(in oklab,var(--lp-ouro) 40%,transparent)}
+
+/* Confirmar presença: pílula bordô com brilho suave, anel dourado e o ✓ num círculo */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta{
+  position:relative;gap:12px;min-height:50px;padding:0 24px 0 8px;border-radius:999px;
+  background:linear-gradient(180deg,color-mix(in oklab,var(--sc-destaque) 88%,#fff) 0%,var(--sc-destaque) 55%,color-mix(in oklab,var(--sc-destaque) 82%,#000) 100%);
+  box-shadow:0 0 0 1px color-mix(in oklab,var(--lp-ouro) 55%,transparent) inset,0 1px 0 rgba(255,255,255,.18) inset,0 8px 20px -8px color-mix(in oklab,var(--sc-destaque) 70%,transparent);
+  font-family:var(--cv-titulos),var(--ovs-serif);font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#FFF8EE;
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta svg{
+  box-sizing:content-box;width:14px;height:14px;padding:9px;border-radius:50%;
+  background:color-mix(in oklab,var(--lp-ouro) 92%,#fff);color:var(--sc-destaque);flex:none;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta:hover{
+  background:linear-gradient(180deg,color-mix(in oklab,var(--sc-destaque) 88%,#fff) 0%,var(--sc-destaque) 55%,color-mix(in oklab,var(--sc-destaque) 82%,#000) 100%);
+  transform:translateY(-1px);box-shadow:0 0 0 1px var(--lp-ouro) inset,0 1px 0 rgba(255,255,255,.18) inset,0 12px 26px -10px color-mix(in oklab,var(--sc-destaque) 80%,transparent)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta:hover svg{transform:rotate(-8deg) scale(1.06)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta:focus-visible{outline:2px solid var(--lp-ouro);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  .sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta,
+  .sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta svg{transition:none}
+}
+
+/* o topo passa por baixo do cabeçalho suspenso (sem faixa vazia por cima da imagem) */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-topo-menu{margin-bottom:-82px}
+@container site (min-width:1000px){
+  .sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-topo-menu{margin-bottom:-90px}
+}
+@container site (min-width:900px){
+  .sc-site[data-modelo="aliancas-rosas-brancas"] .lp-hero{padding-top:146px}
+  .sc-site[data-modelo="aliancas-rosas-brancas"] .lp-hero-contagem{top:136px}
+}
+
+/* ligações em Marcellus: romana de linhas gravadas, mais nítida e elegante que a Cormorant em tamanho pequeno */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l{gap:clamp(18px,2.2cqi,38px)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a{
+  padding:10px 0 9px;font-family:"Marcellus",var(--cv-titulos),serif;font-size:15px;font-weight:400;font-style:normal;
+  letter-spacing:.06em;color:color-mix(in oklab,var(--sc-tinta) 78%,transparent);font-feature-settings:"kern","liga"}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a[aria-current]{font-style:normal;color:var(--sc-destaque)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a::after{bottom:2px;left:50%;right:auto;width:18px;margin-left:-9px;height:1px}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-menu-l a{font-family:"Marcellus",var(--cv-titulos),serif;letter-spacing:.03em}
+
+/* ligações em Poppins (em teste): sem serifa, leve e arrumada; a secção atual fica em pílula clara com ponto dourado */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l{gap:clamp(2px,.6cqi,10px)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;
+  font-family:var(--font-poppins),"Poppins",system-ui,sans-serif;font-size:14px;font-weight:400;font-style:normal;
+  letter-spacing:.01em;line-height:1;color:color-mix(in oklab,var(--sc-tinta) 80%,transparent);
+  transition:color .25s ease,background-color .25s ease}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a::after{display:none}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a:hover{color:var(--sc-tinta);background:color-mix(in oklab,var(--lp-ouro) 10%,transparent)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a[aria-current]{
+  font-weight:500;color:var(--sc-destaque);background:color-mix(in oklab,var(--lp-ouro) 14%,transparent)}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a[aria-current]::before{
+  content:"";width:5px;height:5px;border-radius:50%;background:var(--lp-ouro);flex:none}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a:focus-visible{outline:2px solid var(--lp-ouro);outline-offset:2px}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-menu-l a{
+  font-family:var(--font-poppins),"Poppins",system-ui,sans-serif;font-size:17px;font-weight:400;letter-spacing:.005em}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-menu-l a[aria-current]{font-weight:500}
+@media (prefers-reduced-motion:reduce){.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-l a{transition:none}}
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta{font-family:"Marcellus",var(--cv-titulos),serif;font-weight:400;font-size:13.5px;letter-spacing:.16em}
+
+/* ——— Língua: um só botão em pílula, com o globo e a língua atual (cada clique troca) ——— */
+.sc-site[data-modelo="aliancas-rosas-brancas"] .sc-lingua-troca{
+  display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px 0 12px;border-radius:999px;
+  border:1px solid color-mix(in oklab,var(--lp-ouro) 45%,transparent);background:color-mix(in oklab,var(--sc-fundo) 60%,#fff);
+  color:var(--sc-tinta);font-size:13px;font-weight:500;letter-spacing:.04em;cursor:pointer;
+  transition:background-color .25s ease,border-color .25s ease,color .25s ease}
+.sc-site[data-modelo="aliancas-rosas-brancas"] .sc-lingua-troca svg{flex:none;color:var(--lp-ouro);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.sc-site[data-modelo="aliancas-rosas-brancas"] .sc-lingua-troca:hover{border-color:var(--lp-ouro);color:var(--sc-destaque)}
+.sc-site[data-modelo="aliancas-rosas-brancas"] .sc-lingua-troca:hover svg{transform:rotate(-20deg)}
+.sc-site[data-modelo="aliancas-rosas-brancas"] .sc-lingua-troca:focus-visible{outline:2px solid var(--lp-ouro);outline-offset:3px}
+.sc-site[data-modelo="aliancas-rosas-brancas"] .sc-menu-p .sc-lingua-troca{min-height:44px}
+@media (prefers-reduced-motion:reduce){
+  .sc-site[data-modelo="aliancas-rosas-brancas"] .sc-lingua-troca,
+  .sc-site[data-modelo="aliancas-rosas-brancas"] .sc-lingua-troca svg{transition:none}
+}
+
+
+/* ——— Poppins em todos os botões deste site (em teste); títulos e texto ficam nas letras do modelo ——— */
+.sc-site[data-modelo="aliancas-rosas-brancas"] :is(button,.lp-b,.cv-btn,.sc-nav-cta,input[type="submit"]){
+  font-family:var(--font-poppins),"Poppins",system-ui,sans-serif;font-style:normal}
+/* no cabeçalho: mesma medida das ligações, sem maiúsculas */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-nav-cta{font-size:14px;font-weight:500;letter-spacing:.01em;text-transform:none}
+
+/* telemóvel (mockup): o topo passa por baixo da barra de estado; o cabeçalho fica logo abaixo dela */
+.sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-topo-menu{
+  top:calc(14px + var(--dp-topo,0px));margin-top:calc(14px + var(--dp-topo,0px));margin-bottom:calc(-82px - var(--dp-topo,0px))}
+@container site (min-width:1000px){
+  .sc-site[data-modelo="aliancas-rosas-brancas"][data-pagina="landing"] .sc-topo-menu{
+    top:calc(18px + var(--dp-topo,0px));margin-top:calc(18px + var(--dp-topo,0px));margin-bottom:calc(-90px - var(--dp-topo,0px))}
+}
