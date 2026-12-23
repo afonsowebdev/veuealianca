@@ -16,8 +16,15 @@ export const modelo: ModeloSite = {
     petalas: [1, 2, 3, 4].map((n) => `/modelos-site/rosas-brancas/petala-${n}.webp`),
     programa: "/modelos-site/rosas-brancas/arranjo-rosas-jasmim.webp",
     presentes: "/modelos-site/rosas-brancas/flores-rosas.webp",
-    envelope: "/modelos-site/rosas-brancas/envelope-fita-rosa.webp",
-    envelopeResposta: "/modelos-site/rosas-brancas/envelope-lacre.webp",
+    // fita e lacre em champanhe dourado (23/12/2026: saíram a fita rosa e o lacre vermelho, fora da paleta)
+    envelope: "/modelos-site/rosas-brancas/envelope-fita-ouro.webp",
+    envelopeResposta: "/modelos-site/rosas-brancas/envelope-lacre-ouro.webp",
+    entrada: {
+      inteiro: "/modelos-site/rosas-brancas/envelope-fita-ouro.webp",
+      aba: "/modelos-site/rosas-brancas/abertura-aba.webp",
+      corpo: "/modelos-site/rosas-brancas/abertura-corpo.webp",
+      proporcao: 1557 / 1013,
+    },
     historia: "/modelos-site/rosas-brancas/duas-rosas-1.webp",
     alojamento: "/modelos-site/rosas-brancas/duas-rosas-2.webp",
     faixa: "/modelos-site/rosas-brancas/buque-rosas-brancas.webp",
