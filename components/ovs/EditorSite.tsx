@@ -7,17 +7,20 @@
 // (CriarSite trata disso); as fotografias só enquanto a página está aberta.
 // "Ver como convidado" mostra o site com o envelope; "Publicar" mostra o resumo, o plano e o pedido.
 import * as React from "react"
+import SimularPagamento from "@/components/ovs/SimularPagamento"
+import { simulacaoAtiva } from "@/lib/simulacao"
 import type { CSSProperties } from "react"
 import Image from "next/image"
 import { pt } from "@/content/pt"
-import type { Modelo } from "@/data/modelos"
+import { temasSite, videoModelo, type ModeloSite } from "@/data/modelos-site"
 import { planosCasamento } from "@/data/planos"
 import { musicas, musicaPropriaMaxMB } from "@/data/musicas"
 import { coresDestaque, letras, letrasTexto, letrasTitulos } from "@/data/personalizar"
 import { letraNomes, letraTexto, letraTitulos, nomeLetra } from "@/data/fontes"
 import { euros } from "@/lib/impresso"
-import { InviteMock } from "@/components/ovs/InviteMock"
 import EscolhaLetra from "@/components/ovs/EscolhaLetra"
+import Aparelho from "@/components/ovs/Dispositivo"
+import { mockupPadrao } from "@/data/mockups"
 import SiteCasal, { type Lingua, type MusicaSite } from "@/components/ovs/SiteCasal"
 import {
   aspetos,
@@ -25,6 +28,7 @@ import {
   enderecoDeNomes,
   erroEndereco,
   estadoParte,
+  estiloSite,
   falta,
   fotoMaxMB,
   galeriaMax,
@@ -50,13 +54,16 @@ const PB = S.publicar
 export type Foto = { url: string; nome: string }
 export type FicheiroMusica = { nome: string; erro?: string }
 
+/** Como se vê o site ao lado do painel. Começa no computador; em ecrãs estreitos é sempre o telemóvel. */
+type Dispositivo = "computador" | "telemovel"
+
 type Vista = { tipo: "lista" } | { tipo: "parte"; id: ParteId } | { tipo: "aspeto"; id: AspetoId } | { tipo: "publicar" }
 
 type Props = {
   site: Site
   mudar: (f: (s: Site) => Site) => void
-  modelo: Modelo
-  modelos: Modelo[]
+  modelo: ModeloSite
+  modelos: ModeloSite[]
   fotoCapa?: Foto
   setFotoCapa: (f?: Foto) => void
   fotos: Foto[]
@@ -74,6 +81,9 @@ export default function EditorSite(p: Props) {
   const [vista, setVista] = React.useState<Vista>({ tipo: "lista" })
   const [convidado, setConvidado] = React.useState(false)
   const [lingua, setLingua] = React.useState<Lingua>("pt")
+  const [dispositivo, setDispositivo] = React.useState<Dispositivo>("computador")
+  const largo = useLargo()
+  const ver: Dispositivo = largo ? dispositivo : "telemovel"
   const [painel, setPainel] = React.useState(true)
   const raiz = React.useRef<HTMLDivElement>(null)
   const ecra = React.useRef<HTMLDivElement>(null)
@@ -128,7 +138,9 @@ export default function EditorSite(p: Props) {
     const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     // o cabeçalho do site fica colado em cima: a parte aparece logo abaixo dele
     const cabecalho = ecra.current.querySelector<HTMLElement>(".sc-topo")?.offsetHeight ?? 0
-    const topo = alvo.getBoundingClientRect().top - ecra.current.getBoundingClientRect().top + ecra.current.scrollTop - cabecalho - 12
+    // no telemóvel o aparelho pode estar reduzido (transform): as medidas no ecrã dividem-se pela escala
+    const k = ecra.current.getBoundingClientRect().height / ecra.current.offsetHeight || 1
+    const topo = (alvo.getBoundingClientRect().top - ecra.current.getBoundingClientRect().top) / k + ecra.current.scrollTop - cabecalho - 12
     ecra.current.scrollTo({ top: topo, behavior: reduzir ? "auto" : "smooth" })
   }, [vista])
 
@@ -168,6 +180,26 @@ export default function EditorSite(p: Props) {
           </svg>
           {convidado ? E.voltarEditor : E.sair}
         </button>
+        {largo && (vista.tipo !== "publicar" || convidado) ? (
+          <div className="ed-seg ed-dispositivo" role="group" aria-label={E.verEm}>
+            {(["computador", "telemovel"] as const).map((d) => (
+              <button key={d} type="button" aria-pressed={dispositivo === d} onClick={() => setDispositivo(d)} title={E[d]}>
+                {d === "computador" ? (
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                    <rect x="3" y="4.5" width="18" height="12" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    <path d="M8.5 20h7M12 16.5V20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                    <rect x="7" y="3" width="10" height="18" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    <path d="M11 18h2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                )}
+                <span>{E[d]}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
         <p className="ed-estado">
           <span className="ed-rascunho">{E.rascunho}</span>
           <span>{E.progresso(prog.prontas, prog.total)}</span>
@@ -198,10 +230,10 @@ export default function EditorSite(p: Props) {
       </header>
 
       {convidado ? (
-        <div className="ed-convidado" data-scroll>
-          <div className="ed-ecra ed-ecra-convidado" data-scroll>
+        <div className="ed-convidado" data-dispositivo={ver}>
+          <Moldura dispositivo={ver} endereco={`${site.endereco}.${dominio}`} modelo={modelo} pers={site.pers} simular={largo} convidado>
             <SiteCasal {...siteProps} modo="convidado" />
-          </div>
+          </Moldura>
         </div>
       ) : vista.tipo === "publicar" ? (
         <div className="ed-publicar" data-scroll>
@@ -209,10 +241,10 @@ export default function EditorSite(p: Props) {
         </div>
       ) : (
         <div className="ed-corpo" data-painel={painel ? "aberto" : "fechado"}>
-          <div className="ed-site">
-            <div className="ed-ecra" ref={ecra} data-scroll>
+          <div className="ed-site" data-dispositivo={ver}>
+            <Moldura dispositivo={ver} endereco={`${site.endereco}.${dominio}`} modelo={modelo} pers={site.pers} simular={largo} ecra={ecra}>
               <SiteCasal {...siteProps} modo="editor" onEditar={abrirParte} />
-            </div>
+            </Moldura>
           </div>
           <aside className="ed-painel" aria-label={E.partes}>
             <button type="button" className="ed-pega" aria-expanded={painel} onClick={() => setPainel((x) => !x)}>
@@ -236,6 +268,60 @@ export default function EditorSite(p: Props) {
   )
 }
 
+/* ———————————————————————————————— moldura do site ———————————————————————————————— */
+
+/** Ecrã largo o suficiente para mostrar o site como num computador (ao lado do painel). */
+function useLargo() {
+  const [largo, setLargo] = React.useState(true)
+  React.useEffect(() => {
+    const mq = window.matchMedia("(min-width: 901px)")
+    const f = () => setLargo(mq.matches)
+    f()
+    mq.addEventListener("change", f)
+    return () => mq.removeEventListener("change", f)
+  }, [])
+  return largo
+}
+
+/**
+ * O site dentro de um aparelho (mockups de data/mockups.ts): MacBook no computador, iPhone no telemóvel.
+ * O site é desenhado à largura real do aparelho e reduzido para caber, sem mudar a disposição.
+ * Num ecrã estreito (telemóvel a sério) não há aparelho: o site ocupa o ecrã.
+ */
+function Moldura({
+  dispositivo,
+  endereco,
+  modelo,
+  pers,
+  ecra,
+  convidado,
+  simular,
+  children,
+}: {
+  dispositivo: Dispositivo
+  endereco: string
+  modelo: ModeloSite
+  pers: Site["pers"]
+  ecra?: React.RefObject<HTMLDivElement>
+  convidado?: boolean
+  /** Desenhar o aparelho (só em ecrãs largos; num telemóvel a sério o site ocupa o ecrã). */
+  simular: boolean
+  children: React.ReactNode
+}) {
+  if (!simular)
+    return (
+      <div className={"ed-ecra" + (convidado ? " ed-ecra-convidado" : "")} ref={ecra} data-scroll>
+        {children}
+      </div>
+    )
+  const e = estiloSite(modelo, pers)
+  return (
+    <Aparelho key={dispositivo} aparelho={mockupPadrao[dispositivo]} endereco={endereco} fundo={e.fundo} tinta={e.tinta} ajuste="caber" ecra={ecra}>
+      {children}
+    </Aparelho>
+  )
+}
+
 /* ———————————————————————————————— lista de partes ———————————————————————————————— */
 
 type Titulo = { titulo: React.RefObject<HTMLHeadingElement> }
@@ -249,7 +335,7 @@ function Lista(
   const resumoAspeto: Record<AspetoId, string> = {
     modelo: p.modelo.nome,
     cores: C.personalizar.cores[site.pers.cor],
-    letras: nomeLetra(letraNomes(site.pers.letra), C.personalizar.letras),
+    letras: nomeLetra(letraNomes(site.pers.letra ?? p.modelo.letras.nomes), C.personalizar.letras),
     musica:
       site.musica.tipo === "nenhuma"
         ? C.digital.tipos.nenhuma
@@ -549,7 +635,7 @@ function FormCapa({ site, mudar, fotoCapa, setFotoCapa }: Props) {
         <input type="checkbox" checked={site.contagem} onChange={(e) => mudar((s) => ({ ...s, contagem: e.target.checked }))} />
         <span>{F.contagem}</span>
       </label>
-      <Campo id="ed-foto" rotulo={F.fotoCapa} ajuda={F.fotoAjuda(fotoMaxMB)} erro={erroFoto}>
+      <Campo id="ed-foto" rotulo={F.fotoCapa} ajuda={`${F.fotoCapaAjuda} ${F.fotoAjuda(fotoMaxMB)}`} erro={erroFoto}>
         <div className="ovs-foto">
           {fotoCapa ? (
             <span className="ovs-foto-mini">
@@ -730,6 +816,15 @@ function FormConfirmacao({ site, mudar }: Props) {
           <input {...ligado(c.contacto, (v) => set("contacto")(v), "ed-cf-c", true)} />
         </Campo>
       </div>
+      <fieldset className="ed-sub">
+        <legend>{F.redes}</legend>
+        <p className="ovs-grupo-ajuda">{F.redesAjuda}</p>
+        {(["instagram", "facebook", "youtube"] as const).map((k) => (
+          <Campo key={k} id={`ed-cf-${k}`} rotulo={F[k]}>
+            <input type="url" inputMode="url" placeholder={F.redesExemplo[k]} {...ligado(c[k], (v) => set(k)(v), `ed-cf-${k}`, true)} />
+          </Campo>
+        ))}
+      </fieldset>
     </>
   )
 }
@@ -889,15 +984,18 @@ function Aspeto(p: Props & Titulo & { id: AspetoId; irPara: (v: Vista) => void }
 
       <div className="ovs-form ed-form">
         {id === "modelo" ? (
-          <div className="ed-modelos" role="radiogroup" aria-label={S.aspeto.modelo.nome}>
-            {p.modelos.map((m) => (
-              <label key={m.slug} className="ed-modelo" data-on={site.modelo === m.slug ? "" : undefined}>
-                <input type="radio" name="ed-modelo" checked={site.modelo === m.slug} onChange={() => mudar((s) => ({ ...s, modelo: m.slug }))} />
-                <span className="ovs-opcao-art" style={{ "--t1": m.cores.fundo, "--t2": m.cores.moldura } as CSSProperties} aria-hidden="true">
-                  <InviteMock modelo={m} />
-                </span>
-                <span className="ed-modelo-n">{m.nome}</span>
-              </label>
+          <div role="radiogroup" aria-label={S.aspeto.modelo.nome} className="ed-temas">
+            {temasSite.map((t) => (
+              <fieldset key={t.id} className="ed-sub">
+                <legend>{t.nome}</legend>
+                <div className="ed-modelos">
+                  {p.modelos
+                    .filter((m) => m.tema === t.id)
+                    .map((m) => (
+                      <CartaoModelo key={m.slug} modelo={m} nome="ed-modelo" on={site.modelo === m.slug} onEscolher={() => mudar((s) => ({ ...s, modelo: m.slug }))} />
+                    ))}
+                </div>
+              </fieldset>
             ))}
           </div>
         ) : null}
@@ -905,7 +1003,11 @@ function Aspeto(p: Props & Titulo & { id: AspetoId; irPara: (v: Vista) => void }
         {id === "cores" ? (
           <div className="ovs-cores" role="radiogroup" aria-label={P.cor}>
             {coresDestaque.map((c) => (
-              <label key={c.id} className="ovs-cor" style={{ "--c1": c.moldura ?? p.modelo.cores.moldura, "--c2": c.nome ?? p.modelo.cores.nome } as CSSProperties}>
+              <label
+                key={c.id}
+                className="ovs-cor"
+                style={{ "--c1": (p.modelo.escuro ? c.escuro : c.moldura) ?? p.modelo.cores.destaque, "--c2": (p.modelo.escuro ? c.escuro : c.nome) ?? p.modelo.cores.destaque } as CSSProperties}
+              >
                 <input type="radio" name="ed-cor" checked={site.pers.cor === c.id} onChange={() => mudar((s) => ({ ...s, pers: { ...s.pers, cor: c.id } }))} />
                 <i aria-hidden="true" />
                 {P.cores[c.id]}
@@ -916,13 +1018,20 @@ function Aspeto(p: Props & Titulo & { id: AspetoId; irPara: (v: Vista) => void }
 
         {id === "letras" ? (
           <>
-            <EscolhaLetra legenda={P.letra} nome="ed-letra" lista={letras} valor={site.pers.letra} nomes={P.letras} onMudar={(v) => mudar((s) => ({ ...s, pers: { ...s.pers, letra: v } }))} />
+            <EscolhaLetra
+              legenda={P.letra}
+              nome="ed-letra"
+              lista={letras}
+              valor={site.pers.letra ?? p.modelo.letras.nomes}
+              nomes={P.letras}
+              onMudar={(v) => mudar((s) => ({ ...s, pers: { ...s.pers, letra: v } }))}
+            />
             <EscolhaLetra
               legenda={P.letraTitulos}
               ajuda={P.letraTitulosAjuda}
               nome="ed-letra-titulos"
               lista={letrasTitulos}
-              valor={site.pers.letraTitulos}
+              valor={site.pers.letraTitulos ?? p.modelo.letras.titulos}
               nomes={P.letras}
               onMudar={(v) => mudar((s) => ({ ...s, pers: { ...s.pers, letraTitulos: v } }))}
             />
@@ -931,10 +1040,15 @@ function Aspeto(p: Props & Titulo & { id: AspetoId; irPara: (v: Vista) => void }
               ajuda={P.letraTextoAjuda}
               nome="ed-letra-texto"
               lista={letrasTexto}
-              valor={site.pers.letraTexto}
+              valor={site.pers.letraTexto ?? p.modelo.letras.texto}
               nomes={P.letras}
               onMudar={(v) => mudar((s) => ({ ...s, pers: { ...s.pers, letraTexto: v } }))}
             />
+            {site.pers.letra || site.pers.letraTitulos || site.pers.letraTexto ? (
+              <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm ed-mais" onClick={() => mudar((s) => ({ ...s, pers: { cor: s.pers.cor } }))}>
+                {E.letrasDoModelo}
+              </button>
+            ) : null}
           </>
         ) : null}
 
@@ -1042,7 +1156,11 @@ function Publicar(p: Props & Titulo & { nFotos: number; irPara: (v: Vista) => vo
     [PB.linhas.cor, P.cores[site.pers.cor]],
     [
       PB.linhas.letras,
-      [nomeLetra(letraNomes(site.pers.letra), P.letras), nomeLetra(letraTitulos(site.pers.letraTitulos), P.letras), nomeLetra(letraTexto(site.pers.letraTexto), P.letras)].join(" · "),
+      [
+        nomeLetra(letraNomes(site.pers.letra ?? p.modelo.letras.nomes), P.letras),
+        nomeLetra(letraTitulos(site.pers.letraTitulos ?? p.modelo.letras.titulos), P.letras),
+        nomeLetra(letraTexto(site.pers.letraTexto ?? p.modelo.letras.texto), P.letras),
+      ].join(" · "),
     ],
     [
       PB.linhas.musica,
@@ -1160,20 +1278,48 @@ function Publicar(p: Props & Titulo & { nFotos: number; irPara: (v: Vista) => vo
           </span>
           <b>{euros(plano.preco * 100)}</b>
         </p>
-        <div className="ovs-actions">
-          <button type="button" className="ovs-btn ovs-btn-dark" disabled aria-describedby="ed-pagar-nota">
-            {PB.pagar}
-          </button>
-          {pode ? (
-            <a className="ovs-btn ovs-btn-line" href={mailto}>
-              {PB.enviarEmail}
-            </a>
-          ) : null}
-        </div>
-        <p id="ed-pagar-nota" className="ovs-grupo-ajuda">
-          {PB.pagarEmBreve}
-        </p>
+        {simulacaoAtiva ? (
+          <SimularPagamento site={site} valor={euros(plano.preco * 100)} pode={pode} />
+        ) : (
+          <>
+            <div className="ovs-actions">
+              <button type="button" className="ovs-btn ovs-btn-dark" disabled aria-describedby="ed-pagar-nota">
+                {PB.pagar}
+              </button>
+              {pode ? (
+                <a className="ovs-btn ovs-btn-line" href={mailto}>
+                  {PB.enviarEmail}
+                </a>
+              ) : null}
+            </div>
+            <p id="ed-pagar-nota" className="ovs-grupo-ajuda">
+              {PB.pagarEmBreve}
+            </p>
+          </>
+        )}
       </section>
     </div>
+  )
+}
+
+/* ———————————————————————————————— modelo ———————————————————————————————— */
+
+/** Cartão de um modelo de site: a imagem do vídeo, o nome e as cores. Usado no editor e no /criar. */
+export function CartaoModelo({ modelo, nome, on, onEscolher }: { modelo: ModeloSite; nome: string; on: boolean; onEscolher: () => void }) {
+  const c = modelo.cores
+  return (
+    <label className="ed-modelo" data-on={on ? "" : undefined}>
+      <input type="radio" name={nome} checked={on} onChange={onEscolher} />
+      <span className="ed-modelo-art" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagem de capa do vídeo, já pequena */}
+        <img src={videoModelo(modelo.slug).capa} alt="" loading="lazy" />
+      </span>
+      <span className="ed-modelo-n">{modelo.nome}</span>
+      <span className="ed-modelo-cores" aria-hidden="true">
+        {[c.fundo, c.tinta, c.destaque].map((x) => (
+          <i key={x} style={{ background: x }} />
+        ))}
+      </span>
+    </label>
   )
 }

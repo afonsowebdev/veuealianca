@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import VeuSite from "@/components/ovs/VeuSite"
-import Painel from "@/components/ovs/Painel"
-import { pt } from "@/content/pt"
-import { contaExemplo } from "@/data/painel-exemplo"
+import PainelSite from "@/components/ovs/PainelSite"
+import { pt, simulacao as SIM } from "@/content/pt"
 
 const P = pt.site.paginas.painel
 
@@ -10,9 +9,9 @@ export const metadata: Metadata = { title: P.titulo, description: P.descricao, r
 
 export default function PainelPage() {
   return (
-    <VeuSite header={{ kicker: P.kicker, title: P.title(contaExemplo.nomes), text: P.text, video: "cabecalho", soCapa: true }} sections={["slot"]}>
+    <VeuSite header={{ kicker: P.kicker, title: SIM.painel.cabecalho, text: SIM.painel.cabecalhoTexto, video: "cabecalho", soCapa: true }} sections={["slot"]}>
       <section className="ovs-sec" aria-label={P.titulo}>
-        <Painel />
+        <PainelSite />
       </section>
     </VeuSite>
   )

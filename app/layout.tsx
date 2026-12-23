@@ -8,6 +8,7 @@ import "../styles/overstory.css";
 import "../styles/fontes-casamento.css";
 // site do casal e editor por partes (/criar)
 import "../styles/site-casal.css";
+import "../styles/modelos/index.css";
 
 // Lamoric Rowen: títulos e logótipo (só tem maiúsculas).
 const lamoric = localFont({

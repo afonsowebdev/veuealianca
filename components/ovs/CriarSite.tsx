@@ -8,19 +8,33 @@
 import * as React from "react"
 import type { CSSProperties } from "react"
 import { pt } from "@/content/pt"
-import { temFormato, type Modelo } from "@/data/modelos"
+import { exemploSite, modelosSite as modelos, temasSite, type TemaSite } from "@/data/modelos-site"
 import { planosCasamento } from "@/data/planos"
-import { todosOsModelos, useModelos } from "@/lib/modelos-admin"
-import { InviteMock } from "@/components/ovs/InviteMock"
 import EditorSite, { type FicheiroMusica, type Foto } from "@/components/ovs/EditorSite"
-import { CHAVE_SITE, lerSite, progresso, siteInicial, type Site } from "@/lib/site"
+import { Cena } from "@/components/ovs/ModelosSite"
+import EscolhaData from "@/components/ovs/EscolhaData"
+import EscolhaHora from "@/components/ovs/EscolhaHora"
+import { CHAVE_SITE, horaPt, lerSite, progresso, siteInicial, type Site } from "@/lib/site"
 
 const S = pt.site.paginas.criar.site
 const K = S.comecar
+const G = pt.site.paginas.modelos.galeria
 
-export default function CriarSite({ onOutroFormato }: { onOutroFormato: () => void }) {
-  const todos = useModelos()
-  const modelos = todos.filter((m) => temFormato(m, "digital"))
+/** Horas da cerimónia, de meia em meia hora (das 8h00 às 22h00); a hora exata acerta-se no editor. */
+const HORAS = Array.from({ length: (22 - 8) * 2 + 1 }, (_, i) => {
+  const m = 8 * 60 + i * 30
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
+})
+
+const emData = (iso: string) => new Date(iso + "T12:00:00Z")
+/** «12 de junho de 2027» */
+const dataExtenso = (iso: string) => new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(emData(iso))
+/** «sábado» */
+const diaSemana = (iso: string) => new Intl.DateTimeFormat("pt-PT", { weekday: "long", timeZone: "UTC" }).format(emData(iso))
+
+
+
+export default function CriarSite() {
   const [site, setSite] = React.useState<Site>()
   const [pronto, setPronto] = React.useState(false)
   const [editor, setEditor] = React.useState(false)
@@ -35,11 +49,14 @@ export default function CriarSite({ onOutroFormato }: { onOutroFormato: () => vo
   const [slug, setSlug] = React.useState<string>()
   const [plano, setPlano] = React.useState<string>()
   const [tentou, setTentou] = React.useState(false)
+  const [tema, setTema] = React.useState<TemaSite | "todos">("todos")
+  // os 12 sites de exemplo mostram os nomes à medida que se escrevem, sem atrasar o que se escreve
+  const dadosAdiados = React.useDeferredValue(React.useMemo(() => ({ nome1, nome2, data, hora }), [nome1, nome2, data, hora]))
   const voltarA = React.useRef<HTMLElement | null>(null)
 
   // lê o site guardado e o que vem no link (?modelo, ?plano)
   React.useEffect(() => {
-    const lista = todosOsModelos().filter((m) => temFormato(m, "digital"))
+    const lista = modelos
     const q = new URLSearchParams(window.location.search)
     const m = q.get("modelo")
     const pl = q.get("plano")
@@ -116,7 +133,7 @@ export default function CriarSite({ onOutroFormato }: { onOutroFormato: () => vo
   if (site && modeloSite) {
     const prog = progresso(site, fotos.length)
     return (
-      <div className="ovs-wrap ovs-criar sc-comecar">
+      <div className="ovs-wrap ovs-criar sc-continuar">
         <section className="ovs-criar-main" aria-labelledby="sc-continuar-h">
           <p className="ovs-kicker">
             <span className="ovs-kicker-n">( ✦ )</span>
@@ -134,23 +151,10 @@ export default function CriarSite({ onOutroFormato }: { onOutroFormato: () => vo
               {K.recomecar}
             </button>
           </div>
-          <button type="button" className="sc-outro" onClick={onOutroFormato}>
-            {K.outroFormato}
-          </button>
         </section>
-        <aside className="ovs-criar-aside" aria-hidden="true">
-          <div className="ovs-opcao-art ovs-aside-art" style={{ "--t1": modeloSite.cores.fundo, "--t2": modeloSite.cores.moldura } as CSSProperties}>
-            <InviteMock
-              modelo={modeloSite}
-              dados={{
-                nome1: site.nome1 || modeloSite.exemplo.noivos[0],
-                nome2: site.nome2 || modeloSite.exemplo.noivos[1],
-                data: site.data || modeloSite.exemplo.data,
-                hora: site.hora || modeloSite.exemplo.hora,
-                local: site.locais.cerimonia.nome || modeloSite.exemplo.local,
-              }}
-            />
-          </div>
+        <aside className="ovs-criar-aside sc-aside" aria-hidden="true" style={{ "--mo-cor": modeloSite.cores.destaque } as CSSProperties}>
+          <p className="sc-aside-n">{modeloSite.nome}</p>
+          <Cena modelo={modeloSite} i={modelos.indexOf(modeloSite)} estatico dados={site} />
         </aside>
         {editor ? (
           <EditorSite
@@ -171,12 +175,12 @@ export default function CriarSite({ onOutroFormato }: { onOutroFormato: () => vo
     )
   }
 
-  // ——— começar ———
+  // ——— começar: nomes e data numa faixa, os modelos em toda a largura, a barra para abrir o editor ———
   const erro = tentou ? (!nome1.trim() || !nome2.trim() ? K.erroNomes : !slug && modelos.length !== 1 ? K.erroModelo : undefined) : undefined
   const escolhido = modelos.find((m) => m.slug === slug)
   return (
-    <div className="ovs-wrap ovs-criar sc-comecar">
-      <form className="ovs-criar-main" onSubmit={comecar} aria-labelledby="sc-comecar-h" noValidate>
+    <form className="ovs-wrap sc-comecar" onSubmit={comecar} aria-labelledby="sc-comecar-h" noValidate>
+      <div className="sc-comecar-topo">
         <p className="ovs-kicker">
           <span className="ovs-kicker-n">( ✦ )</span>
           <span>{pt.site.paginas.criar.formato.digital.nome}</span>
@@ -184,77 +188,105 @@ export default function CriarSite({ onOutroFormato }: { onOutroFormato: () => vo
         <h2 id="sc-comecar-h" className="ovs-criar-h">
           {K.h}
         </h2>
-        <div className="ovs-form">
-          <p className="ovs-grupo-ajuda">{K.texto}</p>
-          <div className="ovs-campos">
-            <div className="ovs-campo">
-              <label htmlFor="sc-n1">{K.nome1}</label>
-              <input id="sc-n1" value={nome1} onChange={(e) => setNome1(e.target.value)} autoComplete="off" aria-invalid={tentou && !nome1.trim() ? true : undefined} />
-            </div>
-            <div className="ovs-campo">
-              <label htmlFor="sc-n2">{K.nome2}</label>
-              <input id="sc-n2" value={nome2} onChange={(e) => setNome2(e.target.value)} autoComplete="off" aria-invalid={tentou && !nome2.trim() ? true : undefined} />
-            </div>
-          </div>
-          <div className="ovs-campos">
-            <div className="ovs-campo">
-              <label htmlFor="sc-data">{K.data}</label>
-              <input id="sc-data" type="date" value={data} onChange={(e) => setData(e.target.value)} aria-describedby="sc-data-ajuda" />
-            </div>
-            <div className="ovs-campo">
-              <label htmlFor="sc-hora">{K.hora}</label>
-              <input id="sc-hora" type="time" value={hora} onChange={(e) => setHora(e.target.value)} aria-describedby="sc-data-ajuda" />
-            </div>
-          </div>
-          <p id="sc-data-ajuda" className="ovs-grupo-ajuda">
-            {K.dataAjuda}
-          </p>
-          <fieldset className="ovs-grupo">
-            <legend>{K.modelo}</legend>
-            <p className="ovs-grupo-ajuda">{modelos.length ? K.modeloAjuda : K.semModelos}</p>
-            <div className="ovs-opcoes ovs-opcoes-3" role="radiogroup" aria-label={K.modelo}>
-              {modelos.map((m: Modelo) => (
-                <label key={m.slug} className="ovs-opcao ovs-opcao-modelo sc-modelo" data-on={slug === m.slug ? "" : undefined}>
-                  <span className="ovs-opcao-art" style={{ "--t1": m.cores.fundo, "--t2": m.cores.moldura } as CSSProperties} aria-hidden="true">
-                    <InviteMock modelo={m} dados={nome1.trim() && nome2.trim() ? { nome1, nome2, data: data || m.exemplo.data, hora: hora || m.exemplo.hora, local: m.exemplo.local } : undefined} />
-                  </span>
-                  <span className="ovs-opcao-sel">
-                    <input type="radio" name="sc-modelo" checked={slug === m.slug} onChange={() => setSlug(m.slug)} />
-                    <span className="ovs-opcao-t">{m.nome}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+        <p className="ovs-grupo-ajuda">{K.texto}</p>
+      </div>
+
+      <div className="sc-campos" onClick={(e) => {
+          // carregar em qualquer ponto da coluna vai para o campo (na data, abre o calendário)
+          const el = (e.target as HTMLElement).querySelector?.<HTMLElement>("input, select, .ec-campo")
+          if (el?.classList.contains("ec-campo")) el.click()
+          else el?.focus()
+        }}>
+        <div className="ovs-campo">
+          <label htmlFor="sc-n1">{K.nome1}</label>
+          <input id="sc-n1" placeholder={S.exemplos.nomes[0]} value={nome1} onChange={(e) => setNome1(e.target.value)} autoComplete="off" aria-invalid={tentou && !nome1.trim() ? true : undefined} />
         </div>
-        <p className="ovs-erro" role="alert">
-          {erro}
-        </p>
-        <div className="ovs-criar-nav">
-          <button type="button" className="ovs-btn ovs-btn-line" onClick={onOutroFormato}>
-            {pt.site.paginas.criar.voltar}
-          </button>
-          <button type="submit" className="ovs-btn ovs-btn-dark">
-            {K.abrir}
-          </button>
+        <div className="ovs-campo">
+          <label htmlFor="sc-n2">{K.nome2}</label>
+          <input id="sc-n2" placeholder={S.exemplos.nomes[1]} value={nome2} onChange={(e) => setNome2(e.target.value)} autoComplete="off" aria-invalid={tentou && !nome2.trim() ? true : undefined} />
         </div>
-      </form>
-      {escolhido ? (
-        <aside className="ovs-criar-aside" aria-hidden="true">
-          <div className="ovs-opcao-art ovs-aside-art" style={{ "--t1": escolhido.cores.fundo, "--t2": escolhido.cores.moldura } as CSSProperties}>
-            <InviteMock
-              modelo={escolhido}
-              dados={{
-                nome1: nome1.trim() || escolhido.exemplo.noivos[0],
-                nome2: nome2.trim() || escolhido.exemplo.noivos[1],
-                data: data || escolhido.exemplo.data,
-                hora: hora || escolhido.exemplo.hora,
-                local: escolhido.exemplo.local,
-              }}
-            />
-          </div>
-        </aside>
-      ) : null}
-    </div>
+        <div className="ovs-campo sc-campo-data">
+          <label htmlFor="sc-data">
+            {K.data}
+            {data ? <span className="sc-dia"> · {diaSemana(data)}</span> : null}
+          </label>
+          <EscolhaData id="sc-data" valor={data} onMudar={setData} descricao="sc-data-ajuda">
+            <span className="sc-valor" data-vazio={data ? undefined : ""}>
+              {data ? dataExtenso(data) : K.escolherDia}
+            </span>
+          </EscolhaData>
+          {data ? (
+            <button type="button" className="sc-limpar" onClick={() => setData("")} aria-label={K.limparData} title={K.limparData}>
+              <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.4" fill="none" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+        <div className="ovs-campo sc-campo-hora">
+          <label htmlFor="sc-hora">{K.hora}</label>
+          <EscolhaHora id="sc-hora" valor={hora} onMudar={setHora} horas={HORAS} descricao="sc-data-ajuda">
+            <span className="sc-valor" data-vazio={hora ? undefined : ""}>
+              {horaPt(hora || exemploSite.hora)}
+            </span>
+          </EscolhaHora>
+        </div>
+      </div>
+      <p id="sc-data-ajuda" className="ovs-grupo-ajuda sc-campos-ajuda">
+        {K.dataAjuda}
+      </p>
+
+      <fieldset className="sc-escolha">
+        <legend className="ovs-criar-h sc-escolha-h">{K.modelo}</legend>
+        <p className="ovs-grupo-ajuda">{modelos.length ? K.modeloAjuda : K.semModelos}</p>
+        <div className="mo-tabs sc-filtro" role="group" aria-label={G.filtro}>
+          {(["todos", ...temasSite.map((t) => t.id)] as const).map((t) => (
+            <button key={t} type="button" className="mo-tab" aria-pressed={tema === t} onClick={() => setTema(t)}>
+              {t === "todos" ? G.todos : temasSite.find((x) => x.id === t)?.nome}
+              <sup className="mo-tab-n">{t === "todos" ? modelos.length : modelos.filter((m) => m.tema === t).length}</sup>
+            </button>
+          ))}
+        </div>
+        <div className="mo-grelha sc-opcoes" role="radiogroup" aria-label={K.modelo}>
+          {modelos
+            .filter((m) => tema === "todos" || m.tema === tema)
+            .map((m) => (
+              <label key={m.slug} className="mo-cartao sc-opcao" data-on={slug === m.slug ? "" : undefined} style={{ "--mo-cor": m.cores.destaque } as CSSProperties}>
+                <input type="radio" name="sc-modelo" value={m.slug} checked={slug === m.slug} onChange={() => setSlug(m.slug)} />
+                <Cena modelo={m} i={modelos.indexOf(m)} estatico dados={dadosAdiados} />
+                <span className="mo-info">
+                  <span>
+                    <span className="mo-tema">{temasSite.find((t) => t.id === m.tema)?.nome}</span>
+                    <span className="mo-nome">{m.nome}</span>
+                  </span>
+                  <span className="mo-cores" aria-hidden="true">
+                    {[m.cores.fundo, m.cores.destaque, m.cores.tinta].map((c) => (
+                      <i key={c} style={{ background: c }} />
+                    ))}
+                  </span>
+                </span>
+              </label>
+            ))}
+        </div>
+      </fieldset>
+
+      <div className="sc-barra">
+        <div className="sc-barra-resumo">
+          {erro ? (
+            <p className="ovs-erro" role="alert">
+              {erro}
+            </p>
+          ) : (
+            <>
+              <p className="sc-barra-modelo">{escolhido ? escolhido.nome : K.semEscolha}</p>
+              <p className="sc-barra-nomes">{nome1.trim() && nome2.trim() ? `${nome1.trim()} & ${nome2.trim()}` : K.faltamNomes}</p>
+            </>
+          )}
+        </div>
+        <button type="submit" className="ovs-btn ovs-btn-dark">
+          {K.abrir}
+        </button>
+      </div>
+    </form>
   )
 }

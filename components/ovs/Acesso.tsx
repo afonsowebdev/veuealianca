@@ -4,7 +4,9 @@
 // Ainda sem back-end: validam e explicam que o acesso fica disponível em breve.
 import * as React from "react"
 import Link from "next/link"
-import { pt } from "@/content/pt"
+import { useRouter } from "next/navigation"
+import { pt, simulacao as SIM } from "@/content/pt"
+import { lerSimulacao, mudarSimulacao, simulacaoAtiva } from "@/lib/simulacao"
 
 const E = pt.site.paginas.entrar
 const R = pt.site.paginas.recuperar
@@ -14,13 +16,20 @@ export function FormEntrar() {
   const [email, setEmail] = React.useState("")
   const [pass, setPass] = React.useState("")
   const [ver, setVer] = React.useState(false)
-  const [estado, setEstado] = React.useState<"" | "erro" | "email" | "breve">("")
+  const [estado, setEstado] = React.useState<"" | "erro" | "email" | "breve" | "errado" | "semConta">("")
+  const router = useRouter()
 
   const submeter = (e: React.FormEvent) => {
     e.preventDefault()
     if (!email.trim() || !pass) return setEstado("erro")
     if (!emailOk(email)) return setEstado("email")
-    setEstado("breve")
+    if (!simulacaoAtiva) return setEstado("breve")
+    // simulação (lib/simulacao.ts): a conta criada ao publicar; a palavra-passe não se guarda, basta ter 8 caracteres
+    const sim = lerSimulacao()
+    if (!sim) return setEstado("semConta")
+    if (sim.conta.email !== email.trim().toLowerCase() || pass.length < 8) return setEstado("errado")
+    mudarSimulacao((s) => ({ ...s, sessao: true }))
+    router.push("/painel")
   }
 
   return (
@@ -57,7 +66,7 @@ export function FormEntrar() {
           </Link>
         </div>
         <p className="ovs-erro" role="alert">
-          {estado === "erro" ? E.erro : estado === "email" ? E.emailInvalido : ""}
+          {estado === "erro" ? E.erro : estado === "email" ? E.emailInvalido : estado === "errado" ? SIM.entrar.errado : estado === "semConta" ? SIM.entrar.semConta : ""}
         </p>
         {estado === "breve" ? (
           <p className="ovs-aviso" role="status">

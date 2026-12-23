@@ -19,6 +19,8 @@ import { temFormato, type Modelo } from "@/data/modelos"
 import { useModelos } from "@/lib/modelos-admin"
 import { planos as todosPlanos, planosCasamento } from "@/data/planos"
 import { InviteMock } from "@/components/ovs/InviteMock"
+import { Cena } from "@/components/ovs/ModelosSite"
+import { modelosSite, temasSite, type ModeloSite } from "@/data/modelos-site"
 import { topoSequencia, videos, type VideoFundo as VideoFundoT, type VideoId } from "@/data/videos"
 import GetStartedButton from "@/components/ui/get-started-button"
 import { guardarPreferencia, lerPreferencia, temaPelaHora, type PreferenciaTema } from "@/lib/tema"
@@ -1026,7 +1028,7 @@ export type VeuSecao = "problemas" | "servicos" | "colecao" | "grelha" | "proces
 
 export interface VeuSiteProps {
   /** Cabeçalho de página. Sem ele, o topo é o das copas (página inicial). */
-  header?: { kicker: string; title: string; text?: string; video?: VideoId; /** Só a imagem de capa, sem vídeo (painel e admin). */ soCapa?: boolean; /** Cabeçalho mais baixo, para o conteúdo aparecer logo. */ baixo?: boolean }
+  header?: { kicker: string; title: string; text?: string; /** Um vídeo de data/videos.ts, ou um vídeo próprio (o de cada modelo, em /modelos/[slug]). */ video?: VideoId | VideoFundoT; /** Frase (ou citação) por baixo do título. */ frase?: { texto: string; autor?: string }; /** Só a imagem de capa, sem vídeo (painel e admin). */ soCapa?: boolean; /** Cabeçalho mais baixo, para o conteúdo aparecer logo. */ baixo?: boolean; /** Ainda mais curto: só o título e uma frase (/criar). */ curto?: boolean }
   /** Secções por ordem. "slot" é onde entram os `children`. */
   sections: VeuSecao[]
   children?: React.ReactNode
@@ -1102,7 +1104,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
   const modelos = useModelos()
   const filtrados = filtro === "todos" ? modelos : modelos.filter((m) => temFormato(m, filtro))
   // faixa da página inicial: só os modelos em destaque; o filtro vive na grelha de /modelos
-  const naFaixa = modelos.filter((m) => m.destaque)
   // ?formato=digital|impresso vindo das ligações da página inicial
   React.useEffect(() => {
     const f = new URLSearchParams(window.location.search).get("formato")
@@ -1395,7 +1396,6 @@ export default function VeuSite({ header, sections, children, planos = "casament
           fit()
           ScrollTrigger.addEventListener("refreshInit", fit)
           const cards = q("[data-track] [data-card]") as HTMLElement[]
-          const skew = gsap.quickTo(cards, "skewX", { duration: 0.5, ease: "power3.out" })
           const slide = gsap.to(track, {
             x: () => -dist(),
             ease: "none",
@@ -1406,13 +1406,10 @@ export default function VeuSite({ header, sections, children, planos = "casament
               scrub: 0.7,
               invalidateOnRefresh: true,
               onUpdate: (s) => {
-                skew(clamp(s.getVelocity() / -260, -6, 6))
                 setCaseIdx(stepAt(s.progress, cards.length))
                 const bar = q("[data-bar]")[0] as HTMLElement | undefined
                 if (bar) bar.style.transform = "scaleX(" + s.progress + ")"
               },
-              onLeave: () => skew(0),
-              onLeaveBack: () => skew(0),
             },
           })
           cards.forEach((card) => {
@@ -1593,6 +1590,28 @@ export default function VeuSite({ header, sections, children, planos = "casament
     </article>
   )
 
+  // os modelos oficiais do site (data/modelos-site.ts), nos aparelhos, como no /criar e em /modelos
+  const cartaoSite = (m: ModeloSite, i: number) => (
+    <article key={m.slug} className="ovs-card ovs-card-site" data-card style={{ "--mo-cor": m.cores.destaque } as React.CSSProperties}>
+      <Link href={"/modelos/" + m.slug} className="ovs-card-link" aria-label={S.colecao.verModelo + ": " + m.nome}>
+        <div className="ovs-card-art ovs-card-art-site">
+          <Cena modelo={m} i={i} estatico />
+        </div>
+        <div className="ovs-card-meta ovs-card-meta-site">
+          <div>
+            <p className="mo-tema">{temasSite.find((t) => t.id === m.tema)?.nome}</p>
+            <h3 className="mo-nome">{m.nome}</h3>
+          </div>
+          <span className="mo-cores" aria-hidden="true">
+            {[m.cores.fundo, m.cores.destaque, m.cores.tinta].map((c) => (
+              <i key={c} style={{ background: c }} />
+            ))}
+          </span>
+        </div>
+      </Link>
+    </article>
+  )
+
   const renderSection = (sec: VeuSecao, key: number) => {
     switch (sec) {
       case "slot":
@@ -1700,9 +1719,9 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   <span id={uid + "wk"}>
                     <Split text={S.colecao.title} className="ovs-h2" />
                   </span>
-                  <p className="ovs-work-text">{S.colecao.text}</p>
+                  <p className="ovs-work-text">{S.colecao.textoSite(modelosSite.length)}</p>
                   <p className="ovs-work-links">
-                    <Link href={S.hero.exemplosHref} className="ovs-work-link">
+                    <Link href="/modelos" className="ovs-work-link">
                       {S.colecao.verTodos}
                       <Arrow />
                     </Link>
@@ -1710,7 +1729,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
                 </div>
                 <div className="ovs-work-meter" aria-hidden="true">
                   <span className="ovs-work-count">
-                    {String(Math.min(caseIdx, naFaixa.length - 1) + 1).padStart(2, "0")} / {String(naFaixa.length).padStart(2, "0")}
+                    {String(Math.min(caseIdx, modelosSite.length - 1) + 1).padStart(2, "0")} / {String(modelosSite.length).padStart(2, "0")}
                   </span>
                   <span className="ovs-work-track">
                     <i data-bar />
@@ -1718,7 +1737,7 @@ export default function VeuSite({ header, sections, children, planos = "casament
                 </div>
               </div>
               <div className="ovs-track" data-track>
-                {naFaixa.map(modelCard)}
+                {modelosSite.map(cartaoSite)}
                 <article className="ovs-card ovs-card-next" data-card>
                   <Link href={S.cta.href} className="ovs-card-link">
                     <BrandMark />
@@ -2164,9 +2183,9 @@ export default function VeuSite({ header, sections, children, planos = "casament
           </section>
         ) : (
           /* ------------------------------------------- cabeçalho de página */
-          <section className={"ovs-phead" + (header.baixo ? " ovs-phead-baixo" : "")} data-phead data-sec="top" aria-labelledby={uid + "ph"}>
+          <section className={"ovs-phead" + (header.curto ? " ovs-phead-curto" : header.baixo ? " ovs-phead-baixo" : "")} data-phead data-sec="top" aria-labelledby={uid + "ph"}>
             <div className="ovs-phead-win">
-              <VideoFundo video={videos[header.video ?? "cabecalho"]} still={still || !!header.soCapa} />
+              <VideoFundo video={typeof header.video === "object" ? header.video : videos[header.video ?? "cabecalho"]} still={still || !!header.soCapa} />
               <div className="ovs-phead-copy">
                 <p className="ovs-kicker ovs-phead-k">
                   <span className="ovs-kicker-n">( ✦ )</span>
@@ -2178,6 +2197,12 @@ export default function VeuSite({ header, sections, children, planos = "casament
                   </span>
                 </h1>
                 {header.text ? <p className="ovs-phead-text">{header.text}</p> : null}
+                {header.frase ? (
+                  <figure className="ovs-phead-frase">
+                    <blockquote>«{header.frase.texto}»</blockquote>
+                    {header.frase.autor ? <figcaption>{header.frase.autor}</figcaption> : null}
+                  </figure>
+                ) : null}
               </div>
             </div>
           </section>

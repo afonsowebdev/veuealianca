@@ -1,35 +1,35 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import VeuSite from "@/components/ovs/VeuSite"
-import { ModeloDetalhe } from "@/components/ovs/ModeloDetalhe"
-import ModeloLocal from "@/components/ovs/ModeloLocal"
+import { ModeloSiteDetalhe } from "@/components/ovs/ModelosSite"
 import { pt } from "@/content/pt"
-import { getModelo, modelos } from "@/data/modelos"
+import { modelosSite, temasSite, videoModelo } from "@/data/modelos-site"
 
 const P = pt.site.paginas.modelo
 
+export const dynamicParams = false
+
 export function generateStaticParams() {
-  return modelos.map((m) => ({ slug: m.slug }))
+  return modelosSite.map((m) => ({ slug: m.slug }))
 }
 
+const procurar = (slug: string) => modelosSite.find((m) => m.slug === slug)
+
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const m = getModelo(params.slug)
+  const m = procurar(params.slug)
   if (!m) return { title: pt.site.paginas.modelos.titulo }
-  return { title: m.nome, description: `${pt.site.paginas.modelos.titulo}: ${m.nome}. ${m.estilo}.` }
+  return { title: m.nome, description: P.site.texto(temasSite.find((t) => t.id === m.tema)?.nome ?? "") }
 }
 
 export default function ModeloPage({ params }: { params: { slug: string } }) {
-  const m = getModelo(params.slug)
-  // modelos criados no admin: por agora só existem no browser, por isso lêem-se lá
-  if (!m)
-    return (
-      <VeuSite header={{ kicker: P.kicker, title: pt.site.paginas.modelos.titulo, video: "cabecalho" }} sections={["slot", "colecao", "cta"]}>
-        <ModeloLocal slug={params.slug} />
-      </VeuSite>
-    )
-
+  const m = procurar(params.slug)
+  if (!m) notFound()
+  const tema = temasSite.find((t) => t.id === m.tema)?.nome
+  // o topo da página mostra o vídeo do próprio modelo (o mesmo que abre o site dos noivos)
+  const v = videoModelo(m.slug)
   return (
-    <VeuSite header={{ kicker: P.kicker, title: m.nome, text: m.estilo, video: "cabecalho" }} sections={["slot", "colecao", "cta"]}>
-      <ModeloDetalhe m={m} />
+    <VeuSite header={{ kicker: tema ?? P.kicker, title: m.nome, frase: m.frase, video: { src: v.grande, poster: v.capa } }} sections={["slot", "cta"]}>
+      <ModeloSiteDetalhe slug={m.slug} />
     </VeuSite>
   )
 }

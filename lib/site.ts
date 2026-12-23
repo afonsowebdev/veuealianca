@@ -4,12 +4,24 @@
 
 import { pt } from "@/content/pt"
 import { planosCasamento, type Plano } from "@/data/planos"
-import { personalizacaoInicial, type Personalizacao } from "@/lib/convite"
+import { modelosSite, modeloSite, type ModeloSite } from "@/data/modelos-site"
+import { coresDestaque, type CorId } from "@/data/personalizar"
+import {
+  letraNomes,
+  letrasNomes,
+  letraTexto,
+  letrasTexto,
+  letraTitulos,
+  letrasTitulos,
+  type LetraId,
+  type LetraTextoId,
+  type LetraTitulosId,
+} from "@/data/fontes"
 
 const EX = pt.site.paginas.criar.site.exemplos
 
 /** Chave do rascunho no browser. Mudar o sufixo se o formato dos dados mudar. */
-export const CHAVE_SITE = "va-site-rascunho-v1"
+export const CHAVE_SITE = "va-site-rascunho-v2"
 
 /** Fotografias: limites (ficam só no dispositivo até haver back-end). */
 export const fotoMaxMB = 8
@@ -21,8 +33,11 @@ export type Pergunta = { id: string; p: string; r: string }
 export type Local = { nome: string; morada: string }
 export type TipoMusica = "biblioteca" | "propria" | "nenhuma"
 
+/** Aspeto escolhido pelos noivos. Sem valor, fica o do modelo (trocar de modelo muda-o também). */
+export type PersSite = { cor: CorId; letra?: LetraId; letraTitulos?: LetraTitulosId; letraTexto?: LetraTextoId }
+
 export type Site = {
-  /** Modelo (slug de data/modelos.ts ou do admin). */
+  /** Modelo (slug de data/modelos-site.ts). */
   modelo: string
   nome1: string
   nome2: string
@@ -38,14 +53,25 @@ export type Site = {
   boasVindas: { mostrar: boolean; titulo: string; texto: string }
   programa: { mostrar: boolean; momentos: Momento[] }
   locais: { cerimonia: Local; copo: Local; mesmoLocal: boolean }
-  confirmacao: { acompanhante: boolean; menus: boolean; alergias: boolean; musica: boolean; dataLimite: string; contacto: string }
+  confirmacao: {
+    acompanhante: boolean
+    menus: boolean
+    alergias: boolean
+    musica: boolean
+    dataLimite: string
+    contacto: string
+    /** Redes dos noivos (opcional): aparecem no rodapé dos modelos que as mostram. */
+    instagram: string
+    facebook: string
+    youtube: string
+  }
   alojamento: { mostrar: boolean; texto: string; sugestoes: Sugestao[] }
   vestuario: { mostrar: boolean; texto: string }
   presentes: { mostrar: boolean; texto: string; mbway: string; iban: string; titular: string }
   perguntas: { mostrar: boolean; itens: Pergunta[] }
   historia: { mostrar: boolean; titulo: string; texto: string }
   galeria: { mostrar: boolean }
-  pers: Personalizacao
+  pers: PersSite
   musica: { tipo: TipoMusica; faixa?: string; tocarAoAbrir: boolean; direitos: boolean }
   plano: Plano["id"]
   /** Partes que os noivos marcaram como prontas. */
@@ -209,14 +235,14 @@ export function siteInicial(modelo: string, nome1 = "", nome2 = "", data = "", h
       momentos: EX.momentos.map((m) => ({ id: novoId(), hora: m.hora, titulo: m.titulo, local: "" })),
     },
     locais: { cerimonia: { nome: "", morada: "" }, copo: { nome: "", morada: "" }, mesmoLocal: false },
-    confirmacao: { acompanhante: true, menus: true, alergias: true, musica: true, dataLimite: "", contacto: "" },
+    confirmacao: { acompanhante: true, menus: true, alergias: true, musica: true, dataLimite: "", contacto: "", instagram: "", facebook: "", youtube: "" },
     alojamento: { mostrar: true, texto: EX.alojamento, sugestoes: EX.sugestoes.map((x) => ({ id: novoId(), ...x })) },
     vestuario: { mostrar: true, texto: EX.vestuario },
     presentes: { mostrar: true, texto: EX.presentes, mbway: "", iban: "", titular: "" },
     perguntas: { mostrar: true, itens: EX.perguntas.map((x) => ({ id: novoId(), ...x })) },
     historia: { mostrar: false, titulo: EX.historiaTitulo, texto: EX.historia },
     galeria: { mostrar: false },
-    pers: personalizacaoInicial,
+    pers: { cor: "modelo" },
     musica: { tipo: "nenhuma", tocarAoAbrir: true, direitos: false },
     plano,
     feitas: {},
@@ -232,7 +258,7 @@ const sim = (x: unknown, d: boolean) => (typeof x === "boolean" ? x : d)
 export function lerSite(raw: unknown): Site | undefined {
   const r = obj(raw)
   if (typeof r.modelo !== "string") return undefined
-  const b = siteInicial(r.modelo)
+  const b = siteInicial(modelosSite.some((m) => m.slug === r.modelo) ? r.modelo : modelosSite[0].slug)
   const bv = obj(r.boasVindas)
   const pg = obj(r.programa)
   const lc = obj(r.locais)
@@ -270,6 +296,9 @@ export function lerSite(raw: unknown): Site | undefined {
       musica: sim(cf.musica, true),
       dataLimite: txt(cf.dataLimite),
       contacto: txt(cf.contacto),
+      instagram: txt(cf.instagram),
+      facebook: txt(cf.facebook),
+      youtube: txt(cf.youtube),
     },
     alojamento: {
       mostrar: sim(al.mostrar, true),
@@ -290,7 +319,12 @@ export function lerSite(raw: unknown): Site | undefined {
     },
     historia: { mostrar: sim(hi.mostrar, false), titulo: txt(hi.titulo, b.historia.titulo), texto: txt(hi.texto, b.historia.texto) },
     galeria: { mostrar: sim(ga.mostrar, false) },
-    pers: { ...personalizacaoInicial, ...(pers as Partial<Personalizacao>), seccoes: personalizacaoInicial.seccoes },
+    pers: {
+      cor: coresDestaque.find((c) => c.id === pers.cor)?.id ?? "modelo",
+      letra: letrasNomes.find((l) => l.id === pers.letra)?.id,
+      letraTitulos: letrasTitulos.find((l) => l.id === pers.letraTitulos)?.id,
+      letraTexto: letrasTexto.find((l) => l.id === pers.letraTexto)?.id,
+    },
     musica: {
       tipo: mu.tipo === "biblioteca" || mu.tipo === "propria" ? mu.tipo : "nenhuma",
       faixa: typeof mu.faixa === "string" ? mu.faixa : undefined,
@@ -306,7 +340,22 @@ export function lerSite(raw: unknown): Site | undefined {
 export const ordenarMomentos = (m: Momento[]) => [...m].sort((a, b) => (a.hora || "99") < (b.hora || "99") ? -1 : (a.hora || "99") > (b.hora || "99") ? 1 : 0)
 
 /** "16:00" → "16h00". */
-export const horaPt = (h: string) => (h ? h.replace(":", "h") : "")
+/** «16:00» → «16h00»; «08:30» → «8h30». */
+export const horaPt = (h: string) => (h ? h.replace(":", "h").replace(/^0(\d)/, "$1") : "")
 
 /** Formata IBAN em grupos de 4. */
 export const ibanBonito = (i: string) => i.replace(/\s+/g, "").toUpperCase().replace(/(.{4})/g, "$1 ").trim()
+
+/* ——————————————————————— aspeto ——————————————————————— */
+
+/** Cores e letras do site: as do modelo, com o que os noivos mudaram por cima. */
+export function estiloSite(m: ModeloSite, p: PersSite) {
+  const c = coresDestaque.find((x) => x.id === p.cor)
+  const destaque = (m.escuro ? c?.escuro : c?.nome) ?? m.cores.destaque
+  const nomes = letraNomes(p.letra ?? m.letras.nomes)
+  const titulos = letraTitulos(p.letraTitulos ?? m.letras.titulos)
+  const texto = letraTexto(p.letraTexto ?? m.letras.texto)
+  return { ...m.cores, destaque, escuro: !!m.escuro, nomes, titulos, texto }
+}
+
+export { modeloSite }

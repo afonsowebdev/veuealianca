@@ -1,0 +1,11 @@
+/* Modelo «Rosas Brancas»: estilos só deste modelo.
+   Comecem cada regra por [data-modelo="aliancas-rosas-brancas"] para não tocar nos outros modelos. Exemplos:
+     [data-modelo="aliancas-rosas-brancas"] .sc-h2 { letter-spacing: .02em }
+     [data-modelo="aliancas-rosas-brancas"] .cv-bloco[data-alt] { background: var(--sc-alt) }
+   Classes principais: .sc-hero (topo com vídeo), .sc-hero-n (nomes), .sc-faixa (contagem),
+   .cv-bloco (cada secção), .sc-h2 (títulos), .cv-local (cartões dos locais), .sc-galeria, .cv-fim (rodapé).
+   Cores do modelo: var(--sc-fundo), var(--sc-alt), var(--sc-tinta), var(--sc-suave), var(--sc-destaque). */
+
+/* dourado das linhas, do «&», dos ornamentos e do selo (página em secções) */
+[data-modelo="aliancas-rosas-brancas"]{--lp-ouro:#C9A15A}
+[data-modelo="aliancas-rosas-brancas"] .lp{--lp-ouro:#C9A15A}

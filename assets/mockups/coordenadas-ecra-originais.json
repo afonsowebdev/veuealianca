@@ -1,0 +1,134 @@
+{
+  "iphone-1-dynamic-island.png": {
+    "original": [
+      2000,
+      1333
+    ],
+    "recortado": [
+      580,
+      1148
+    ],
+    "ecra_pct": {
+      "left": 1.72,
+      "top": 1.22,
+      "width": 93.45,
+      "height": 96.6
+    },
+    "ecra_px_no_recorte": [
+      10,
+      14,
+      552,
+      1123
+    ]
+  },
+  "iphone-2-notch.png": {
+    "original": [
+      2000,
+      1333
+    ],
+    "recortado": [
+      595,
+      1197
+    ],
+    "ecra_pct": {
+      "left": 1.68,
+      "top": 5.26,
+      "width": 93.45,
+      "height": 92.4
+    },
+    "ecra_px_no_recorte": [
+      10,
+      63,
+      566,
+      1169
+    ]
+  },
+  "iphone-3-notch.png": {
+    "original": [
+      2000,
+      1333
+    ],
+    "recortado": [
+      616,
+      1112
+    ],
+    "ecra_pct": {
+      "left": 6.17,
+      "top": 1.17,
+      "width": 87.66,
+      "height": 95.95
+    },
+    "ecra_px_no_recorte": [
+      38,
+      13,
+      578,
+      1080
+    ]
+  },
+  "macbook-1-pro.png": {
+    "original": [
+      2000,
+      2000
+    ],
+    "recortado": [
+      1706,
+      1048
+    ],
+    "ecra_pct": {
+      "left": 9.5,
+      "top": 3.05,
+      "width": 81.01,
+      "height": 85.11
+    },
+    "ecra_px_no_recorte": [
+      162,
+      32,
+      1544,
+      924
+    ]
+  },
+  "macbook-2-air.png": {
+    "original": [
+      2000,
+      2000
+    ],
+    "recortado": [
+      1689,
+      1031
+    ],
+    "ecra_pct": {
+      "left": 9.47,
+      "top": 3.59,
+      "width": 81.11,
+      "height": 85.94
+    },
+    "ecra_px_no_recorte": [
+      160,
+      37,
+      1530,
+      923
+    ]
+  },
+  "macbook-3-neo.png": {
+    "original": [
+      2000,
+      1500
+    ],
+    "recortado": [
+      1732,
+      1062
+    ],
+    "ecra_pct": {
+      "left": 10.22,
+      "top": 5.18,
+      "width": 79.62,
+      "height": 81.17
+    },
+    "ecra_px_no_recorte": [
+      177,
+      55,
+      1556,
+      917
+    ]
+  }
+}
