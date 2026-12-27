@@ -878,6 +878,8 @@ function PaginaLanding({
   // já confirmou? (com link pessoal, a resposta do convite; na demonstração, a deste aparelho)
   const confMinha = useConfirmacoes(site.endereco || "exemplo").minha
   const confirmado = !previa && !!(convite ? convite.resposta : confMinha)
+  // os presentes só se escolhem depois de responder (na pré-visualização dos noivos fica tudo aberto)
+  const trancado = !previa && !confirmado
   const { registar } = useContribuicoes(site.endereco || "exemplo")
   const mb = site.presentes.mbway.trim()
   const iban = site.presentes.iban.replace(/\s+/g, "").toUpperCase()
@@ -1352,6 +1354,21 @@ function PaginaLanding({
                   {T.porEscolher(objetos.filter((x) => !x.oferecido && !escolhas[x.id]).length, objetos.length)}
                 </p>
               ) : null}
+              {trancado ? (
+                <div className="lp-primeiro" role="note">
+                  <span className="lp-primeiro-ic" aria-hidden="true">
+                    <Ic i="cadeado" t={18} />
+                  </span>
+                  <div>
+                    <p className="lp-primeiro-t">{T.primeiroT}</p>
+                    <p className="lp-primeiro-p">{T.primeiroTexto}</p>
+                  </div>
+                  <button type="button" className="lp-b lp-b-cheio lp-primeiro-b" onClick={confirmar}>
+                    <Ic i="check" t={16} />
+                    {T.primeiroB}
+                  </button>
+                </div>
+              ) : null}
               <ul className="lp-desejos-l">
                 {desejos.map((x, i) => (
                   <Desejo
@@ -1365,6 +1382,8 @@ function PaginaLanding({
                     minha={!!escolhas[x.id] && escolhas[x.id].aparelho === eu}
                     onEscolher={(nome, forma, mensagem) => escolher(x.id, nome, forma, mensagem)}
                     onAnular={() => anular(x.id)}
+                    trancado={trancado}
+                    onConfirmar={confirmar}
                     lua={
                       x.lua ? (
                         <ContribuirLua L={L} dados={{ mb, iban, titular }} onRegistar={(c) => registar({ ...c, item: x.id })} />
@@ -1705,6 +1724,8 @@ function Desejo({
   dados,
   onEscolher,
   onAnular,
+  trancado,
+  onConfirmar,
   lua,
 }: {
   L: Rotulos
@@ -1716,6 +1737,9 @@ function Desejo({
   dados: { mb: string; iban: string; titular?: string }
   onEscolher: (nome: string, forma: FormaOferta, mensagem: string) => boolean
   onAnular: () => void
+  /** Ainda sem resposta à confirmação: em vez de «Oferecer», leva à confirmação. */
+  trancado?: boolean
+  onConfirmar?: () => void
   lua: React.ReactNode
 }) {
   const T = L.landing
@@ -1818,7 +1842,12 @@ function Desejo({
         ) : null}
         {bloqueado ? <span className="ovs-sr">{T.jaEscolhido}</span> : null}
 
-        {estado === "lua" ? (
+        {trancado && (estado === "lua" || estado === "livre") ? (
+          <button type="button" className="lp-desejo-b" data-primeiro="" onClick={onConfirmar}>
+            <Ic i="cadeado" t={15} />
+            {T.primeiroCartao}
+          </button>
+        ) : estado === "lua" ? (
           lua
         ) : passo === 1 ? (
           <fieldset className="lp-formas">
