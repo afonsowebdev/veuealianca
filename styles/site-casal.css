@@ -1070,7 +1070,7 @@
 .sc-site[data-tema="escuro"][data-centro="aberto"] .lp-hero-t{background:none;box-shadow:none}
 .sc-site[data-tema="escuro"] .lp-contagem{background:var(--sc-alt)}
 .sc-site[data-tema="escuro"] .sc-lingua-troca{background:color-mix(in oklab,var(--sc-fundo) 60%,transparent)}
-.sc-site[data-tema="escuro"] .lp-hero-media{filter:brightness(.9) saturate(.95)}
+.sc-site[data-tema="escuro"] .lp-hero-media{filter:brightness(.6) saturate(.9)}
 .sc-site[data-tema="escuro"] .lp-cartoes li,.sc-site[data-tema="escuro"] .lp-acordeao details{background:var(--sc-alt);border-color:color-mix(in oklab,var(--sc-tinta) 12%,transparent)}
 .sc-site[data-tema="escuro"] .lp-vestuario{background:var(--sc-alt)}
 .sc-site[data-tema="escuro"] .lp-hero-t .lp-contagem{background:none}
@@ -2406,3 +2406,26 @@ input.lp-contrib-campo{min-height:42px;border-radius:999px}
    e sem estas variáveis a letra dos nomes e dos títulos caía para a Inter) */
 .sc-site{--ovs-serif:"Bodoni Moda","Didot","Bodoni 72","Playfair Display","Libre Caslon Display","Times New Roman","Liberation Serif",serif;
   --ovs-sans:"Inter Display","Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+
+/* cabeçalho em pílula sempre (27/12/2026): o fundo de vidro e a sombra ficam também no topo da página, e sai o filete dourado de baixo */
+@container site (min-width:1180px){
+  .sc-site[data-pagina="landing"][data-centro="aberto"] .sc-topo-menu[data-centrado]{
+    min-height:76px;border:1px solid color-mix(in oklab,var(--lp-ouro) 38%,transparent);border-radius:999px;
+    background:color-mix(in oklab,var(--sc-fundo) 86%,transparent);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
+    box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px -12px color-mix(in oklab,var(--sc-destaque) 30%,transparent)}
+}
+@container site (max-width:1179px){
+  .sc-site[data-pagina="landing"][data-centro="aberto"] .sc-topo-menu[data-centrado]{
+    min-height:62px;border:1px solid color-mix(in oklab,var(--lp-ouro) 38%,transparent);border-radius:999px;
+    background:color-mix(in oklab,var(--sc-fundo) 86%,transparent);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
+    box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px -12px color-mix(in oklab,var(--sc-destaque) 30%,transparent)}
+}
+.sc-site[data-pagina="landing"][data-centro="aberto"] .sc-topo-menu[data-centrado]::after{display:none}
+/* no tema escuro, sem o reflexo branco no rebordo de cima e com a sombra mais escura */
+.sc-site[data-tema="escuro"][data-pagina="landing"][data-centro="aberto"] .sc-topo-menu[data-centrado]{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 12px 30px -14px rgba(0,0,0,.55)}
+
+/* tema escuro: o véu por trás do texto do topo mais leve (fazia uma mancha escura à volta das letras) */
+@container site (min-width:900px){
+  .sc-site[data-tema="escuro"][data-centro="aberto"] .lp-hero::after{background:linear-gradient(transparent 66%,var(--sc-fundo) 96%),
+    radial-gradient(ellipse 30% 58% at 50% 54%,color-mix(in oklab,var(--sc-fundo) 58%,transparent) 0%,color-mix(in oklab,var(--sc-fundo) 34%,transparent) 55%,transparent 100%)}
+}
