@@ -2510,3 +2510,16 @@ input.lp-contrib-campo{min-height:42px;border-radius:999px}
 .ps-fotos-m{aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:rgba(0,0,0,.05)}
 .ps-fotos-m :is(img,video){display:block;width:100%;height:100%;object-fit:cover;background:#000}
 .ps-fotos-m img{background:none}
+
+/* marca da Véu & Aliança no fundo de todos os sites (27/12/2026): símbolo e nome, leves */
+.sc-marca{display:flex;flex-direction:column;align-items:center;gap:10px;margin:28px auto 0;opacity:.32;pointer-events:none;user-select:none}
+.sc-marca-simbolo{width:clamp(72px,9cqi,112px);height:auto}
+.sc-marca span{font-family:var(--font-lamoric),Georgia,serif;font-weight:400;font-size:20px;letter-spacing:.16em;line-height:1;padding-left:.16em;white-space:nowrap;color:var(--sc-destaque,#7A5E26)}
+.lp-rodape .sc-marca{opacity:.38}
+.lp-rodape .sc-marca span{color:#F3DEAA}
+/* os acentos e a cedilha da Lamoric são finos: mais altura de linha e o nome um pouco mais visível que o símbolo */
+.sc-marca{opacity:1}
+.sc-marca-simbolo{opacity:.3}
+.sc-marca span{font-size:22px;line-height:1.5;padding-top:.1em;opacity:.5}
+.lp-rodape .sc-marca-simbolo{opacity:.36}
+.lp-rodape .sc-marca span{opacity:.6}
