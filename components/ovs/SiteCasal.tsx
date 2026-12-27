@@ -70,7 +70,6 @@ const partesData = (iso: string, locale: string) => {
 const dataCurta = (iso: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"))
 
-const CHAVE_TEMA = "va-site-tema-v1"
 
 export default function SiteCasal({
   site,
@@ -92,24 +91,18 @@ export default function SiteCasal({
   const audio = React.useRef<HTMLAudioElement>(null)
   const raiz = React.useRef<HTMLDivElement>(null)
 
-  // tema claro/escuro escolhido pelo convidado (só nos modelos com paleta escura); fica guardado neste aparelho
+  // tema claro/escuro automático: segue o aparelho de quem abre (só nos modelos com paleta escura)
   const [tema, setTema] = React.useState<"claro" | "escuro">("claro")
   React.useEffect(() => {
-    try {
-      if (localStorage.getItem(CHAVE_TEMA) === "escuro") setTema("escuro")
-    } catch {}
-  }, [])
-  const mudarTema = modelo.coresEscuras
-    ? () =>
-        setTema((t) => {
-          const novo = t === "escuro" ? "claro" : "escuro"
-          try {
-            localStorage.setItem(CHAVE_TEMA, novo)
-          } catch {}
-          return novo
-        })
-    : undefined
-  const e = estiloSite(modelo, site.pers, mudarTema ? tema : "claro")
+    if (!modelo.coresEscuras) return
+    const mq = window.matchMedia("(prefers-color-scheme: dark)")
+    const ver = () => setTema(mq.matches ? "escuro" : "claro")
+    ver()
+    mq.addEventListener("change", ver)
+    return () => mq.removeEventListener("change", ver)
+  }, [modelo.coresEscuras])
+  const temTema = !!modelo.coresEscuras
+  const e = estiloSite(modelo, site.pers, temTema ? tema : "claro")
   // desenho próprio do modelo (data/modelos-site/<slug>.ts) e estilos só dele (styles/modelos/<slug>.css, por data-modelo)
   const d = desenhoDe(modelo)
   // --sc-*: cores do site; --cv-*: as mesmas, para as partes partilhadas com a pré-visualização (overstory.css)
@@ -190,7 +183,7 @@ export default function SiteCasal({
       data-cabecalho={d.cabecalho}
       data-pagina={d.pagina}
       data-centro={d.centro}
-      data-tema={mudarTema ? tema : undefined}
+      data-tema={temTema ? tema : undefined}
     >
       {musica?.src ? <audio ref={audio} src={musica.src} loop preload="none" /> : null}
 
@@ -206,8 +199,6 @@ export default function SiteCasal({
           aberto
           landing={d.pagina === "landing"}
           centrado={d.pagina === "landing" && d.centro === "aberto"}
-          tema={tema}
-          onTema={d.pagina === "landing" ? mudarTema : undefined}
           flor={modelo.ornamentos?.rodape}
         />
       ) : (
@@ -2674,8 +2665,6 @@ function CabecalhoMenu({
   aberto,
   landing,
   centrado,
-  tema,
-  onTema,
   flor,
 }: {
   raiz: React.RefObject<HTMLDivElement>
@@ -2690,9 +2679,6 @@ function CabecalhoMenu({
   landing?: boolean
   /** Topo «aberto»: cabeçalho simétrico, com o monograma ao centro e metade das ligações de cada lado. */
   centrado?: boolean
-  tema?: "claro" | "escuro"
-  /** Troca o tema claro/escuro; sem ela, não há botão. */
-  onTema?: () => void
   /** Ramo de flores do modelo, no fundo do menu do telemóvel. */
   flor?: string
 }) {
@@ -2836,13 +2822,6 @@ function CabecalhoMenu({
     </div>
   )
 
-  // tema claro/escuro: o ícone mostra o tema para onde se muda
-  const botaoTema = onTema ? (
-    <button type="button" className="sc-tema" aria-label={tema === "escuro" ? L.landing.temaClaro : L.landing.temaEscuro} onClick={onTema}>
-      <Bx i={tema === "escuro" ? "sol" : "lua"} t={18} />
-    </button>
-  ) : null
-
   const confirmar = (onde: string) =>
     visivel(site, "confirmacao") ? (
       <a
@@ -2866,7 +2845,6 @@ function CabecalhoMenu({
       data-centrado={centrado ? "" : undefined}
       data-rolado={rolado ? "" : undefined}
     >
-      {centrado && botaoTema ? <div className="sc-topo-e sc-nav-largo">{botaoTema}</div> : null}
       <a
         className="sc-logo"
         href="#inicio"
@@ -2941,7 +2919,6 @@ function CabecalhoMenu({
             {confirmar("sc-menu-cta")}
             <div className="sc-menu-p">
               {linguas}
-              {botaoTema}
             </div>
             {landing && flor ? (
               // eslint-disable-next-line @next/next/no-img-element -- ramo decorativo do modelo
