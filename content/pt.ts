@@ -1309,9 +1309,6 @@ export const pt = {
               },
               lugaresN: (n: number) => (n === 1 ? "1 lugar reservado" : `${n} lugares reservados`),
               abrirEnvelope: "Abrir o convite",
-              /** Abertura com o envelope fotografado (modelos com ornamentos.entrada). */
-              dicaEnvelope: "Toquem no envelope para abrir",
-              saltarEnvelope: "Entrar sem abrir o envelope",
               contagem: "Faltam",
               dias: "dias",
               horas: "horas",
@@ -1545,8 +1542,6 @@ export const pt = {
               },
               lugaresN: (n: number) => (n === 1 ? "1 seat reserved" : `${n} seats reserved`),
               abrirEnvelope: "Open the invitation",
-              dicaEnvelope: "Tap the envelope to open",
-              saltarEnvelope: "Skip the envelope",
               contagem: "Still to go",
               dias: "days",
               horas: "hours",

@@ -19,12 +19,6 @@ export const modelo: ModeloSite = {
     // fita e lacre em champanhe dourado (23/12/2026: saíram a fita rosa e o lacre vermelho, fora da paleta)
     envelope: "/modelos-site/rosas-brancas/envelope-fita-ouro.webp",
     envelopeResposta: "/modelos-site/rosas-brancas/envelope-lacre-ouro.webp",
-    entrada: {
-      inteiro: "/modelos-site/rosas-brancas/envelope-fita-ouro.webp",
-      aba: "/modelos-site/rosas-brancas/abertura-aba.webp",
-      corpo: "/modelos-site/rosas-brancas/abertura-corpo.webp",
-      proporcao: 1557 / 1013,
-    },
     historia: "/modelos-site/rosas-brancas/duas-rosas-1.webp",
     alojamento: "/modelos-site/rosas-brancas/duas-rosas-2.webp",
     faixa: "/modelos-site/rosas-brancas/buque-rosas-brancas.webp",

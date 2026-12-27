@@ -88,11 +88,6 @@ export default function SiteCasal({
 }: Props) {
   const L = S.convidado[lingua]
   const convidado = modo === "convidado"
-  const [estado, setEstado] = React.useState<"fechado" | "abrir" | "sair" | "aberto">(convidado ? "fechado" : "aberto")
-  // movimento reduzido: sem envelope, entra direto no site
-  React.useLayoutEffect(() => {
-    if (convidado && window.matchMedia("(prefers-reduced-motion: reduce)").matches) setEstado("aberto")
-  }, [convidado])
   const [aTocar, setATocar] = React.useState(false)
   const audio = React.useRef<HTMLAudioElement>(null)
   const raiz = React.useRef<HTMLDivElement>(null)
@@ -155,29 +150,6 @@ export default function SiteCasal({
     else a.pause()
   }
 
-  const entrada = modelo.ornamentos?.entrada
-  const temporizadores = React.useRef<number[]>([])
-  React.useEffect(() => () => temporizadores.current.forEach((t) => window.clearTimeout(t)), [])
-  const entrar = () => {
-    temporizadores.current.forEach((t) => window.clearTimeout(t))
-    setEstado("aberto")
-    raiz.current?.closest<HTMLElement>("[data-scroll]")?.scrollTo({ top: 0 })
-  }
-  const abrirEnvelope = () => {
-    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (musica?.tocarAoAbrir) tocar(true)
-    if (reduzir) return entrar()
-    setEstado("abrir")
-    // envelope fotografado: a fita desaparece, a aba abre, o cartão sobe e o envelope sai (≈ 2,4 s)
-    const t = entrada ? [1900, 2450] : [null, 1250]
-    if (t[0]) temporizadores.current.push(window.setTimeout(() => setEstado("sair"), t[0]))
-    temporizadores.current.push(window.setTimeout(entrar, t[1]!))
-  }
-  // «Entrar sem abrir»: nunca prender o convidado no envelope
-  const saltar = () => {
-    if (musica?.tocarAoAbrir) tocar(true)
-    entrar()
-  }
 
   // as secções visíveis alternam entre o fundo e o fundo alternativo
   let n = 0
@@ -222,8 +194,7 @@ export default function SiteCasal({
     >
       {musica?.src ? <audio ref={audio} src={musica.src} loop preload="none" /> : null}
 
-      {/* durante o envelope fotografado não há cabeçalho: só o envelope */}
-      {convidado && entrada && estado !== "aberto" ? null : d.cabecalho === "menu" ? (
+      {d.cabecalho === "menu" ? (
         <CabecalhoMenu
           raiz={raiz}
           site={site}
@@ -232,7 +203,7 @@ export default function SiteCasal({
           onLingua={onLingua}
           iniciais={[inicial(n1, site.inicial1), inicial(n2, site.inicial2)]}
           nomes={`${n1} & ${n2}`}
-          aberto={estado === "aberto"}
+          aberto
           landing={d.pagina === "landing"}
           centrado={d.pagina === "landing" && d.centro === "aberto"}
           tema={tema}
@@ -254,78 +225,7 @@ export default function SiteCasal({
       </header>
       )}
 
-      {/* ——— entrada: envelope fotografado (modelos com ornamentos.entrada; só para o convidado) ——— */}
-      {convidado && estado !== "aberto" && entrada ? (
-        <div
-          className="cv-entrada sc-entrada ent"
-          data-estado={estado}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") saltar()
-          }}
-        >
-          <p className="cv-saudacao ent-ola">{L.saudacao}</p>
-          <p className="ent-lugares">{L.lugares}</p>
-          <button
-            type="button"
-            className="ent-env"
-            style={{ aspectRatio: String(entrada.proporcao) }}
-            onClick={abrirEnvelope}
-            disabled={estado !== "fechado"}
-          >
-            <span className="ovs-sr">{L.abrirEnvelope}</span>
-            {/* eslint-disable-next-line @next/next/no-img-element -- camadas do envelope, animadas em CSS */}
-            <img className="ent-corpo" src={entrada.corpo} alt="" draggable={false} />
-            <span className="ent-bolso" aria-hidden="true">
-              <span className="ent-carta">
-                <span className="ent-carta-k">{L.vamosCasar}</span>
-                <span className="ent-carta-n">
-                  {n1} <em>&amp;</em> {n2}
-                </span>
-                <span className="ent-carta-d">{dataCurta(data, L.locale)}</span>
-              </span>
-            </span>
-            <span className="ent-aba" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element -- camadas do envelope, animadas em CSS */}
-              <img className="ent-aba-f" src={entrada.aba} alt="" draggable={false} />
-              <span className="ent-aba-v" />
-            </span>
-            {/* eslint-disable-next-line @next/next/no-img-element -- camadas do envelope, animadas em CSS */}
-            <img className="ent-inteiro" src={entrada.inteiro} alt="" draggable={false} />
-          </button>
-          <p className="ent-dica" aria-hidden="true">
-            {L.dicaEnvelope}
-          </p>
-          <button type="button" className="ent-saltar" onClick={saltar}>
-            {L.saltarEnvelope}
-          </button>
-        </div>
-      ) : null}
-
-      {/* ——— entrada: envelope desenhado (os outros modelos; só para o convidado) ——— */}
-      {convidado && estado !== "aberto" && !entrada ? (
-        <div className="cv-entrada sc-entrada" data-estado={estado}>
-          <p className="cv-saudacao">{L.saudacao}</p>
-          <p className="cv-lugares">{L.lugares}</p>
-          <div className="cv-env" aria-hidden="true">
-            <div className="cv-env-carta">
-              <span className="cv-env-carta-nomes">
-                {n1} <em>&amp;</em> {n2}
-              </span>
-            </div>
-            <div className="cv-env-corpo" />
-            <div className="cv-env-aba" />
-          </div>
-          <button type="button" className="cv-selo" onClick={abrirEnvelope} disabled={estado === "abrir"}>
-            <span className="ovs-sr">{L.abrirEnvelope}</span>
-            <span className="cv-selo-i" aria-hidden="true">
-              {inicial(n1, site.inicial1) + inicial(n2, site.inicial2)}
-            </span>
-          </button>
-          <p className="cv-dica">{L.dica}</p>
-        </div>
-      ) : null}
-
-      {estado === "aberto" && d.pagina === "landing" ? (
+      {d.pagina === "landing" ? (
         <PaginaLanding
           site={site}
           modelo={modelo}
@@ -345,7 +245,7 @@ export default function SiteCasal({
           copo={copo}
           raiz={raiz}
         />
-      ) : estado === "aberto" ? (
+      ) : (
         <div className="cv-convite sc-convite">
           {/* ——— capa: vídeo do modelo (ou a fotografia dos noivos) em ecrã inteiro ——— */}
           <section className="sc-hero" data-parte="capa" aria-label={S.partes.capa.nome}>
@@ -529,9 +429,9 @@ export default function SiteCasal({
             <p className="cv-fim-marca">{pt.marca.nome}</p>
           </footer>
         </div>
-      ) : null}
+      )}
 
-      {convidado && musica && estado === "aberto" ? (
+      {convidado && musica ? (
         <button
           type="button"
           className="cv-musica"

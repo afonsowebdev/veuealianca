@@ -69,9 +69,6 @@ export type OrnamentosSite = {
   faixaFundo?: string
   /** Envelope da faixa «Contamos convosco!» (no lugar do envelope desenhado). */
   envelope?: string
-  /** Abertura do site com um envelope fotografado, em três camadas: o envelope inteiro (desvanece ao abrir),
-   *  a aba (roda para cima) e o corpo com o interior à vista. Mesma proporção nas três. */
-  entrada?: { inteiro: string; aba: string; corpo: string; proporcao: number }
   /** Envelope fechado com lacre, onde a resposta «entra» depois de enviada. */
   envelopeResposta?: string
   /** Rosa pousada no canto do cartão dos presentes. */

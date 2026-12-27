@@ -2412,53 +2412,7 @@ input.lp-contrib-campo{min-height:42px;border-radius:999px}
 /* o véu sobe sempre até ao topo do ecrã, seja qual for a distância do cabeçalho ao topo */
 .sc-site[data-pagina="landing"] .sc-topo-menu::before{height:calc(var(--dp-topo,0px) + 240px);transition:opacity .2s}
 
-/* ——— Abertura com o envelope fotografado (23/12/2026; modelos com ornamentos.entrada) ———
-   camadas, de baixo para cima: corpo (com o interior à vista) · bolso com o cartão · aba · envelope inteiro.
-   Ao abrir: o envelope inteiro (com a fita) desvanece, a aba roda para cima, o cartão sobe e tudo sai. */
-.ent{gap:12px;padding:56px 20px 48px;background:var(--sc-fundo)}
-.ent .ent-ola{margin:0;text-align:center}
-.ent-lugares{margin:0 0 clamp(18px,4cqi,34px);font-family:Poppins,system-ui,sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--sc-suave)}
-.ent-env{position:relative;display:block;width:min(88%,560px);padding:0;border:0;background:none;cursor:pointer;perspective:1600px;container-type:inline-size;transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .5s ease;-webkit-tap-highlight-color:transparent}
-.ent-env:hover:not(:disabled){transform:translateY(-4px)}
-.ent-env:focus-visible{outline:2px solid var(--sc-destaque);outline-offset:8px;border-radius:4px}
-.ent-env:disabled{cursor:default}
-.ent-env img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;pointer-events:none}
-.ent-corpo{z-index:1;filter:drop-shadow(0 22px 34px rgba(60,45,20,.16)) drop-shadow(0 4px 8px rgba(60,45,20,.08))}
-/* o bolso estende-se para cima do envelope (para o cartão sair) e corta pela linha do V: abaixo dela o cartão fica «dentro» */
-.ent-bolso{position:absolute;left:0;right:0;top:-110%;height:210%;z-index:2;pointer-events:none;
-  clip-path:polygon(0 0,100% 0,100% 58.33%,47% 80.24%,0 57.86%)}
-.ent-carta{position:absolute;left:7%;right:7%;top:55.24%;height:40.95%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqi;
-  background:#FFFDF8;border-radius:3px;box-shadow:inset 0 0 0 1.6cqi #FFFDF8,inset 0 0 0 calc(1.6cqi + 1px) color-mix(in oklab,var(--sc-destaque) 55%,transparent),0 10px 24px rgba(60,45,20,.12);
-  transition:transform .85s cubic-bezier(.3,.7,.2,1) .95s}
-.ent-carta-k{font-family:Poppins,system-ui,sans-serif;font-size:max(11px,2.1cqi);letter-spacing:.24em;text-transform:uppercase;color:#6A5222}
-.ent-carta-n{font-family:var(--cv-letra);font-style:var(--cv-estilo);font-size:7.6cqi;line-height:1.05;color:#2F2E26;text-align:center;padding:0 4cqi}
-.ent-carta-n em{font-style:italic;color:#7A5E26}
-.ent-carta-d{font-family:var(--cv-texto,inherit);font-size:max(12px,2.4cqi);letter-spacing:.06em;color:#5E5C50}
-.ent-aba{position:absolute;inset:0;z-index:3;transform-origin:50% 0;transform-style:preserve-3d;pointer-events:none;
-  transition:transform .8s cubic-bezier(.45,0,.2,1) .35s,z-index 0s .75s}
-.ent-aba .ent-aba-f{backface-visibility:hidden}
-/* o avesso da aba: papel do interior (desenhado ao contrário, porque a camada está virada) */
-.ent-aba-v{position:absolute;inset:0;transform:rotateX(180deg);backface-visibility:hidden;
-  clip-path:polygon(0 100%,100% 100%,100% 87.5%,47% 41.5%,0 88.5%);
-  background:linear-gradient(0deg,#EAE3D4,#DCD3C1)}
-.ent-inteiro{z-index:4;transition:opacity .45s ease,transform .45s ease}
-.ent-dica{margin:clamp(22px,4.5cqi,38px) 0 0;font-family:Poppins,system-ui,sans-serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--sc-suave);animation:cv-pulso 2.4s ease-in-out infinite}
-.ent-saltar{margin-top:6px;padding:10px 14px;border:0;background:none;cursor:pointer;font-family:Poppins,system-ui,sans-serif;font-size:14px;color:var(--sc-destaque);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.ent-saltar:hover{text-decoration-thickness:2px}
-.ent-saltar:focus-visible{outline:2px solid var(--sc-destaque);outline-offset:3px;border-radius:2px}
-/* abrir */
-.ent[data-estado="abrir"] .ent-inteiro,.ent[data-estado="sair"] .ent-inteiro{opacity:0;transform:scale(1.015)}
-.ent[data-estado="abrir"] .ent-aba,.ent[data-estado="sair"] .ent-aba{transform:rotateX(180deg);z-index:0}
-.ent[data-estado="abrir"] .ent-carta,.ent[data-estado="sair"] .ent-carta{transform:translateY(-62%)}
-.ent[data-estado="abrir"] .ent-dica,.ent[data-estado="sair"] .ent-dica{animation:none;opacity:0;transition:opacity .3s}
-/* sair: o envelope desce e desvanece, o cartão sobe mais um pouco */
-.ent[data-estado="sair"] .ent-env{opacity:0;transform:translateY(5%) scale(.985)}
-.ent[data-estado="sair"] :is(.ent-ola,.ent-lugares,.ent-saltar){opacity:0;transition:opacity .4s}
-.sc-site[data-tema="escuro"] .ent-corpo{filter:drop-shadow(0 22px 34px rgba(0,0,0,.45))}
-@media (prefers-reduced-motion:reduce){.ent-env,.ent-aba,.ent-carta,.ent-inteiro{transition:none}.ent-dica{animation:none}}
 /* letras de reserva também fora do site da Véu & Aliança (no link do convidado /c/… não há .ovs-root,
    e sem estas variáveis a letra dos nomes e dos títulos caía para a Inter) */
 .sc-site{--ovs-serif:"Bodoni Moda","Didot","Bodoni 72","Playfair Display","Libre Caslon Display","Times New Roman","Liberation Serif",serif;
   --ovs-sans:"Inter Display","Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif}
-/* quando o cartão sobe, a saudação sai (o cartão passa por cima dela) */
-.ent[data-estado="abrir"] :is(.ent-ola,.ent-lugares){opacity:0;transition:opacity .4s ease .75s}
