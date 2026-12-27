@@ -187,6 +187,7 @@ export default function SiteCasal({
       data-centro={d.centro}
       data-tema={temTema ? tema : undefined}
     >
+      <MarcaFundo />
       {musica?.src ? <audio ref={audio} src={musica.src} loop preload="none" /> : null}
 
       {d.cabecalho === "menu" ? (
@@ -428,7 +429,6 @@ export default function SiteCasal({
             <p className="cv-fim-nomes">
               {n1} <em>&amp;</em> {n2}
             </p>
-            <MarcaFundo />
           </footer>
         </div>
       )}
@@ -1602,7 +1602,6 @@ function PaginaLanding({
             </span>
           </button>
         </div>
-        <MarcaFundo />
       </footer>
     </div>
   )
@@ -3156,12 +3155,15 @@ function PartilhaFotos({ site, L, convidado, quem: quemInicial }: { site: Site; 
   )
 }
 
-/** A marca da Véu & Aliança no fundo de cada site: o símbolo e o nome, leves, como uma assinatura. */
+/** A marca da Véu & Aliança como fundo fixo de cada site: o símbolo e o nome, muito leves, ficam no meio do ecrã
+ *  enquanto o site desce (sticky, porque dentro dos aparelhos o «fixed» não fica preso ao ecrã). */
 function MarcaFundo() {
   return (
-    <div className="sc-marca" role="img" aria-label={pt.marca.nome}>
-      <Image className="sc-marca-simbolo" src="/brand/simbolo-mais-curto-ouro.png" alt="" width={120} height={120} sizes="120px" />
-      <span aria-hidden="true">{pt.marca.nomeLogo}</span>
+    <div className="sc-marca" aria-hidden="true">
+      <div className="sc-marca-i">
+        <Image className="sc-marca-simbolo" src="/brand/simbolo-mais-curto-ouro.png" alt="" width={560} height={560} sizes="560px" />
+        <span>{pt.marca.nomeLogo}</span>
+      </div>
     </div>
   )
 }
