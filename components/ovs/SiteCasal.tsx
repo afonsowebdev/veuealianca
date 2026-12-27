@@ -808,6 +808,32 @@ function PaginaLanding({
   })
   const [historiaToda, setHistoriaToda] = React.useState(false)
   const [rsvpAberto, setRsvpAberto] = React.useState(!!convite?.resposta)
+  // abrir com suavidade: monta, no fotograma seguinte abre (a altura cresce e a carta sobe); ao fechar, recolhe e só depois desmonta
+  const [rsvpMontado, setRsvpMontado] = React.useState(rsvpAberto)
+  const [rsvpFase, setRsvpFase] = React.useState<"fechado" | "a-abrir" | "aberto">(rsvpAberto ? "aberto" : "fechado")
+  const rsvpPrimeira = React.useRef(true)
+  React.useEffect(() => {
+    if (rsvpPrimeira.current) {
+      rsvpPrimeira.current = false
+      return
+    }
+    let t = 0
+    let f = 0
+    if (rsvpAberto) {
+      setRsvpMontado(true)
+      f = requestAnimationFrame(() => {
+        f = requestAnimationFrame(() => setRsvpFase("a-abrir"))
+      })
+      t = window.setTimeout(() => setRsvpFase("aberto"), 900)
+    } else {
+      setRsvpFase("fechado")
+      t = window.setTimeout(() => setRsvpMontado(false), 700)
+    }
+    return () => {
+      cancelAnimationFrame(f)
+      window.clearTimeout(t)
+    }
+  }, [rsvpAberto])
   const [notaMapa, setNotaMapa] = React.useState(false)
   const reservar = !convidado
   const [visor, setVisor] = React.useState<number | null>(null)
@@ -1366,7 +1392,23 @@ function PaginaLanding({
                 <h2 className="lp-faixa-h">{T.rsvpT}</h2>
                 <p className="lp-p">{T.rsvpTexto}</p>
               </div>
-              <button type="button" className="lp-b lp-b-branco" aria-expanded={rsvpAberto} onClick={() => setRsvpAberto((v) => !v)}>
+              <button
+                type="button"
+                className="lp-b lp-b-branco"
+                aria-expanded={rsvpAberto}
+                onClick={() => {
+                  const abrir = !rsvpAberto
+                  setRsvpAberto(abrir)
+                  // ao abrir, a página desce devagar até à carta, enquanto ela se abre
+                  if (abrir)
+                    window.setTimeout(() => {
+                      const r = raiz.current
+                      if (!r) return
+                      const topo = r.querySelector<HTMLElement>(".sc-topo")
+                      rolarAte(r, r.querySelector<HTMLElement>(".lp-form-abre"), (topo?.offsetHeight ?? 0) + 24)
+                    }, 160)
+                }}
+              >
                 <Ic i="check" t={18} />
                 {rsvpAberto ? T.rsvpFechar : T.rsvpAbrir}
                 <Ic i="seta" t={17} />
@@ -1374,13 +1416,17 @@ function PaginaLanding({
               {orn?.faixa ? <Orn src={orn.faixa} className="lp-orn-faixa" de="direita" /> : <Flores />}
             </div>
           )}
-          {rsvpAberto || confirmado ? (
-            <div className="lp-form cv-rsvp" data-confirmado={confirmado || undefined}>
-              {previa ? (
-                <Confirmacao site={site} L={L} convite={convite} previa={previa} />
-              ) : (
-                <ConfirmacaoCarta site={site} L={L} convite={convite} envelope={orn?.envelopeResposta} />
-              )}
+          {rsvpMontado || confirmado ? (
+            <div className="lp-form-abre" data-fase={confirmado ? "aberto" : rsvpFase}>
+              <div className="lp-form-abre-i">
+                <div className="lp-form cv-rsvp" data-confirmado={confirmado || undefined}>
+                  {previa ? (
+                    <Confirmacao site={site} L={L} convite={convite} previa={previa} />
+                  ) : (
+                    <ConfirmacaoCarta site={site} L={L} convite={convite} envelope={orn?.envelopeResposta} />
+                  )}
+                </div>
+              </div>
             </div>
           ) : null}
         </section>

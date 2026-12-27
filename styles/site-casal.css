@@ -2429,3 +2429,13 @@ input.lp-contrib-campo{min-height:42px;border-radius:999px}
   .sc-site[data-tema="escuro"][data-centro="aberto"] .lp-hero::after{background:linear-gradient(transparent 66%,var(--sc-fundo) 96%),
     radial-gradient(ellipse 30% 58% at 50% 54%,color-mix(in oklab,var(--sc-fundo) 58%,transparent) 0%,color-mix(in oklab,var(--sc-fundo) 34%,transparent) 55%,transparent 100%)}
 }
+
+/* abrir a confirmação com suavidade (27/12/2026): a altura cresce devagar e a carta sobe e aparece; ao fechar, ao contrário */
+.lp-form-abre{display:grid;grid-template-rows:0fr;transition:grid-template-rows .85s cubic-bezier(.25,.8,.25,1)}
+.lp-form-abre[data-fase="a-abrir"],.lp-form-abre[data-fase="aberto"]{grid-template-rows:1fr}
+.lp-form-abre-i{min-height:0;overflow:hidden}
+/* depois de aberta, nada fica cortado (sombras, ornamentos, a carta a voar para o envelope) */
+.lp-form-abre[data-fase="aberto"] .lp-form-abre-i{overflow:visible}
+.lp-form-abre .lp-form{opacity:0;transform:translateY(22px);transition:opacity .55s ease,transform .75s cubic-bezier(.25,.8,.25,1)}
+.lp-form-abre:is([data-fase="a-abrir"],[data-fase="aberto"]) .lp-form{opacity:1;transform:none;transition:opacity .7s ease .18s,transform .9s cubic-bezier(.25,.8,.25,1) .12s}
+@media (prefers-reduced-motion:reduce){.lp-form-abre,.lp-form-abre .lp-form{transition:none}}
