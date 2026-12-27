@@ -2519,3 +2519,6 @@ input.lp-contrib-campo{min-height:42px;border-radius:999px}
 .sc-marca span{font-family:var(--font-lamoric),Georgia,serif;font-weight:400;font-size:clamp(26px,4.4cqi,58px);letter-spacing:.16em;line-height:1.4;padding-left:.16em;white-space:nowrap;color:var(--sc-destaque,#7A5E26)}
 .sc-site[data-tema="escuro"] .sc-marca-i{opacity:.09}
 @media print{.sc-marca{display:none}}
+/* marca de fundo ainda mais leve (27/12/2026): quase só se adivinha, para não interferir na leitura */
+.sc-marca-i{opacity:.035}
+.sc-site[data-tema="escuro"] .sc-marca-i{opacity:.045}
