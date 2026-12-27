@@ -3155,14 +3155,13 @@ function PartilhaFotos({ site, L, convidado, quem: quemInicial }: { site: Site; 
   )
 }
 
-/** A marca da Véu & Aliança como fundo fixo de cada site: o símbolo e o nome, muito leves, ficam no meio do ecrã
+/** A marca da Véu & Aliança como fundo fixo de cada site: só o símbolo, muito leve, ficam no meio do ecrã
  *  enquanto o site desce (sticky, porque dentro dos aparelhos o «fixed» não fica preso ao ecrã). */
 function MarcaFundo() {
   return (
     <div className="sc-marca" aria-hidden="true">
       <div className="sc-marca-i">
         <Image className="sc-marca-simbolo" src="/brand/simbolo-mais-curto-ouro.png" alt="" width={560} height={560} sizes="560px" />
-        <span>{pt.marca.nomeLogo}</span>
       </div>
     </div>
   )
