@@ -7,6 +7,8 @@ import * as React from "react"
 import Link from "next/link"
 import { simulacao as SIM, pt } from "@/content/pt"
 import { dominio } from "@/lib/site"
+import QRCode from "qrcode"
+import { aoChegar, apagarFicheiro, ePartilhaVideo, listarFicheiros, type FicheiroPartilha } from "@/lib/partilha"
 import { planosCasamento } from "@/data/planos"
 import { faltam } from "@/lib/convite"
 import {
@@ -359,6 +361,8 @@ export default function PainelSite() {
         </section>
       </div>
 
+      <FotosConvidados site={site.endereco} />
+
       <p className="ps-fim">
         <button
           type="button"
@@ -389,5 +393,126 @@ function Aviso({ texto, ajuda, children }: { texto: string; ajuda?: string; chil
       {ajuda ? <p className="ovs-grupo-ajuda">{ajuda}</p> : null}
       {children}
     </div>
+  )
+}
+
+/** Fotos e vídeos que os convidados enviaram (lib/partilha.ts): só aqui se veem e descarregam. */
+function FotosConvidados({ site }: { site: string }) {
+  const [lista, setLista] = React.useState<FicheiroPartilha[]>([])
+  const [urls, setUrls] = React.useState<Record<string, string>>({})
+  const [qr, setQr] = React.useState("")
+
+  React.useEffect(() => {
+    let vivo = true
+    const ler = () => listarFicheiros(site).then((l) => vivo && setLista(l.sort((a, b) => b.em - a.em)))
+    ler()
+    const parar = aoChegar(site, ler)
+    return () => {
+      vivo = false
+      parar()
+    }
+  }, [site])
+
+  // um endereço temporário por ficheiro, libertado quando o ficheiro sai da lista
+  React.useEffect(() => {
+    const novos: Record<string, string> = {}
+    for (const f of lista) novos[f.id] = urls[f.id] ?? URL.createObjectURL(f.blob)
+    for (const id of Object.keys(urls)) if (!novos[id]) URL.revokeObjectURL(urls[id])
+    setUrls(novos)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lista])
+  React.useEffect(() => () => Object.values(urls).forEach((u) => URL.revokeObjectURL(u)), []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  React.useEffect(() => {
+    QRCode.toString(`https://${site}.${dominio}/#fotos`, { type: "svg", margin: 2, errorCorrectionLevel: "M" }).then(setQr)
+  }, [site])
+
+  const fotos = lista.filter((f) => !ePartilhaVideo(f.tipo)).length
+  const videos = lista.length - fotos
+
+  const descarregar = (f: FicheiroPartilha) => {
+    const a = document.createElement("a")
+    a.href = urls[f.id] ?? URL.createObjectURL(f.blob)
+    a.download = f.nome
+    a.click()
+  }
+  const tudo = async () => {
+    for (const f of lista) {
+      descarregar(f)
+      await new Promise((r) => setTimeout(r, 350))
+    }
+  }
+  const qrFicheiro = () => {
+    const a = document.createElement("a")
+    a.href = URL.createObjectURL(new Blob([qr], { type: "image/svg+xml" }))
+    a.download = `qr-fotos-${site}.svg`
+    a.click()
+  }
+
+  return (
+    <section className="ps-bloco ps-fotos" aria-labelledby="ps-fotos" aria-live="polite">
+      <div className="ps-bloco-t">
+        <h2 id="ps-fotos">{T.fotosH}</h2>
+        {lista.length ? (
+          <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm" onClick={tudo}>
+            {T.fotosTudo}
+          </button>
+        ) : null}
+      </div>
+      <div className="ps-fotos-cab">
+        <p className="ps-meta">
+          {T.fotosTexto}
+          {lista.length ? ` ${T.fotosResumo(fotos, videos)}.` : ""}
+        </p>
+        <div className="ps-fotos-qr">
+          {qr ? <span className="ps-fotos-qr-i" aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} /> : null}
+          <div>
+            <button type="button" className="ps-link" onClick={qrFicheiro}>
+              {T.fotosQr}
+            </button>
+            <p className="ps-meta">{T.fotosQrAjuda}</p>
+          </div>
+        </div>
+      </div>
+      {lista.length ? (
+        <ul className="ps-fotos-l">
+          {lista.map((f) => (
+            <li key={f.id}>
+              <div className="ps-fotos-m">
+                {urls[f.id] ? (
+                  ePartilhaVideo(f.tipo) ? (
+                    <video src={urls[f.id]} controls preload="metadata" />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={urls[f.id]} alt={f.nome} loading="lazy" />
+                  )
+                ) : null}
+              </div>
+              <p className="ps-meta">
+                {T.fotosDe(f.quem)} · {dataPt(new Date(f.em).toISOString(), true)}
+              </p>
+              <div className="ps-linha-acoes">
+                <button type="button" className="ovs-btn ovs-btn-line ovs-btn-sm" onClick={() => descarregar(f)}>
+                  {T.fotosDescarregar}
+                </button>
+                <button
+                  type="button"
+                  className="ps-link"
+                  onClick={async () => {
+                    if (!window.confirm(T.fotosApagarConfirmar)) return
+                    await apagarFicheiro(f.id)
+                    setLista((l) => l.filter((x) => x.id !== f.id))
+                  }}
+                >
+                  {T.fotosApagar}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="ps-vazio">{T.fotosVazio}</p>
+      )}
+    </section>
   )
 }

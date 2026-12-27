@@ -469,6 +469,7 @@ const iconeParte: Record<ParteId, Boxicone> = {
   vestuario: "cabide",
   presentes: "presente",
   perguntas: "pergunta",
+  partilha: "enviar",
   historia: "coracao",
   galeria: "galeria",
 }
@@ -626,6 +627,15 @@ function FormParte(p: Props & { id: ParteId; nFotos: number }) {
         <Campo id="ed-ve" rotulo={F.texto}>
           <textarea rows={4} {...ligado(site.vestuario.texto, (v) => mudar((s) => ({ ...s, vestuario: { ...s.vestuario, texto: v } })), "ed-ve")} />
         </Campo>
+      )
+    case "partilha":
+      return (
+        <>
+          <Campo id="ed-pa" rotulo={F.texto}>
+            <textarea rows={3} {...ligado(site.partilha.texto, (v) => mudar((s) => ({ ...s, partilha: { ...s.partilha, texto: v } })), "ed-pa")} />
+          </Campo>
+          <p className="ovs-grupo-ajuda ed-nota">{S.partilhaNota}</p>
+        </>
       )
     case "presentes":
       return <FormPresentes {...p} />

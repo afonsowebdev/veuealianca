@@ -87,6 +87,8 @@ export type Site = {
     express: string
   }
   perguntas: { mostrar: boolean; itens: Pergunta[] }
+  /** Fotografias e vídeos que os convidados enviam no dia: só os noivos os veem e descarregam (no painel). */
+  partilha: { mostrar: boolean; texto: string }
   historia: { mostrar: boolean; titulo: string; texto: string }
   galeria: { mostrar: boolean }
   /** O topo: um dos vídeos do sistema (o do modelo, se vazio) ou a fotografia dos noivos, com o enquadramento
@@ -115,6 +117,7 @@ export type ParteId =
   | "vestuario"
   | "presentes"
   | "perguntas"
+  | "partilha"
   | "historia"
   | "galeria"
 export type GrupoId = "essencial" | "convidados" | "vos"
@@ -132,6 +135,7 @@ export const partes: { id: ParteId; grupo: GrupoId; escondivel: boolean }[] = [
   { id: "vestuario", grupo: "convidados", escondivel: true },
   { id: "presentes", grupo: "convidados", escondivel: true },
   { id: "perguntas", grupo: "convidados", escondivel: true },
+  { id: "partilha", grupo: "convidados", escondivel: true },
   { id: "historia", grupo: "vos", escondivel: true },
   { id: "galeria", grupo: "vos", escondivel: true },
 ]
@@ -152,6 +156,9 @@ export function visivel(s: Site, id: ParteId): boolean {
     case "historia":
     case "galeria":
       return s[id].mostrar
+    // sites guardados antes de existir esta parte (27/12/2026) também a mostram
+    case "partilha":
+      return s.partilha?.mostrar ?? true
     default:
       return true
   }
@@ -179,6 +186,8 @@ export function falta(s: Site, id: ParteId, nFotos = 0): boolean {
       return v(s.presentes.mbway) && v(s.presentes.iban)
     case "perguntas":
       return !s.perguntas.itens.some((x) => x.p.trim() && x.r.trim())
+    case "partilha":
+      return false
     case "historia":
       return v(s.historia.texto)
     case "galeria":
@@ -274,6 +283,7 @@ export function siteInicial(modelo: string, nome1 = "", nome2 = "", data = "", h
       express: "",
     },
     perguntas: { mostrar: true, itens: EX.perguntas.map((x) => ({ id: novoId(), ...x })) },
+    partilha: { mostrar: true, texto: EX.partilha },
     historia: { mostrar: true, titulo: EX.historiaTitulo, texto: EX.historia },
     galeria: { mostrar: false },
     capa: { tipo: "video", video: "", pc: { ...enquadramentoPadrao }, tel: { ...enquadramentoPadrao } },
@@ -308,6 +318,7 @@ export function lerSite(raw: unknown): Site | undefined {
   const ve = obj(r.vestuario)
   const pr = obj(r.presentes)
   const pe = obj(r.perguntas)
+  const pa = obj(r.partilha)
   const hi = obj(r.historia)
   const ca = obj(r.capa)
   const ga = obj(r.galeria)
@@ -372,6 +383,7 @@ export function lerSite(raw: unknown): Site | undefined {
       mostrar: sim(pe.mostrar, true),
       itens: lista(pe.itens, (x) => ({ id: txt(x.id) || novoId(), p: txt(x.p), r: txt(x.r) })) ?? b.perguntas.itens,
     },
+    partilha: { mostrar: sim(pa.mostrar, true), texto: txt(pa.texto, b.partilha.texto) },
     historia: { mostrar: sim(hi.mostrar, true), titulo: txt(hi.titulo, b.historia.titulo), texto: txt(hi.texto, b.historia.texto) },
     galeria: { mostrar: sim(ga.mostrar, false) },
     capa: {

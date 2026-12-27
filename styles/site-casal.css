@@ -2451,3 +2451,62 @@ input.lp-contrib-campo{min-height:42px;border-radius:999px}
 .lp-desejo-b[data-primeiro]{gap:8px;opacity:.92}
 .lp-desejo-b[data-primeiro]:hover{opacity:1}
 @container site (max-width:599px){.lp-primeiro{text-align:center;justify-content:center}.lp .lp-primeiro-b{width:100%;justify-content:center}}
+
+/* ——— Fotos dos convidados (27/12/2026): enviar fotografias e vídeos; no computador, também por QR code ——— */
+.lp-partilha{text-align:center}
+.lp-partilha-c{max-width:980px;margin:0 auto}
+.lp-partilha-texto{max-width:620px;margin:0 auto 28px}
+.lp-partilha-g{display:grid;gap:22px;align-items:stretch}
+.lp-partilha-envio{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:26px;border-radius:22px;text-align:left;
+  background:color-mix(in oklab,var(--sc-alt) 60%,var(--sc-fundo));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--lp-ouro) 30%,transparent)}
+.lp-partilha-nome{font-family:var(--font-poppins),system-ui,sans-serif;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sc-suave)}
+.lp-partilha-input{width:100%;padding:13px 16px;border-radius:12px;border:1px solid color-mix(in oklab,var(--lp-ouro) 40%,transparent);background:var(--sc-fundo);
+  font-family:var(--cv-texto);font-size:18px;color:var(--sc-tinta)}
+.lp-partilha-input:focus-visible{outline:2px solid var(--sc-destaque);outline-offset:2px}
+.lp-partilha-zona{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:210px;margin-top:8px;padding:26px 20px;
+  border-radius:18px;border:1.5px dashed color-mix(in oklab,var(--lp-ouro) 60%,transparent);background:var(--sc-fundo);cursor:pointer;text-align:center;
+  transition:border-color .25s ease,background-color .25s ease,transform .25s ease}
+.lp-partilha-zona:hover{border-color:var(--sc-destaque);background:color-mix(in oklab,var(--lp-ouro) 6%,var(--sc-fundo));transform:translateY(-2px)}
+.lp-partilha-zona:focus-within{outline:2px solid var(--sc-destaque);outline-offset:3px}
+.lp-partilha-ic{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;color:var(--sc-destaque);background:color-mix(in oklab,var(--lp-ouro) 12%,var(--sc-fundo));
+  box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--lp-ouro) 45%,transparent)}
+.lp-partilha-b{font-family:var(--font-poppins),system-ui,sans-serif;font-size:17px;font-weight:500;color:var(--sc-destaque)}
+.lp-partilha-zona small{font-family:var(--cv-texto);font-size:15px;line-height:1.45;color:var(--sc-suave)}
+.lp-partilha-feito{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:300px;text-align:center;outline:none}
+.lp-partilha-ft{margin:6px 0 0;font-family:var(--cv-titulos);font-style:italic;font-size:30px;color:var(--sc-tinta)}
+.lp-partilha-fp{margin:0 0 10px;font-family:var(--cv-texto);font-size:18px;color:var(--sc-suave)}
+.lp-partilha-aviso{margin:4px 0 8px;font-family:var(--cv-texto);font-size:15.5px;color:#8a3b2a}
+.sc-site[data-tema="escuro"] .lp-partilha-aviso{color:#f0b4a4}
+.lp-partilha-roda{width:44px;height:44px;border-radius:50%;border:3px solid color-mix(in oklab,var(--lp-ouro) 25%,transparent);border-top-color:var(--sc-destaque);animation:lp-roda 1s linear infinite}
+@keyframes lp-roda{to{transform:rotate(360deg)}}
+/* QR code: só no computador (no telemóvel já se está no telemóvel) */
+.lp-partilha-qr{display:none}
+.lp-partilha-qr-img{display:block;width:180px;height:180px;padding:14px;border-radius:16px;background:#FFFDF8;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--lp-ouro) 35%,transparent),0 14px 30px -18px rgba(60,45,20,.35)}
+.lp-partilha-qr-img svg{display:block;width:100%;height:100%}
+.lp-partilha-qr-t{display:flex;align-items:center;gap:8px;margin:18px 0 4px;font-family:var(--font-poppins),system-ui,sans-serif;font-size:16px;font-weight:500;color:var(--sc-tinta)}
+.lp-partilha-qr-t .lp-ic{color:var(--sc-destaque)}
+.lp-partilha-qr-p{max-width:260px;margin:0;font-family:var(--cv-texto);font-size:16px;line-height:1.5;color:var(--sc-suave)}
+@container site (min-width:900px){
+  .lp-partilha-g{grid-template-columns:1.35fr 1fr}
+  .lp-partilha-qr{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;border-radius:22px;
+    background:color-mix(in oklab,var(--sc-alt) 60%,var(--sc-fundo));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--lp-ouro) 30%,transparent)}
+}
+.lp-partilha-privado{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 0;font-family:var(--cv-texto);font-size:16px;color:var(--sc-suave)}
+.lp-partilha-privado .lp-ic{color:var(--sc-destaque);flex:none}
+/* nos outros modelos (página simples) */
+.sc-bloco[data-parte="partilha"] .lp-partilha-c{text-align:center}
+@media (prefers-reduced-motion:reduce){.lp-partilha-zona{transition:none}.lp-partilha-roda{animation-duration:3s}}
+
+/* painel: fotos e vídeos dos convidados (27/12/2026) */
+.ps-fotos{margin-top:clamp(36px,4vw,56px)}
+.ps-fotos-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px}
+.ps-fotos-cab>.ps-meta{max-width:560px}
+.ps-fotos-qr{display:flex;align-items:center;gap:14px;max-width:420px}
+.ps-fotos-qr-i{flex:0 0 72px;width:72px;height:72px;padding:6px;background:#fff;border:1px solid var(--ovs-line,rgba(0,0,0,.12));border-radius:8px}
+.ps-fotos-qr-i svg{display:block;width:100%;height:100%}
+.ps-fotos-qr .ps-link{padding-left:0;font-size:14px;color:var(--ovs-ink)}
+.ps-fotos-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px;list-style:none;margin:0;padding:0}
+.ps-fotos-l li{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ps-fotos-m{aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:rgba(0,0,0,.05)}
+.ps-fotos-m :is(img,video){display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.ps-fotos-m img{background:none}

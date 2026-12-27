@@ -20,7 +20,9 @@ import { contentor, escala, rolarAte } from "@/lib/rolar"
 import { useContribuicoes, useEscolhas, valorNumero, type Escolha, type FormaOferta } from "@/lib/presentes"
 import { quotasPresente } from "@/data/presentes"
 import { useConfirmacoes } from "@/lib/confirmacoes"
-import { estiloSite, horaPt, ibanBonito, inicial, ordenarMomentos, urlSegura, visivel, type ParteId, type Site } from "@/lib/site"
+import { ePartilhaVideo, enviarFicheiros, limitesPartilha, type ResultadoEnvio } from "@/lib/partilha"
+import QRCode from "qrcode"
+import { dominio, estiloSite, horaPt, ibanBonito, inicial, ordenarMomentos, urlSegura, visivel, type ParteId, type Site } from "@/lib/site"
 
 const S = pt.site.paginas.criar.site
 const EX = S.exemplos
@@ -392,6 +394,15 @@ export default function SiteCasal({
                   ) : null}
                 </div>
               ) : null}
+            </>,
+          )}
+
+          {bloco(
+            "partilha",
+            S.partes.partilha.nome,
+            <>
+              <h3 className="cv-h">{L.landing.partilhaT}</h3>
+              <PartilhaFotos site={site} L={L} convidado={convidado} quem={convite?.nome} />
             </>,
           )}
 
@@ -848,6 +859,13 @@ function PaginaLanding({
     setRsvpAberto(true)
     ir("confirmacao")
   }
+  // o QR code das fotos abre o site com #fotos: desce até à secção de enviar
+  React.useEffect(() => {
+    if (window.location.hash !== "#fotos") return
+    const t = window.setTimeout(() => ir("partilha"), 700)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir
+  }, [])
   // «Confirmar presença» do cabeçalho também abre o formulário
   React.useEffect(() => {
     const r = raiz.current
@@ -1448,6 +1466,16 @@ function PaginaLanding({
               </div>
             </div>
           ) : null}
+        </section>
+      ) : null}
+
+      {/* 9b · fotos e vídeos dos convidados (só os noivos os veem) */}
+      {ver("partilha") ? (
+        <section className="lp-sec lp-partilha" data-parte="partilha" aria-label={S.partes.partilha.nome}>
+          {editar("partilha")}
+          {kicker(T.partilhaK, "ambas")}
+          <h2 className="lp-h2">{T.partilhaT}</h2>
+          <PartilhaFotos site={site} L={L} convidado={convidado} quem={convite?.nome} />
         </section>
       ) : null}
 
@@ -3003,5 +3031,126 @@ function CabecalhoMenu({
         </>
       ) : null}
     </header>
+  )
+}
+
+/** Fotos dos convidados: escolhem fotografias e vídeos (ou, no computador, leem o QR code para enviar do telemóvel).
+ *  Nunca se mostra o que foi enviado (nem o próprio): só a confirmação. Os noivos veem e descarregam no painel. */
+function PartilhaFotos({ site, L, convidado, quem: quemInicial }: { site: Site; L: Rotulos; convidado: boolean; quem?: string }) {
+  const T = L.landing
+  const [quem, setQuem] = React.useState(quemInicial ?? "")
+  const [fase, setFase] = React.useState<"escolher" | "a-enviar" | "feito" | "erro">("escolher")
+  const [n, setN] = React.useState(0)
+  const [res, setRes] = React.useState<ResultadoEnvio | null>(null)
+  const [qr, setQr] = React.useState("")
+  const entrada = React.useRef<HTMLInputElement>(null)
+  const estado = React.useRef<HTMLDivElement>(null)
+  const id = React.useId()
+
+  // o QR code leva ao site no telemóvel: no link do convidado, o próprio link; no editor, o endereço do site
+  React.useEffect(() => {
+    const url = convidado ? `${window.location.origin}${window.location.pathname}#fotos` : `https://${site.endereco}.${dominio}/#fotos`
+    let vivo = true
+    QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#2F2E26", light: "#00000000" } })
+      .then((svg) => vivo && setQr(svg))
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [convidado, site.endereco])
+
+  const enviar = async (lista: FileList | null) => {
+    const fs = lista ? Array.from(lista) : []
+    if (!fs.length) return
+    setN(fs.length)
+    setFase("a-enviar")
+    try {
+      // no editor e nas páginas dos modelos só se mostra como fica: nada é guardado
+      const r = convidado
+        ? await enviarFicheiros(site.endereco, fs, quem)
+        : {
+            aceites: fs.length,
+            fotos: fs.filter((f) => !ePartilhaVideo(f.type)).length,
+            videos: fs.filter((f) => ePartilhaVideo(f.type)).length,
+            recusados: [],
+          }
+      setRes(r)
+      setFase(r.aceites ? "feito" : "erro")
+    } catch {
+      setRes(null)
+      setFase("erro")
+    }
+    if (entrada.current) entrada.current.value = ""
+    requestAnimationFrame(() => estado.current?.focus())
+  }
+
+  return (
+    <div className="lp-partilha-c">
+      <p className="lp-p lp-partilha-texto">{site.partilha?.texto || EX.partilha}</p>
+      <div className="lp-partilha-g">
+        <div className="lp-partilha-envio">
+          {fase === "feito" && res ? (
+            <div ref={estado} tabIndex={-1} className="lp-partilha-feito" role="status">
+              <span className="lp-partilha-ic" aria-hidden="true">
+                <Ic i="check" t={26} />
+              </span>
+              <p className="lp-partilha-ft">{T.partilhaObrigadoT}</p>
+              <p className="lp-partilha-fp">{T.partilhaObrigado(res.fotos, res.videos)}</p>
+              {res.recusados.length ? <p className="lp-partilha-aviso">{T.partilhaRecusados(res.recusados.length)}</p> : null}
+              <button type="button" className="lp-b lp-b-linha" onClick={() => setFase("escolher")}>
+                <Ic i="enviar" t={18} />
+                {T.partilhaMais}
+              </button>
+            </div>
+          ) : fase === "a-enviar" ? (
+            <div ref={estado} tabIndex={-1} className="lp-partilha-feito" role="status" aria-live="polite">
+              <span className="lp-partilha-roda" aria-hidden="true" />
+              <p className="lp-partilha-fp">{T.partilhaAEnviar(n)}</p>
+            </div>
+          ) : (
+            <>
+              <label className="lp-partilha-nome" htmlFor={`${id}-q`}>
+                {T.partilhaQuem}
+              </label>
+              <input id={`${id}-q`} className="lp-partilha-input" value={quem} maxLength={80} autoComplete="name" onChange={(e) => setQuem(e.target.value)} />
+              <label className="lp-partilha-zona">
+                <input
+                  ref={entrada}
+                  type="file"
+                  accept="image/*,video/*"
+                  multiple
+                  className="ovs-sr"
+                  onChange={(e) => enviar(e.target.files)}
+                />
+                <span className="lp-partilha-ic" aria-hidden="true">
+                  <Ic i="enviar" t={30} />
+                </span>
+                <span className="lp-partilha-b">{T.partilhaEscolher}</span>
+                <small>{T.partilhaLimites(limitesPartilha.fotoMB, limitesPartilha.videoMB, limitesPartilha.porEnvio)}</small>
+              </label>
+              {fase === "erro" ? (
+                <p ref={estado} tabIndex={-1} className="lp-partilha-aviso" role="alert">
+                  {res?.recusados.length ? T.partilhaRecusados(res.recusados.length) : T.partilhaErro}
+                </p>
+              ) : null}
+            </>
+          )}
+        </div>
+        {qr ? (
+          <div className="lp-partilha-qr">
+            <span className="lp-partilha-qr-img" aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} />
+            <p className="lp-partilha-qr-t">
+              <Ic i="qr" t={18} />
+              {T.partilhaQrT}
+            </p>
+            <p className="lp-partilha-qr-p">{T.partilhaQrTexto}</p>
+          </div>
+        ) : null}
+      </div>
+      <p className="lp-partilha-privado">
+        <Ic i="cadeado" t={15} />
+        {T.partilhaPrivado}
+      </p>
+    </div>
   )
 }
