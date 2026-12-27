@@ -1070,14 +1070,14 @@
 .sc-site[data-tema="escuro"][data-centro="aberto"] .lp-hero-t{background:none;box-shadow:none}
 .sc-site[data-tema="escuro"] .lp-contagem{background:var(--sc-alt)}
 .sc-site[data-tema="escuro"] .sc-lingua-troca{background:color-mix(in oklab,var(--sc-fundo) 60%,transparent)}
-.sc-site[data-tema="escuro"] .lp-hero-media{filter:brightness(.78) saturate(.9)}
+.sc-site[data-tema="escuro"] .lp-hero-media{filter:brightness(.9) saturate(.95)}
 .sc-site[data-tema="escuro"] .lp-cartoes li,.sc-site[data-tema="escuro"] .lp-acordeao details{background:var(--sc-alt);border-color:color-mix(in oklab,var(--sc-tinta) 12%,transparent)}
 .sc-site[data-tema="escuro"] .lp-vestuario{background:var(--sc-alt)}
 .sc-site[data-tema="escuro"] .lp-hero-t .lp-contagem{background:none}
 /* faixa da confirmação e rodapé: bronze escuro, para o texto claro ter contraste AA */
-.sc-site[data-tema="escuro"] .lp{--lp-escuro:color-mix(in oklab,var(--sc-destaque) 26%,#14110c)}
-.sc-site[data-tema="escuro"] .lp-b-branco{background:var(--sc-tinta);color:#14110c}
-.sc-site[data-tema="escuro"] .lp-faixa{background:radial-gradient(120% 160% at 20% 0%,color-mix(in oklab,var(--sc-destaque) 38%,#14110c),var(--lp-escuro))}
+.sc-site[data-tema="escuro"] .lp{--lp-escuro:color-mix(in oklab,var(--sc-destaque) 26%,#2B261F)}
+.sc-site[data-tema="escuro"] .lp-b-branco{background:var(--sc-tinta);color:#2B261F}
+.sc-site[data-tema="escuro"] .lp-faixa{background:radial-gradient(120% 160% at 20% 0%,color-mix(in oklab,var(--sc-destaque) 38%,#2B261F),var(--lp-escuro))}
 
 /* ——— Ornamentos fotográficos (modelo.ornamentos): rosas e pétalas brancas verdadeiras, com entrada suave ——— */
 .lp-orn{display:block;height:auto;pointer-events:none;user-select:none;filter:drop-shadow(0 14px 22px rgba(46,20,24,.16))}

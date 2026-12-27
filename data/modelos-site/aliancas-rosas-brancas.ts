@@ -9,8 +9,8 @@ export const modelo: ModeloSite = {
   nome: "Rosas Brancas",
   tema: "aliancas",
   cores: { fundo: "#F7F5EE", alt: "#EEEBE0", tinta: "#2F2E26", suave: "#5E5C50", destaque: "#7A5E26" },
-  // tema escuro: carvão quente e marfim, dourado claro (contraste AA)
-  coresEscuras: { fundo: "#1B1915", alt: "#25221C", tinta: "#F1EBDD", suave: "#BFB6A3", destaque: "#D4B579" },
+  // tema escuro: castanho-moca quente (não muito escuro), marfim e dourado claro; contraste AA (texto ≥ 6,4:1)
+  coresEscuras: { fundo: "#3A352E", alt: "#453F36", tinta: "#F6F0E4", suave: "#D6CCB9", destaque: "#E3C892" },
   // fotografias de rosas e pétalas brancas (originais em rosas-brancas-png/, versões leves em public/modelos-site/rosas-brancas/)
   ornamentos: {
     petalas: [1, 2, 3, 4].map((n) => `/modelos-site/rosas-brancas/petala-${n}.webp`),
