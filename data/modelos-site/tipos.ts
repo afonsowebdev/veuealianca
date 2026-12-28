@@ -100,7 +100,10 @@ export type DesenhoSite = {
   /** Centro do topo na página em secções: "convite" (cartão em arco com filete dourado, à direita da imagem)
       ou "aberto" (sem cartão, ao centro, sobre a imagem com um véu marfim). */
   centro: "convite" | "aberto"
+  /** Página em secções desenhada em cartões (28/12/2026, Luz Quente): topo com o vídeo de fundo e um cartão com a data,
+      o local e a contagem; história num cartão; confirmação e presentes lado a lado; vestuário e alojamento lado a lado. */
+  cartoes: boolean
 }
 
-export const desenhoPadrao: DesenhoSite = { topo: "baixo", veu: 1, cantos: "retos", titulos: "normal", texto: "centro", cabecalho: "simples", pagina: "lista", centro: "convite" }
+export const desenhoPadrao: DesenhoSite = { topo: "baixo", veu: 1, cantos: "retos", titulos: "normal", texto: "centro", cabecalho: "simples", pagina: "lista", centro: "convite", cartoes: false }
 

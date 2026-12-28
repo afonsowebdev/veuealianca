@@ -202,6 +202,7 @@ export default function SiteCasal({
           aberto
           landing={d.pagina === "landing"}
           centrado={d.pagina === "landing" && d.centro === "aberto"}
+          cartoes={d.pagina === "landing" && d.cartoes}
           flor={modelo.ornamentos?.rodape}
         />
       ) : (
@@ -799,7 +800,7 @@ function PaginaLanding({
   // efeito de entrada: cada [data-entrar] ganha data-visto quando aparece no ecrã (também dentro dos aparelhos)
   React.useEffect(() => {
     const r = raiz.current
-    if (!r || !orn) return
+    if (!r) return
     const els = Array.from(r.querySelectorAll<HTMLElement>("[data-entrar]:not([data-visto])"))
     if (!("IntersectionObserver" in window)) {
       els.forEach((el) => el.setAttribute("data-visto", ""))
@@ -847,6 +848,10 @@ function PaginaLanding({
   }, [rsvpAberto])
   const [notaMapa, setNotaMapa] = React.useState(false)
   const reservar = !convidado
+  // desenho em cartões (Luz Quente): a lista de presentes e as sugestões de alojamento abrem por baixo dos cartões
+  const cartoes = desenhoDe(modelo).cartoes
+  const [presentesAberto, setPresentesAberto] = React.useState(false)
+  const [alojAberto, setAlojAberto] = React.useState(false)
   const [visor, setVisor] = React.useState<number | null>(null)
 
   const ir = (id: string) => {
@@ -858,6 +863,21 @@ function PaginaLanding({
   const confirmar = () => {
     setRsvpAberto(true)
     ir("confirmacao")
+  }
+  const abrirRsvp = () => {
+    const abrir = !rsvpAberto
+    setRsvpAberto(abrir)
+    if (abrir)
+      window.setTimeout(() => {
+        const r = raiz.current
+        if (!r) return
+        const topo = r.querySelector<HTMLElement>(".sc-topo")
+        rolarAte(r, r.querySelector<HTMLElement>(".lp-form-abre"), (topo?.offsetHeight ?? 0) + 24)
+      }, 160)
+  }
+  const abrirPresentes = () => {
+    if (desenhoDe(modelo).cartoes) setPresentesAberto(true)
+    ir("presentes")
   }
   // o QR code das fotos abre o site com #fotos: desce até à secção de enviar
   React.useEffect(() => {
@@ -942,88 +962,278 @@ function PaginaLanding({
     </p>
   )
 
+  const formRsvp = rsvpMontado || confirmado ? (
+            <div className="lp-form-abre" data-fase={confirmado ? "aberto" : rsvpFase}>
+              <div className="lp-form-abre-i">
+                <div className="lp-form cv-rsvp" data-confirmado={confirmado || undefined}>
+                  {previa ? (
+                    <Confirmacao site={site} L={L} convite={convite} previa={previa} />
+                  ) : (
+                    <ConfirmacaoCarta site={site} L={L} convite={convite} envelope={orn?.envelopeResposta} />
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : null
+  const blocoPresentes = ver("presentes") ? (
+        <section className="lp-sec lp-presentes" data-parte="presentes" aria-label={S.partes.presentes.nome}>
+          {editar("presentes")}
+          <div className="lp-oferta">
+            <div className="lp-oferta-foto" data-entrar="esquerda" aria-hidden="true">
+              <Image
+                src={fotos[2] ?? fotos[0] ?? videoModelo(modelo.slug).capa}
+                alt=""
+                fill
+                sizes="(max-width: 700px) 100vw, 60vw"
+                unoptimized
+              />
+            </div>
+            <div className="lp-oferta-cartao" data-entrar="direita">
+              <Orn src={orn?.presentes} className="lp-orn-presentes" de="direita" />
+              <span className="lp-presentes-medalha" aria-hidden="true">
+                <Ic i="presente" t={22} />
+              </span>
+              {kicker(T.presentesK, "ambas")}
+              <h2 className="lp-h2">{T.presentesT}</h2>
+              {site.presentes.texto.trim() ? <p className="lp-p">{site.presentes.texto.trim()}</p> : null}
+              {temDinheiro ? (
+                <dl className="lp-oferta-dados">
+                  {mb ? <Dado L={L} rotulo={L.mbway} icone="telemovel" valor={mb} /> : null}
+                  {iban ? <Dado L={L} rotulo={L.iban} icone="transferencia" valor={ibanBonito(iban)} copia={iban} nota={titular} /> : null}
+                  {iban && bic ? <Dado L={L} rotulo={T.bic} icone="globo" valor={bic} nota={T.bicNota} /> : null}
+                  {express ? <Dado L={L} rotulo={T.express} icone="telemovel" valor={express} /> : null}
+                </dl>
+              ) : (
+                <p className="lp-p lp-aviso" role="status">
+                  {T.presentesVazio}
+                </p>
+              )}
+              <p className="lp-direto">
+                <Ic i="escudo" t={16} />
+                {T.direto}
+              </p>
+            </div>
+          </div>
+
+          {desejos.length ? (
+            <div className="lp-desejos">
+              <Orn src={orn?.petalas?.[1]} className="lp-orn-desejos" de="cima" />
+              <p className="lp-desejos-k">
+                <span aria-hidden="true" />
+                {T.desejosK}
+                <span aria-hidden="true" />
+              </p>
+              {objetos.length ? (
+                <p className="lp-desejos-conta" aria-live="polite">
+                  {T.porEscolher(objetos.filter((x) => !x.oferecido && !escolhas[x.id]).length, objetos.length)}
+                </p>
+              ) : null}
+              {trancado ? (
+                <div className="lp-primeiro" role="note">
+                  <span className="lp-primeiro-ic" aria-hidden="true">
+                    <Ic i="cadeado" t={18} />
+                  </span>
+                  <div>
+                    <p className="lp-primeiro-t">{T.primeiroT}</p>
+                    <p className="lp-primeiro-p">{T.primeiroTexto}</p>
+                  </div>
+                  <button type="button" className="lp-b lp-b-cheio lp-primeiro-b" onClick={confirmar}>
+                    <Ic i="check" t={16} />
+                    {T.primeiroB}
+                  </button>
+                </div>
+              ) : null}
+              <ul className="lp-desejos-l">
+                {desejos.map((x, i) => (
+                  <Desejo
+                    key={x.id}
+                    L={L}
+                    dados={{ mb, iban, titular }}
+                    item={x}
+                    i={i}
+                    convidado={convidado}
+                    escolha={escolhas[x.id]}
+                    minha={!!escolhas[x.id] && escolhas[x.id].aparelho === eu}
+                    onEscolher={(nome, forma, mensagem) => escolher(x.id, nome, forma, mensagem)}
+                    onAnular={() => anular(x.id)}
+                    trancado={trancado}
+                    onConfirmar={confirmar}
+                    lua={
+                      x.lua ? (
+                        <ContribuirLua L={L} dados={{ mb, iban, titular }} onRegistar={(c) => registar({ ...c, item: x.id })} />
+                      ) : null
+                    }
+                  />
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null
+
   return (
-    <div className="cv-convite sc-convite lp">
+    <div className="cv-convite sc-convite lp" data-cartoes={cartoes ? "" : undefined}>
       {visor !== null && fotos.length ? <Visor fotos={fotos} i={Math.min(visor, fotos.length - 1)} setI={setVisor} T={T} /> : null}
       {/* 2 · topo */}
-      <section className="lp-hero" data-parte="capa" aria-label={S.partes.capa.nome}>
-        {editar("capa")}
-        <div className="lp-hero-media" aria-hidden="true">
-          <CapaMedia site={site} modelo={modelo} fotoCapa={fotoCapa} sizes="70vw" />
-        </div>
-        {orn?.petalas?.length ? (
-          <div className="lp-petalas" aria-hidden="true" data-entrar="">
-            {PETALAS_TOPO.map(([x, w, dur, atraso, balanco], i) => (
-              <span
-                key={i}
-                className="lp-petala"
-                style={
-                  {
-                    left: `${x}%`,
-                    "--w": `${w}px`,
-                    "--dur": `${dur}s`,
-                    "--atraso": `${atraso}s`,
-                    "--balanco": `${balanco}px`,
-                  } as CSSProperties
-                }
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={orn.petalas![i % orn.petalas!.length]} alt="" decoding="async" />
+      {cartoes ? (
+        <section className="lp-hero lpc-hero" data-parte="capa" aria-label={S.partes.capa.nome}>
+          {editar("capa")}
+          <div className="lpc-hero-media" aria-hidden="true">
+            <CapaMedia site={site} modelo={modelo} fotoCapa={fotoCapa} sizes="100vw" />
+          </div>
+          <div className="lpc-hero-in">
+            <div className="lpc-hero-t">
+              {kicker(L.vamosCasar, "ambas")}
+              <h1 className="lp-nomes">
+                {nomes[0]} <em>&amp;</em> {nomes[1]}
+              </h1>
+              <span className="lp-coracao" aria-hidden="true">
+                <Ic i="coracao" t={18} />
               </span>
-            ))}
-          </div>
-        ) : null}
-        <div className="lp-hero-t">
-          {kicker(L.vamosCasar, "ambas")}
-          <h1 className="lp-nomes">
-            {nomes[0]} <em>&amp;</em> {nomes[1]}
-          </h1>
-          <span className="lp-coracao" aria-hidden="true">
-            <Ic i="coracao" t={15} />
-          </span>
-          {ver("boasVindas") ? (
-            <p className="lp-hero-p" data-parte="boasVindas">
-              {site.boasVindas.texto.trim()}
-            </p>
-          ) : null}
-          {/* data como nos convites impressos: dia da semana | dia | hora, e o mês e o ano por baixo */}
-          <div className="lp-data" role="group" aria-label={`${dataLonga(data, L.locale)}, ${horaPt(hora)}`}>
-            <div className="lp-data-linha" aria-hidden="true">
-              <span className="lp-data-lado">{partesData(data, L.locale).semana}</span>
-              <span className="lp-data-dia">{partesData(data, L.locale).dia}</span>
-              <span className="lp-data-lado">
-                {T.as} {horaPt(hora)}
-              </span>
+              {ver("boasVindas") ? (
+                <p className="lp-hero-p" data-parte="boasVindas">
+                  {site.boasVindas.texto.trim()}
+                </p>
+              ) : null}
+              <div className="lp-botoes">
+                {ver("confirmacao") ? (
+                  <button type="button" className="lp-b lpc-b-branco" onClick={confirmar}>
+                    <Ic i="check" t={18} />
+                    {T.botoes.confirmar}
+                  </button>
+                ) : null}
+                {ver("presentes") ? (
+                  <button type="button" className="lp-b lpc-b-vidro" onClick={abrirPresentes}>
+                    <Ic i="presente" t={18} />
+                    {T.botoes.presentes}
+                  </button>
+                ) : null}
+              </div>
             </div>
-            <p className="lp-data-mes" aria-hidden="true">
-              {partesData(data, L.locale).mes} <i>·</i> {partesData(data, L.locale).ano}
-            </p>
+            {/* o cartão de vidro: data, hora, local (com o mapa) e a contagem */}
+            <aside className="lpc-info" data-parte="locais" aria-label={S.partes.locais.nome}>
+              <Folhas className="lpc-info-ramo" />
+              <ul className="lpc-info-l">
+                <li>
+                  <Ic i="calendario" t={22} />
+                  <span>{dataLonga(data, L.locale)}</span>
+                </li>
+                <li>
+                  <Ic i="relogio" t={22} />
+                  <span>{horaPt(hora)}</span>
+                </li>
+                {ver("locais")
+                  ? locais.map((l) => (
+                      <li key={l.t}>
+                        <Ic i="local" t={22} />
+                        <span>
+                          {locais.length > 1 ? <small>{l.t}</small> : null}
+                          {l.nome}
+                          {l.morada ? <small>{l.morada}</small> : null}
+                          <button type="button" className="lpc-info-mapa" onClick={() => setNotaMapa(true)}>
+                            {L.landing.cartoes.verMapa}
+                          </button>
+                        </span>
+                      </li>
+                    ))
+                  : null}
+              </ul>
+              <p className="cv-nota lpc-info-nota" role="status">
+                {notaMapa ? L.mapasNota : null}
+              </p>
+              {site.contagem ? (
+                <div className="lpc-faltam">
+                  <p className="lpc-faltam-k">
+                    <span aria-hidden="true" />
+                    {L.landing.cartoes.faltam}
+                    <span aria-hidden="true" />
+                  </p>
+                  <ContagemCartao data={data} hora={hora} L={L} />
+                </div>
+              ) : null}
+            </aside>
           </div>
-          <p className="lp-hero-local">
-            <Ic i="local" t={16} />
-            {cerimonia.nome}
-          </p>
-          <div className="lp-botoes">
-            {ver("confirmacao") ? (
-              <button type="button" className="lp-b lp-b-cheio" onClick={confirmar}>
-                <Ic i="check" t={18} />
-                {T.botoes.confirmar}
-              </button>
-            ) : null}
-            {ver("presentes") ? (
-              <button type="button" className="lp-b lp-b-linha" onClick={() => ir("presentes")}>
-                <Ic i="presente" t={18} />
-                {T.botoes.presentes}
-              </button>
-            ) : null}
+        </section>
+      ) : (
+        <section className="lp-hero" data-parte="capa" aria-label={S.partes.capa.nome}>
+          {editar("capa")}
+          <div className="lp-hero-media" aria-hidden="true">
+            <CapaMedia site={site} modelo={modelo} fotoCapa={fotoCapa} sizes="70vw" />
           </div>
-          {site.contagem ? (
-            <div className="lp-hero-contagem">
-              <ContagemCartao data={data} hora={hora} L={L} />
+          {orn?.petalas?.length ? (
+            <div className="lp-petalas" aria-hidden="true" data-entrar="">
+              {PETALAS_TOPO.map(([x, w, dur, atraso, balanco], i) => (
+                <span
+                  key={i}
+                  className="lp-petala"
+                  style={
+                    {
+                      left: `${x}%`,
+                      "--w": `${w}px`,
+                      "--dur": `${dur}s`,
+                      "--atraso": `${atraso}s`,
+                      "--balanco": `${balanco}px`,
+                    } as CSSProperties
+                  }
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={orn.petalas![i % orn.petalas!.length]} alt="" decoding="async" />
+                </span>
+              ))}
             </div>
           ) : null}
-        </div>
-      </section>
+          <div className="lp-hero-t">
+            {kicker(L.vamosCasar, "ambas")}
+            <h1 className="lp-nomes">
+              {nomes[0]} <em>&amp;</em> {nomes[1]}
+            </h1>
+            <span className="lp-coracao" aria-hidden="true">
+              <Ic i="coracao" t={15} />
+            </span>
+            {ver("boasVindas") ? (
+              <p className="lp-hero-p" data-parte="boasVindas">
+                {site.boasVindas.texto.trim()}
+              </p>
+            ) : null}
+            {/* data como nos convites impressos: dia da semana | dia | hora, e o mês e o ano por baixo */}
+            <div className="lp-data" role="group" aria-label={`${dataLonga(data, L.locale)}, ${horaPt(hora)}`}>
+              <div className="lp-data-linha" aria-hidden="true">
+                <span className="lp-data-lado">{partesData(data, L.locale).semana}</span>
+                <span className="lp-data-dia">{partesData(data, L.locale).dia}</span>
+                <span className="lp-data-lado">
+                  {T.as} {horaPt(hora)}
+                </span>
+              </div>
+              <p className="lp-data-mes" aria-hidden="true">
+                {partesData(data, L.locale).mes} <i>·</i> {partesData(data, L.locale).ano}
+              </p>
+            </div>
+            <p className="lp-hero-local">
+              <Ic i="local" t={16} />
+              {cerimonia.nome}
+            </p>
+            <div className="lp-botoes">
+              {ver("confirmacao") ? (
+                <button type="button" className="lp-b lp-b-cheio" onClick={confirmar}>
+                  <Ic i="check" t={18} />
+                  {T.botoes.confirmar}
+                </button>
+              ) : null}
+              {ver("presentes") ? (
+                <button type="button" className="lp-b lp-b-linha" onClick={() => ir("presentes")}>
+                  <Ic i="presente" t={18} />
+                  {T.botoes.presentes}
+                </button>
+              ) : null}
+            </div>
+            {site.contagem ? (
+              <div className="lp-hero-contagem">
+                <ContagemCartao data={data} hora={hora} L={L} />
+              </div>
+            ) : null}
+          </div>
+        </section>
+      )}
 
       {/* 3 · atalhos */}
       {atalhos.length ? (
@@ -1055,8 +1265,32 @@ function PaginaLanding({
         </nav>
       ) : null}
 
-      {/* 4 · a nossa história */}
-      {ver("historia") ? (
+      {/* 4 · a nossa história (no desenho em cartões: fotografia e texto num cartão) */}
+      {ver("historia") && cartoes ? (
+        <section className="lp-sec lpc-historia" data-parte="historia" aria-label={S.partes.historia.nome}>
+          {editar("historia")}
+          <div className="lpc-historia-foto">
+            {(fotosHistoria[0] ?? fotos[0]) ? (
+              <Image src={(fotosHistoria[0] ?? fotos[0])!} alt="" fill sizes="(max-width: 899px) 92vw, 560px" unoptimized />
+            ) : (
+              <Reservado nome={T.fotoCasal} icone="casal" mostrar={reservar} />
+            )}
+          </div>
+          <div className="lpc-historia-t">
+            {kicker(T.historiaK, "esquerda")}
+            <h2 className="lp-h2">{site.historia.titulo.trim() || L.historia}</h2>
+            <p className="lp-p">{historiaCurta}</p>
+            {historia.length > 220 ? (
+              <button type="button" className="lp-b lpc-b-linha" aria-expanded={historiaToda} onClick={() => setHistoriaToda((v) => !v)}>
+                {historiaToda ? T.historiaMenos : T.historiaMais}
+                <Ic i="seta" t={17} />
+              </button>
+            ) : null}
+          </div>
+          <Folhas className="lpc-historia-ramo" />
+        </section>
+      ) : null}
+      {ver("historia") && !cartoes ? (
         <section className="lp-sec lp-historia" data-parte="historia" aria-label={S.partes.historia.nome}>
           {editar("historia")}
           {/* um «&» enorme e ténue por trás, como marca de água */}
@@ -1207,7 +1441,7 @@ function PaginaLanding({
       ) : null}
 
       {/* 6 e 7 · locais e vestuário, lado a lado */}
-      {ver("locais") || ver("vestuario") ? (
+      {!cartoes && (ver("locais") || ver("vestuario")) ? (
         <div
           className="lp-par"
           data-so={ver("locais") && ver("vestuario") ? undefined : ""}
@@ -1285,7 +1519,7 @@ function PaginaLanding({
       ) : null}
 
       {/* alojamento (se estiver ligado) */}
-      {ver("alojamento") ? (
+      {!cartoes && ver("alojamento") ? (
         <section className="lp-sec lp-alojamento" data-parte="alojamento" aria-label={S.partes.alojamento.nome}>
           {editar("alojamento")}
           <div className="lp-aloj-cab">
@@ -1318,105 +1552,148 @@ function PaginaLanding({
         </section>
       ) : null}
 
-      {/* 8 · presentes */}
-      {ver("presentes") ? (
-        <section className="lp-sec lp-presentes" data-parte="presentes" aria-label={S.partes.presentes.nome}>
-          {editar("presentes")}
-          <div className="lp-oferta">
-            <div className="lp-oferta-foto" data-entrar="esquerda" aria-hidden="true">
-              <Image
-                src={fotos[2] ?? fotos[0] ?? videoModelo(modelo.slug).capa}
-                alt=""
-                fill
-                sizes="(max-width: 700px) 100vw, 60vw"
-                unoptimized
-              />
-            </div>
-            <div className="lp-oferta-cartao" data-entrar="direita">
-              <Orn src={orn?.presentes} className="lp-orn-presentes" de="direita" />
-              <span className="lp-presentes-medalha" aria-hidden="true">
-                <Ic i="presente" t={22} />
-              </span>
-              {kicker(T.presentesK, "ambas")}
-              <h2 className="lp-h2">{T.presentesT}</h2>
-              {site.presentes.texto.trim() ? <p className="lp-p">{site.presentes.texto.trim()}</p> : null}
-              {temDinheiro ? (
-                <dl className="lp-oferta-dados">
-                  {mb ? <Dado L={L} rotulo={L.mbway} icone="telemovel" valor={mb} /> : null}
-                  {iban ? <Dado L={L} rotulo={L.iban} icone="transferencia" valor={ibanBonito(iban)} copia={iban} nota={titular} /> : null}
-                  {iban && bic ? <Dado L={L} rotulo={T.bic} icone="globo" valor={bic} nota={T.bicNota} /> : null}
-                  {express ? <Dado L={L} rotulo={T.express} icone="telemovel" valor={express} /> : null}
-                </dl>
-              ) : (
-                <p className="lp-p lp-aviso" role="status">
-                  {T.presentesVazio}
-                </p>
-              )}
-              <p className="lp-direto">
-                <Ic i="escudo" t={16} />
-                {T.direto}
-              </p>
-            </div>
-          </div>
+      {/* 8 · presentes (no desenho em cartões, abre por baixo do cartão) */}
+      {cartoes ? null : blocoPresentes}
 
-          {desejos.length ? (
-            <div className="lp-desejos">
-              <Orn src={orn?.petalas?.[1]} className="lp-orn-desejos" de="cima" />
-              <p className="lp-desejos-k">
-                <span aria-hidden="true" />
-                {T.desejosK}
-                <span aria-hidden="true" />
-              </p>
-              {objetos.length ? (
-                <p className="lp-desejos-conta" aria-live="polite">
-                  {T.porEscolher(objetos.filter((x) => !x.oferecido && !escolhas[x.id]).length, objetos.length)}
-                </p>
-              ) : null}
-              {trancado ? (
-                <div className="lp-primeiro" role="note">
-                  <span className="lp-primeiro-ic" aria-hidden="true">
-                    <Ic i="cadeado" t={18} />
-                  </span>
-                  <div>
-                    <p className="lp-primeiro-t">{T.primeiroT}</p>
-                    <p className="lp-primeiro-p">{T.primeiroTexto}</p>
+      {cartoes ? (
+        <>
+          {ver("confirmacao") || ver("presentes") ? (
+            <div className="lpc-par" data-so={ver("confirmacao") && ver("presentes") ? undefined : ""}>
+              {ver("confirmacao") ? (
+                <section className="lpc-rsvp" data-parte="confirmacao" aria-label={S.partes.confirmacao.nome}>
+                  {editar("confirmacao")}
+                  <div className="lpc-rsvp-a">
+                    <Ic i="pessoa" t={34} />
+                    <h2 className="lpc-h">{L.landing.cartoes.rsvpT}</h2>
+                    <p>{L.landing.cartoes.rsvpSub}</p>
+                    {confirmado ? null : (
+                      <button type="button" className="lp-b lpc-b-pessego" aria-expanded={rsvpAberto} onClick={abrirRsvp}>
+                        {rsvpAberto ? T.rsvpFechar : T.botoes.confirmar}
+                        <Ic i="seta" t={17} />
+                      </button>
+                    )}
                   </div>
-                  <button type="button" className="lp-b lp-b-cheio lp-primeiro-b" onClick={confirmar}>
-                    <Ic i="check" t={16} />
-                    {T.primeiroB}
-                  </button>
-                </div>
+                  <ul className="lpc-rsvp-b">
+                    {c.dataLimite ? (
+                      <li>
+                        <Ic i="calendario" t={22} />
+                        <span>
+                          <b>{L.landing.cartoes.prazoK}</b>
+                          {L.landing.cartoes.prazo(dataLonga(c.dataLimite, L.locale))}
+                        </span>
+                      </li>
+                    ) : null}
+                    <li>
+                      <Ic i="casal" t={22} />
+                      <span>
+                        <b>{L.landing.cartoes.lugaresK}</b>
+                        {convite ? L.landing.cartoes.lugares(convite.lugares) : L.landing.cartoes.lugaresSem}
+                      </span>
+                    </li>
+                    {c.menus || c.alergias ? (
+                      <li>
+                        <Ic i="talheres" t={22} />
+                        <span>
+                          <b>{L.landing.cartoes.restricoesK}</b>
+                          {L.landing.cartoes.restricoes}
+                        </span>
+                      </li>
+                    ) : null}
+                  </ul>
+                </section>
               ) : null}
-              <ul className="lp-desejos-l">
-                {desejos.map((x, i) => (
-                  <Desejo
-                    key={x.id}
-                    L={L}
-                    dados={{ mb, iban, titular }}
-                    item={x}
-                    i={i}
-                    convidado={convidado}
-                    escolha={escolhas[x.id]}
-                    minha={!!escolhas[x.id] && escolhas[x.id].aparelho === eu}
-                    onEscolher={(nome, forma, mensagem) => escolher(x.id, nome, forma, mensagem)}
-                    onAnular={() => anular(x.id)}
-                    trancado={trancado}
-                    onConfirmar={confirmar}
-                    lua={
-                      x.lua ? (
-                        <ContribuirLua L={L} dados={{ mb, iban, titular }} onRegistar={(c) => registar({ ...c, item: x.id })} />
-                      ) : null
-                    }
-                  />
-                ))}
-              </ul>
+              {ver("presentes") ? (
+                <section className="lpc-cartao lpc-cartao-presentes" data-parte="presentes" aria-label={S.partes.presentes.nome}>
+                  {editar("presentes")}
+                  <div className="lpc-cartao-t">
+                    <h2 className="lpc-h">
+                      <Ic i="presente" t={26} />
+                      {T.presentesT}
+                    </h2>
+                    {site.presentes.texto.trim() ? <p>{site.presentes.texto.trim()}</p> : null}
+                    <button type="button" className="lp-b lpc-b-linha" aria-expanded={presentesAberto} onClick={() => setPresentesAberto((v) => !v)}>
+                      {presentesAberto ? L.landing.cartoes.presentesFechar : L.landing.cartoes.presentesVer}
+                      <Ic i="seta" t={17} />
+                    </button>
+                  </div>
+                  <div className="lpc-cartao-foto">
+                    {fotos[2] ? <Image src={fotos[2]} alt="" fill sizes="280px" unoptimized /> : <Reservado nome={T.fotoPresentes} icone="presente" mostrar={reservar} />}
+                  </div>
+                </section>
+              ) : null}
             </div>
           ) : null}
-        </section>
+          {ver("confirmacao") ? <div className="lpc-abre">{formRsvp}</div> : null}
+          {presentesAberto ? blocoPresentes : null}
+
+          {ver("vestuario") || ver("alojamento") ? (
+            <div className="lpc-par lpc-par-2" data-so={ver("vestuario") && ver("alojamento") ? undefined : ""}>
+              {ver("vestuario") ? (
+                <section className="lpc-cartao" data-parte="vestuario" aria-label={S.partes.vestuario.nome}>
+                  {editar("vestuario")}
+                  <div className="lpc-cartao-t">
+                    <h2 className="lpc-h">
+                      <Ic i="cabide" t={26} />
+                      {T.vestuarioT}
+                    </h2>
+                    <p>{site.vestuario.texto.trim()}</p>
+                    <ul className="lp-cores" aria-hidden="true">
+                      {cores.map((x) => (
+                        <li key={x} style={{ background: x }} />
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="lpc-cartao-foto">
+                    <Reservado nome={T.fotoVestuario} icone="cabide" mostrar={reservar} />
+                  </div>
+                </section>
+              ) : null}
+              {ver("alojamento") ? (
+                <section className="lpc-cartao" data-parte="alojamento" aria-label={S.partes.alojamento.nome}>
+                  {editar("alojamento")}
+                  <div className="lpc-cartao-t">
+                    <h2 className="lpc-h">
+                      <Ic i="cama" t={26} />
+                      {L.alojamento}
+                    </h2>
+                    {site.alojamento.texto.trim() ? <p>{site.alojamento.texto.trim()}</p> : null}
+                    {sugestoes.length ? (
+                      <button type="button" className="lp-b lpc-b-linha" aria-expanded={alojAberto} onClick={() => setAlojAberto((v) => !v)}>
+                        {alojAberto ? L.landing.cartoes.alojamentoFechar : L.landing.cartoes.alojamentoVer}
+                        <Ic i="seta" t={17} />
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="lpc-cartao-foto">
+                    <Reservado nome={T.fotoAlojamento} icone="cama" mostrar={reservar} />
+                  </div>
+                </section>
+              ) : null}
+            </div>
+          ) : null}
+          {alojAberto && sugestoes.length ? (
+            <ol className="lp-bilhetes lpc-sugestoes">
+              {sugestoes.map((x, i) => (
+                <li key={x.id} className="lp-bilhete">
+                  <span className="lp-bilhete-num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div className="lp-bilhete-t">
+                    <p className="lp-bilhete-n">{x.nome}</p>
+                    {x.texto.trim() ? <p className="lp-bilhete-p">{x.texto.trim()}</p> : null}
+                  </div>
+                  <span className="lp-bilhete-ic" aria-hidden="true">
+                    <Ic i="cama" t={20} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </>
       ) : null}
 
       {/* 9 · faixa de confirmação, com o formulário por baixo */}
-      {ver("confirmacao") ? (
+      {!cartoes && ver("confirmacao") ? (
         <section className="lp-rsvp" data-parte="confirmacao" aria-label={S.partes.confirmacao.nome}>
           {editar("confirmacao")}
           {/* depois de confirmar, a faixa sai e fica só o agradecimento */}
@@ -1453,19 +1730,7 @@ function PaginaLanding({
               {orn?.faixa ? <Orn src={orn.faixa} className="lp-orn-faixa" de="direita" /> : <Flores />}
             </div>
           )}
-          {rsvpMontado || confirmado ? (
-            <div className="lp-form-abre" data-fase={confirmado ? "aberto" : rsvpFase}>
-              <div className="lp-form-abre-i">
-                <div className="lp-form cv-rsvp" data-confirmado={confirmado || undefined}>
-                  {previa ? (
-                    <Confirmacao site={site} L={L} convite={convite} previa={previa} />
-                  ) : (
-                    <ConfirmacaoCarta site={site} L={L} convite={convite} envelope={orn?.envelopeResposta} />
-                  )}
-                </div>
-              </div>
-            </div>
-          ) : null}
+          {formRsvp}
         </section>
       ) : null}
 
@@ -2768,6 +3033,7 @@ function CabecalhoMenu({
   aberto,
   landing,
   centrado,
+  cartoes,
   flor,
 }: {
   raiz: React.RefObject<HTMLDivElement>
@@ -2782,6 +3048,8 @@ function CabecalhoMenu({
   landing?: boolean
   /** Topo «aberto»: cabeçalho simétrico, com o monograma ao centro e metade das ligações de cada lado. */
   centrado?: boolean
+  /** Desenho em cartões: «Confirmar Presença» em botão à direita (fora das ligações) e as línguas lado a lado. */
+  cartoes?: boolean
   /** Ramo de flores do modelo, no fundo do menu do telemóvel. */
   flor?: string
 }) {
@@ -2805,7 +3073,7 @@ function CabecalhoMenu({
           ["confirmacao", NL.confirmar],
           ["perguntas", NL.perguntas],
         ] as [string, string][]
-      ).filter(([x]) => x === "capa" || visivel(site, x as ParteId))
+      ).filter(([x]) => x === "capa" || (visivel(site, x as ParteId) && !(cartoes && x === "confirmacao")))
     : secoes.map((x) => [x, N[x]])
   const chaves = itens.map(([x]) => x).join()
   // cabeçalho centrado: sem «Início» (o símbolo ao centro já leva ao início), para ficar o mesmo número de cada lado
@@ -2825,10 +3093,16 @@ function CabecalhoMenu({
       // ainda sem tamanho (o aparelho mede-se depois de montar): tudo parece no topo; espera-se pela medida
       if (!k || !r.getBoundingClientRect().height) return
       const limite = (topo.current?.getBoundingClientRect().bottom ?? 0) + 24 * k
+      // a secção cujo topo passou por último (a mais abaixo na página), qualquer que seja a ordem das ligações
       let a = "capa"
+      let melhor = -Infinity
       for (const x of lista) {
         const el = r.querySelector<HTMLElement>(`[data-parte="${x}"]`)
-        if (el && el.getBoundingClientRect().top <= limite) a = x
+        const t = el?.getBoundingClientRect().top
+        if (t != null && t <= limite && t > melhor) {
+          a = x
+          melhor = t
+        }
       }
       setAtual(a)
       setRolado((c ? c.scrollTop : window.scrollY) > 8 * k)
@@ -2905,7 +3179,7 @@ function CabecalhoMenu({
   )
 
   // Na página em secções: um só botão com o globo e a língua atual; cada clique troca para a outra.
-  const linguas = landing ? (
+  const linguas = landing && !cartoes ? (
     <button
       type="button"
       className="sc-lingua-troca"
@@ -2935,8 +3209,9 @@ function CabecalhoMenu({
           ir("confirmacao")
         }}
       >
-        {landing ? <Bx i="check" t={16} /> : null}
+        {landing && !cartoes ? <Bx i="check" t={16} /> : null}
         {landing ? NL.confirmar : N.confirmar}
+        {cartoes ? <Bx i="check" t={16} /> : null}
       </a>
     ) : null
 
@@ -2984,7 +3259,7 @@ function CabecalhoMenu({
       <div className="sc-topo-d">
         <span className="sc-nav-largo">{linguas}</span>
         {landing ? <span className="sc-topo-lingua">{linguas}</span> : null}
-        {aberto && !landing ? confirmar("sc-nav-largo") : null}
+        {aberto && (!landing || cartoes) ? confirmar("sc-nav-largo") : null}
         {aberto && (itens.length || visivel(site, "confirmacao")) ? (
           <button
             ref={botao}
@@ -3164,5 +3439,28 @@ function MarcaFundo() {
         <Image className="sc-marca-simbolo" src="/brand/simbolo-mais-curto-ouro.png" alt="" width={560} height={560} sizes="560px" />
       </div>
     </div>
+  )
+}
+
+/** Raminho de folhas em linha fina, para o desenho em cartões (cor: currentColor). */
+function Folhas({ className }: { className?: string }) {
+  const folha = (x: number, y: number, r: number, k: number) => (
+    <path key={k} d="M0 0C6-7 16-8 22-3C16 3 6 4 0 0Z" transform={`translate(${x} ${y}) rotate(${r})`} />
+  )
+  return (
+    <svg className={className} viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 112C40 84 66 52 104 10" strokeLinecap="round" />
+      {[
+        [30, 94, -70],
+        [30, 94, 10],
+        [46, 76, -78],
+        [46, 76, 2],
+        [62, 57, -84],
+        [62, 57, -6],
+        [79, 37, -90],
+        [79, 37, -14],
+        [96, 19, -60],
+      ].map(([x, y, r], k) => folha(x, y, r, k))}
+    </svg>
   )
 }
