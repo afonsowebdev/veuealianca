@@ -3120,7 +3120,24 @@ function CabecalhoMenu({
   const id = React.useId()
   const secoes = SECOES_MENU.filter((x) => visivel(site, x))
   // na página em secções: [parte, rótulo]; "capa" é o início
-  const itens: [string, string][] = landing
+  const NC = L.landing.navCurta
+  const itens: [string, string][] = landing && cartoes
+    ? // desenho em cartões: todas as secções, pela ordem em que aparecem na página (confirmar é o botão)
+      (
+        [
+          ["capa", NL.inicio],
+          ["locais", NL.locais],
+          ["historia", NC.historia],
+          ["galeria", NC.galeria],
+          ["programa", NC.programa],
+          ["presentes", NC.presentes],
+          ["vestuario", NC.vestuario],
+          ["alojamento", NC.alojamento],
+          ["partilha", NC.partilha],
+          ["perguntas", NL.perguntas],
+        ] as [string, string][]
+      ).filter(([x]) => x === "capa" || visivel(site, x as ParteId))
+    : landing
     ? (
         [
           ["capa", NL.inicio],
@@ -3137,6 +3154,7 @@ function CabecalhoMenu({
   // cabeçalho centrado: sem «Início» (o símbolo ao centro já leva ao início), para ficar o mesmo número de cada lado
   const lados = itens.filter(([x]) => x !== "capa")
   const [atual, setAtual] = React.useState("capa")
+  const escolhida = React.useRef("")
   const [rolado, setRolado] = React.useState(false)
 
   // a secção em que se está (a última cujo topo já passou por baixo do cabeçalho)
@@ -3157,7 +3175,8 @@ function CabecalhoMenu({
       for (const x of lista) {
         const el = r.querySelector<HTMLElement>(`[data-parte="${x}"]`)
         const t = el?.getBoundingClientRect().top
-        if (t != null && t <= limite && t > melhor) {
+        // duas secções lado a lado (cartões na mesma linha): fica a que se escolheu no menu
+        if (t != null && t <= limite && (t > melhor + 40 * k || (Math.abs(t - melhor) <= 40 * k && (x === escolhida.current || (t > melhor && a !== escolhida.current))))) {
           a = x
           melhor = t
         }
@@ -3177,6 +3196,9 @@ function CabecalhoMenu({
   }, [landing, aberto, raiz, chaves])
 
   const ir = (parte?: string) => {
+    escolhida.current = parte ?? ""
+    // se já se está na linha dessa secção (cartões lado a lado), não há scroll: marca-se logo
+    if (landing && parte && parte !== "confirmacao") setAtual(parte)
     setMenu(false)
     const r = raiz.current
     if (!r) return

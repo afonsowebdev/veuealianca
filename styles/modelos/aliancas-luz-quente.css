@@ -322,3 +322,11 @@
 .lpc-historia-foto-2{transform:none;rotate:-5deg}
 .lp .lpc-historia{padding-bottom:clamp(30px,4cqi,60px)}
 .lpc-historia-assin{margin-bottom:0}
+/* cabeçalho em flex (28/12/2026): símbolo à esquerda, ligações centradas no espaço do meio, língua e botão à direita, tudo ao centro na vertical */
+@container site (min-width:1180px){
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu{display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-logo{flex:none;display:flex;align-items:center}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-nav{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-width:0;margin:0}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-nav>ul{display:flex;align-items:center;justify-content:center;margin:0}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-topo-d{flex:none;display:flex;align-items:center;gap:14px}
+}

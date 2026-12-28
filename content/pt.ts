@@ -1137,6 +1137,8 @@ export const pt = {
                 atalhos: "Ir para",
                 segundos: "segundos",
                 nav: { inicio: "Início", historia: "A Nossa História", cerimonia: "Cerimónia", locais: "Locais", presentes: "Lista de Presentes", confirmar: "Confirmar Presença", perguntas: "Perguntas" },
+                // desenho em cartões: rótulos curtos, pela ordem da página
+                navCurta: { historia: "História", galeria: "Galeria", programa: "Programa", presentes: "Presentes", vestuario: "Vestuário", alojamento: "Alojamento", partilha: "Fotos" },
                 botoes: { confirmar: "Confirmar Presença", presentes: "Lista de Presentes" },
                 linguaTrocar: "Língua: português. Mudar para inglês",
                 as: "às",
@@ -1409,6 +1411,7 @@ export const pt = {
                 atalhos: "Go to",
                 segundos: "seconds",
                 nav: { inicio: "Home", historia: "Our Story", cerimonia: "Ceremony", locais: "Venues", presentes: "Gift List", confirmar: "RSVP", perguntas: "Questions" },
+                navCurta: { historia: "Our Story", galeria: "Gallery", programa: "Programme", presentes: "Gifts", vestuario: "Dress Code", alojamento: "Stay", partilha: "Photos" },
                 botoes: { confirmar: "RSVP", presentes: "Gift List" },
                 linguaTrocar: "Language: English. Switch to Portuguese",
                 as: "at",
