@@ -981,7 +981,41 @@ function PaginaLanding({
   const blocoPresentes = ver("presentes") ? (
         <section className="lp-sec lp-presentes" data-parte="presentes" aria-label={S.partes.presentes.nome}>
           {editar("presentes")}
-          <div className="lp-oferta">
+          {cartoes ? (
+            // Luz Quente: um cartão largo em duas metades (a fotografia sob um véu bordô com o título; os dados à direita)
+            <div className="lpq-oferta" data-entrar="baixo">
+              <div className="lpq-oferta-a">
+                <Image src={fotos[2] ?? fotos[0] ?? videoModelo(modelo.slug).capa} alt="" fill sizes="(max-width: 899px) 100vw, 600px" unoptimized />
+                <div className="lpq-oferta-t">
+                  <span className="lpq-oferta-ic" aria-hidden="true">
+                    <Ic i="presente" t={22} />
+                  </span>
+                  <p className="lpq-oferta-k">{T.presentesK}</p>
+                  <h2 className="lp-h2">{T.presentesT}</h2>
+                  {site.presentes.texto.trim() ? <p className="lp-p">{site.presentes.texto.trim()}</p> : null}
+                  <p className="lp-direto">
+                    <Ic i="escudo" t={16} />
+                    {T.direto}
+                  </p>
+                </div>
+              </div>
+              <div className="lpq-oferta-b">
+                {temDinheiro ? (
+                  <dl className="lp-oferta-dados">
+                    {mb ? <Dado L={L} rotulo={L.mbway} icone="telemovel" valor={mb} /> : null}
+                    {iban ? <Dado L={L} rotulo={L.iban} icone="transferencia" valor={ibanBonito(iban)} copia={iban} nota={titular} /> : null}
+                    {iban && bic ? <Dado L={L} rotulo={T.bic} icone="globo" valor={bic} nota={T.bicNota} /> : null}
+                    {express ? <Dado L={L} rotulo={T.express} icone="telemovel" valor={express} /> : null}
+                  </dl>
+                ) : (
+                  <p className="lp-p lp-aviso" role="status">
+                    {T.presentesVazio}
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : null}
+          <div className="lp-oferta" hidden={cartoes || undefined}>
             <div className="lp-oferta-foto" data-entrar="esquerda" aria-hidden="true">
               <Image
                 src={fotos[2] ?? fotos[0] ?? videoModelo(modelo.slug).capa}
