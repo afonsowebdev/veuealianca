@@ -269,3 +269,15 @@
 .lp .lpc-faltam .lp-contagem :is(strong,dd){font-size:26px;font-variant-numeric:tabular-nums}
 .lp .lpc-faltam .lp-contagem :is(span,dt){font-size:9.5px!important;letter-spacing:.06em}
 .lp .lpc-faltam .lp-contagem :is(span,dt){font-size:10.5px!important;letter-spacing:.04em}
+/* contagem sem caixas (28/12/2026): os números soltos ao centro, separados por filetes finos */
+.lp .lpc-faltam .lp-contagem{display:flex;justify-content:center;align-items:flex-start;gap:0;width:max-content;max-width:100%;margin:0 auto}
+.lp .lpc-faltam .lp-contagem-dias,.lp .lpc-faltam .lp-contagem-resto div{flex:0 0 auto;min-width:64px;padding:0 12px!important;border:0!important;border-radius:0;background:none!important}
+.lp .lpc-faltam .lp-contagem-resto div,.lp .lpc-faltam .lp-contagem-resto div:first-child{border-left:1px solid rgba(243,222,200,.3)!important}
+.lp .lpc-faltam .lp-contagem :is(strong,dd){font-size:34px}
+.lp .lpc-faltam .lp-contagem :is(span,dt){font-size:11px!important;letter-spacing:.08em}
+@container site (max-width:899px){
+  .lp .lpc-faltam .lp-contagem-dias,.lp .lpc-faltam .lp-contagem-resto div{min-width:0;padding:0 10px!important}
+  .lp .lpc-faltam .lp-contagem :is(strong,dd){font-size:30px}
+}
+.lp .lpc-faltam .lp-contagem-resto{display:contents!important}
+.lp .lpc-faltam .lp-contagem{flex-direction:row!important;flex-wrap:nowrap}
