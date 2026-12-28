@@ -307,13 +307,16 @@
 .lpc-historia-assin em{font-style:inherit;color:var(--lpc-pessego-2)}
 .lpc-historia-assin small{font-family:Poppins,system-ui,sans-serif;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sc-suave)}
 .lpc-historia-assin{margin-bottom:0}
-/* cabeçalho em flex (28/12/2026): símbolo à esquerda, ligações centradas no espaço do meio, língua e botão à direita, tudo ao centro na vertical */
+/* cabeçalho centrado (28/12/2026): metade das ligações · símbolo da marca · a outra metade; a língua no canto direito, sem o botão de confirmar */
 @container site (min-width:1180px){
-  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu{display:flex;align-items:center;justify-content:space-between;gap:20px}
-  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-logo{flex:none;display:flex;align-items:center}
-  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-nav{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-width:0;margin:0}
-  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-nav>ul{display:flex;align-items:center;justify-content:center;margin:0}
-  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-topo-d{flex:none;display:flex;align-items:center;gap:14px}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-centrado]{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0 clamp(14px,1.6cqi,28px);padding-inline:clamp(120px,10cqi,150px)}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-centrado] .sc-nav-dividida{display:contents}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-centrado] .sc-nav-l{display:flex;align-items:center;flex-wrap:nowrap;margin:0}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-centrado] .sc-nav-l-e{grid-column:1;grid-row:1;justify-content:flex-end}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-centrado] .sc-logo{grid-column:2;grid-row:1;margin:0;display:flex;align-items:center;justify-content:center}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-centrado] .sc-nav-l-d{grid-column:3;grid-row:1;justify-content:flex-start}
+  .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-centrado] .sc-topo-d{position:absolute;right:clamp(18px,2cqi,30px);top:50%;transform:translateY(-50%);display:flex;align-items:center}
+  .sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu[data-centrado] .sc-logo-simbolo{width:52px!important;height:52px!important}
 }
 .lpc-historia-album{width:100%;justify-self:stretch}
 .lp .lpc-historia-foto{width:100%}

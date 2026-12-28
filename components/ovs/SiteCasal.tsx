@@ -202,7 +202,7 @@ export default function SiteCasal({
           nomes={`${n1} & ${n2}`}
           aberto
           landing={d.pagina === "landing"}
-          centrado={d.pagina === "landing" && d.centro === "aberto"}
+          centrado={d.pagina === "landing" && (d.centro === "aberto" || !!d.cartoes)}
           cartoes={d.pagina === "landing" && d.cartoes}
           flor={modelo.ornamentos?.rodape}
         />
@@ -3231,7 +3231,7 @@ function CabecalhoMenu({
       <div className="sc-topo-d">
         <span className="sc-nav-largo">{linguas}</span>
         {landing ? <span className="sc-topo-lingua">{linguas}</span> : null}
-        {aberto && (!landing || cartoes) ? confirmar("sc-nav-largo") : null}
+        {aberto && !landing ? confirmar("sc-nav-largo") : null}
         {aberto && (itens.length || visivel(site, "confirmacao")) ? (
           <button
             ref={botao}
