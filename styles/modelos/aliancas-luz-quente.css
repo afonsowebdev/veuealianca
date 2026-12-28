@@ -297,13 +297,21 @@
 .lp[data-cartoes] .lp-convite-nav ul{box-shadow:0 26px 60px -24px rgba(46,20,24,.5),0 2px 8px rgba(46,20,24,.08)}
 @container site (max-width:899px){.lp[data-cartoes] .lp-convite-nav{margin-top:-44px;width:calc(100% - 28px)}}
 
-/* ——— «Como tudo começou», nova composição (28/12/2026) ——— */
-.lp .lpc-historia{padding-block:clamp(56px,8cqi,110px)}
-.lpc-historia-album{position:relative;padding:0 0 clamp(40px,5cqi,70px) clamp(24px,4cqi,60px)}
-.lp .lpc-historia-foto{aspect-ratio:4/5;max-width:470px;margin-left:auto;border-radius:220px 220px 22px 22px;outline-offset:12px}
-.lpc-historia-foto-2{position:absolute;left:0;bottom:0;z-index:2;width:clamp(150px,17cqi,230px);aspect-ratio:1;overflow:hidden;border:8px solid #FFFBF6;border-radius:18px;background:var(--sc-alt);box-shadow:0 22px 46px -18px rgba(46,20,24,.45);transform:rotate(-5deg)}
-.lpc-historia-foto-2 img{object-fit:cover}
-.lp .lpc-historia-rosas{left:auto;right:calc(100% - 470px - clamp(24px,4cqi,60px) + 10px);top:-64px}
+/* ——— «Como tudo começou» (28/12/2026): a fotografia com o canto em arco, melhorada ——— */
+.lp .lpc-historia{padding-block:clamp(56px,8cqi,110px) clamp(30px,4cqi,60px)}
+.lpc-historia-album{position:relative;padding:0 clamp(18px,2.4cqi,34px) clamp(18px,2.4cqi,34px) 0}
+.lpc-historia-fundo{position:absolute;inset:clamp(18px,2.4cqi,34px) 0 0 clamp(18px,2.4cqi,34px);border-radius:22px 220px 22px 22px;background:linear-gradient(150deg,#F6DCC4,#EFC9AE);opacity:.75}
+.lp .lpc-historia-foto{position:relative;z-index:1;aspect-ratio:4/3;max-width:none;margin:0;border-radius:22px 220px 22px 22px;outline:1px solid color-mix(in oklab,var(--lp-ouro) 55%,transparent);outline-offset:10px;box-shadow:0 30px 60px -28px rgba(46,20,24,.45)}
+.lp .lpc-historia-foto img{transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
+.lp .lpc-historia-foto:hover img{transform:scale(1.04)}
+.lp .lpc-historia-rosas{left:auto;right:auto;left:calc(min(50%,620px) - clamp(170px,17cqi,250px));top:-66px;z-index:0;width:clamp(150px,15cqi,220px);transform:rotate(12deg)}
+@container site (max-width:899px){
+  .lpc-historia-album{padding:0 14px 14px 0}
+  .lpc-historia-fundo{inset:14px 0 0 14px;border-radius:18px 140px 18px 18px}
+  .lp .lpc-historia-foto{border-radius:18px 140px 18px 18px;outline-offset:7px}
+  .lp .lpc-historia-rosas{right:-4px;top:-48px;width:120px}
+}
+@media (prefers-reduced-motion:reduce){.lp .lpc-historia-foto img{transition:none}}
 .lpc-historia-t{padding-left:clamp(0px,2cqi,30px)}
 .lpc-historia-t .lp-h2{font-size:clamp(40px,4.4cqi,60px);line-height:1.05;margin-top:8px}
 .lpc-historia-aspas{display:block;height:46px;margin:20px 0 -6px;font-family:var(--cv-titulos);font-size:96px;line-height:1;color:var(--lpc-pessego-2)}
@@ -312,15 +320,6 @@
 .lpc-historia-assin span{font-family:var(--cv-letra);font-style:var(--cv-estilo);font-size:34px;line-height:1;color:var(--lpc-bordo-2)}
 .lpc-historia-assin em{font-style:inherit;color:var(--lpc-pessego-2)}
 .lpc-historia-assin small{font-family:Poppins,system-ui,sans-serif;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sc-suave)}
-@container site (max-width:899px){
-  .lpc-historia-album{padding:0 0 46px 18px;max-width:420px;margin:0 auto}
-  .lpc-historia-foto-2{width:140px;border-width:6px}
-  .lp .lpc-historia-rosas{right:-4px;left:auto;top:-50px}
-  .lp .lpc-historia-t .lp-p{font-size:18.5px}
-}
-/* a animação de entrada usa transform: a inclinação da segunda fotografia vai pela propriedade rotate */
-.lpc-historia-foto-2{transform:none;rotate:-5deg}
-.lp .lpc-historia{padding-bottom:clamp(30px,4cqi,60px)}
 .lpc-historia-assin{margin-bottom:0}
 /* cabeçalho em flex (28/12/2026): símbolo à esquerda, ligações centradas no espaço do meio, língua e botão à direita, tudo ao centro na vertical */
 @container site (min-width:1180px){
@@ -330,3 +329,10 @@
   .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-nav>ul{display:flex;align-items:center;justify-content:center;margin:0}
   .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu>.sc-topo-d{flex:none;display:flex;align-items:center;gap:14px}
 }
+.lpc-historia-album{width:100%;justify-self:stretch}
+.lp .lpc-historia-foto{width:100%}
+.lp .lpc-historia-foto>*{border-radius:inherit}
+/* as rosas espreitam por trás do arco, no canto de cima à direita da fotografia */
+.lp .lpc-historia-album .lpc-historia-rosas{position:absolute;left:auto;right:clamp(30px,6cqi,90px);top:clamp(-70px,-5cqi,-44px);z-index:0;width:clamp(150px,15cqi,220px);transform:rotate(10deg)}
+@container site (max-width:899px){.lp .lpc-historia-album .lpc-historia-rosas{right:40px;top:-44px;width:120px}}
+@container site (min-width:900px){.lp .lpc-historia{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);max-width:1260px}}

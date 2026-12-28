@@ -1306,20 +1306,15 @@ function PaginaLanding({
       {ver("historia") && cartoes ? (
         <section className="lp-sec lpc-historia" data-parte="historia" aria-label={S.partes.historia.nome}>
           {editar("historia")}
-          {/* álbum: a fotografia grande com o canto em arco e uma segunda, mais pequena, pousada no canto de baixo */}
+          {/* a fotografia com um canto em arco, sobre um fundo pêssego desencontrado e com um filete fino à volta */}
           <div className="lpc-historia-album">
+            <span className="lpc-historia-fundo" aria-hidden="true" />
+            {orn?.historia ? <Orn src={orn.historia} className="lpc-historia-rosas" de="direita" /> : null}
             <div className="lpc-historia-foto">
               {(fotosHistoria[0] ?? fotos[0]) ? (
-                <Image src={(fotosHistoria[0] ?? fotos[0])!} alt="" fill sizes="(max-width: 899px) 92vw, 560px" unoptimized />
+                <Image src={(fotosHistoria[0] ?? fotos[0])!} alt="" fill sizes="(max-width: 899px) 92vw, 620px" unoptimized />
               ) : (
                 <Reservado nome={T.fotoCasal} icone="casal" mostrar={reservar} />
-              )}
-            </div>
-            <div className="lpc-historia-foto-2" data-entrar="baixo">
-              {fotosHistoria[1] ? (
-                <Image src={fotosHistoria[1]} alt="" fill sizes="240px" unoptimized />
-              ) : (
-                <Reservado nome={T.fotoCasal} icone="coracao" mostrar={reservar} />
               )}
             </div>
           </div>
@@ -1343,7 +1338,6 @@ function PaginaLanding({
               </button>
             ) : null}
           </div>
-          {orn?.historia ? <Orn src={orn.historia} className="lpc-historia-rosas" de="direita" /> : null}
         </section>
       ) : null}
       {ver("historia") && !cartoes ? (
