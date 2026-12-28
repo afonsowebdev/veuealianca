@@ -299,3 +299,29 @@
 .lp[data-cartoes] .lp-convite-nav{margin-top:-72px;padding-top:0!important;width:min(100% - 48px,1120px);margin-inline:auto}
 .lp[data-cartoes] .lp-convite-nav ul{box-shadow:0 26px 60px -24px rgba(46,20,24,.5),0 2px 8px rgba(46,20,24,.08)}
 @container site (max-width:899px){.lp[data-cartoes] .lp-convite-nav{margin-top:-44px;width:calc(100% - 28px)}}
+
+/* ——— «Como tudo começou», nova composição (28/12/2026) ——— */
+.lp .lpc-historia{padding-block:clamp(56px,8cqi,110px)}
+.lpc-historia-album{position:relative;padding:0 0 clamp(40px,5cqi,70px) clamp(24px,4cqi,60px)}
+.lp .lpc-historia-foto{aspect-ratio:4/5;max-width:470px;margin-left:auto;border-radius:220px 220px 22px 22px;outline-offset:12px}
+.lpc-historia-foto-2{position:absolute;left:0;bottom:0;z-index:2;width:clamp(150px,17cqi,230px);aspect-ratio:1;overflow:hidden;border:8px solid #FFFBF6;border-radius:18px;background:var(--sc-alt);box-shadow:0 22px 46px -18px rgba(46,20,24,.45);transform:rotate(-5deg)}
+.lpc-historia-foto-2 img{object-fit:cover}
+.lp .lpc-historia-rosas{left:auto;right:calc(100% - 470px - clamp(24px,4cqi,60px) + 10px);top:-64px}
+.lpc-historia-t{padding-left:clamp(0px,2cqi,30px)}
+.lpc-historia-t .lp-h2{font-size:clamp(40px,4.4cqi,60px);line-height:1.05;margin-top:8px}
+.lpc-historia-aspas{display:block;height:46px;margin:20px 0 -6px;font-family:var(--cv-titulos);font-size:96px;line-height:1;color:var(--lpc-pessego-2)}
+.lp .lpc-historia-t .lp-p{font-size:20px;line-height:1.7;max-width:44ch}
+.lpc-historia-assin{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin:0 0 28px;padding-top:20px;border-top:1px solid var(--lpc-linha);max-width:44ch}
+.lpc-historia-assin span{font-family:var(--cv-letra);font-style:var(--cv-estilo);font-size:34px;line-height:1;color:var(--lpc-bordo-2)}
+.lpc-historia-assin em{font-style:inherit;color:var(--lpc-pessego-2)}
+.lpc-historia-assin small{font-family:Poppins,system-ui,sans-serif;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sc-suave)}
+@container site (max-width:899px){
+  .lpc-historia-album{padding:0 0 46px 18px;max-width:420px;margin:0 auto}
+  .lpc-historia-foto-2{width:140px;border-width:6px}
+  .lp .lpc-historia-rosas{right:-4px;left:auto;top:-50px}
+  .lp .lpc-historia-t .lp-p{font-size:18.5px}
+}
+/* a animação de entrada usa transform: a inclinação da segunda fotografia vai pela propriedade rotate */
+.lpc-historia-foto-2{transform:none;rotate:-5deg}
+.lp .lpc-historia{padding-bottom:clamp(30px,4cqi,60px)}
+.lpc-historia-assin{margin-bottom:0}

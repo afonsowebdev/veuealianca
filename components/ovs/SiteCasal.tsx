@@ -1306,17 +1306,36 @@ function PaginaLanding({
       {ver("historia") && cartoes ? (
         <section className="lp-sec lpc-historia" data-parte="historia" aria-label={S.partes.historia.nome}>
           {editar("historia")}
-          <div className="lpc-historia-foto">
-            {(fotosHistoria[0] ?? fotos[0]) ? (
-              <Image src={(fotosHistoria[0] ?? fotos[0])!} alt="" fill sizes="(max-width: 899px) 92vw, 560px" unoptimized />
-            ) : (
-              <Reservado nome={T.fotoCasal} icone="casal" mostrar={reservar} />
-            )}
+          {/* álbum: a fotografia grande com o canto em arco e uma segunda, mais pequena, pousada no canto de baixo */}
+          <div className="lpc-historia-album">
+            <div className="lpc-historia-foto">
+              {(fotosHistoria[0] ?? fotos[0]) ? (
+                <Image src={(fotosHistoria[0] ?? fotos[0])!} alt="" fill sizes="(max-width: 899px) 92vw, 560px" unoptimized />
+              ) : (
+                <Reservado nome={T.fotoCasal} icone="casal" mostrar={reservar} />
+              )}
+            </div>
+            <div className="lpc-historia-foto-2" data-entrar="baixo">
+              {fotosHistoria[1] ? (
+                <Image src={fotosHistoria[1]} alt="" fill sizes="240px" unoptimized />
+              ) : (
+                <Reservado nome={T.fotoCasal} icone="coracao" mostrar={reservar} />
+              )}
+            </div>
           </div>
           <div className="lpc-historia-t">
             {kicker(T.historiaK, "esquerda")}
             <h2 className="lp-h2">{site.historia.titulo.trim() || L.historia}</h2>
+            <span className="lpc-historia-aspas" aria-hidden="true">
+              &ldquo;
+            </span>
             <p className="lp-p">{historiaCurta}</p>
+            <p className="lpc-historia-assin">
+              <span>
+                {nomes[0]} <em>&amp;</em> {nomes[1]}
+              </span>
+              {data ? <small>{dataCurta(data, L.locale)}</small> : null}
+            </p>
             {historia.length > 220 ? (
               <button type="button" className="lp-b lpc-b-linha" aria-expanded={historiaToda} onClick={() => setHistoriaToda((v) => !v)}>
                 {historiaToda ? T.historiaMenos : T.historiaMais}
