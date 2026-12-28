@@ -74,6 +74,43 @@ const dataCurta = (iso: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z"))
 
 
+/** Fundo do cartão dos atalhos (desenho em cartões): a mesma curva do fundo do topo em cima e em baixo, com os cantos redondos.
+ *  Desenhado à medida do cartão (sem esticar), para os cantos ficarem redondos a sério. */
+function OndaCartao() {
+  const ref = React.useRef<SVGSVGElement>(null)
+  const [t, setT] = React.useState<{ w: number; h: number } | null>(null)
+  React.useEffect(() => {
+    const el = ref.current?.parentElement
+    if (!el) return
+    const medir = () => setT({ w: el.offsetWidth, h: el.offsetHeight })
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  let d = ""
+  if (t && t.w > 0) {
+    const largo = t.w >= 700
+    const a = largo ? 34 : 20 // altura da onda
+    const r = largo ? 26 : 20 // raio dos cantos (o traço arredonda as esquinas)
+    const X = (x: number) => (r + (x / 1440) * (t.w - 2 * r)).toFixed(1)
+    const C = (y: number) => (-a + r + (y / 100) * a).toFixed(1) // borda de cima
+    const B = (y: number) => (t.h - r + (y / 100) * a).toFixed(1) // borda de baixo, paralela
+    const p = (x: number, y: number, f: (y: number) => string) => `${X(x)} ${f(y)}`
+    d =
+      `M${p(0, 52, C)}C${p(180, 92, C)} ${p(380, 96, C)} ${p(600, 66, C)}C${p(820, 36, C)} ${p(980, 8, C)} ${p(1180, 20, C)}` +
+      `C${p(1380, 32, C)} ${p(1380, 52, C)} ${p(1440, 44, C)}L${p(1440, 44, B)}` +
+      `C${p(1380, 52, B)} ${p(1380, 32, B)} ${p(1180, 20, B)}C${p(980, 8, B)} ${p(820, 36, B)} ${p(600, 66, B)}` +
+      `C${p(380, 96, B)} ${p(180, 92, B)} ${p(0, 52, B)}Z`
+    return (
+      <svg ref={ref} className="lpc-cartao-onda" width={t.w} height={t.h} viewBox={`0 0 ${t.w} ${t.h}`} aria-hidden="true" focusable="false">
+        <path d={d} strokeWidth={2 * r} strokeLinejoin="round" />
+      </svg>
+    )
+  }
+  return <svg ref={ref} className="lpc-cartao-onda" aria-hidden="true" focusable="false" />
+}
+
 export default function SiteCasal({
   site,
   modelo,
@@ -1312,6 +1349,7 @@ function PaginaLanding({
       {/* 3 · atalhos */}
       {atalhos.length ? (
         <nav className="lp-convite-nav" aria-label={T.atalhos} style={{ "--lp-n": atalhos.length } as CSSProperties}>
+          {cartoes ? <OndaCartao /> : null}
           {/* em cima, ao centro: um arco com as alianças, ladeado por dois raminhos e por fios dourados */}
           <div className="lp-convite-nav-topo" aria-hidden="true">
             <span className="lp-convite-nav-fio" />

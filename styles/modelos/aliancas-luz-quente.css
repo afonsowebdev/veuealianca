@@ -461,14 +461,12 @@
 /* a cor escura do topo acaba antes da orla (a onda tapa essa faixa): sem a linha escura na junção */
 .lp[data-cartoes] .lp-hero{background:linear-gradient(#1A0D0A calc(100% - 24px),transparent calc(100% - 24px))}
 
-/* atalhos em onda (28/12/2026): bordas de cima e de baixo com uma onda suave (duas ondas largas), que acaba nos cantos;
-   cantos redondos; a sombra segue a forma */
-.lp[data-cartoes] .lp-convite-nav ul{position:relative;isolation:isolate;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+/* atalhos em onda (28/12/2026): a forma é desenhada à medida (OndaCartao): a curva do topo em cima e em baixo, cantos redondos;
+   no computador o cartão fica centrado na linha da onda do fundo do topo */
+.lp[data-cartoes] .lp-convite-nav ul{position:relative;z-index:1;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.lpc-cartao-onda{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;
   filter:drop-shadow(0 18px 22px rgba(46,20,24,.2)) drop-shadow(0 2px 4px rgba(46,20,24,.08))}
-.lp[data-cartoes] .lp-convite-nav ul::before{content:"";position:absolute;inset:calc(var(--lpc-onda-a) * -.55) 0;z-index:-1;background:#FFFBF6;pointer-events:none;border-radius:var(--lpc-onda-r);
-  -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206C190%206%20290%2070%20480%2070S770%206%20960%206%201250%2070%201440%206V100H0Z%22%2F%3E%3C%2Fsvg%3E") top/100% var(--lpc-onda-a) no-repeat,linear-gradient(#000,#000) center/100% calc(100% - var(--lpc-onda-a) * 2 + 2px) no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20transform%3D%22translate%281440%20100%29%20scale%28-1%20-1%29%22%20d%3D%22M0%206C190%206%20290%2070%20480%2070S770%206%20960%206%201250%2070%201440%206V100H0Z%22%2F%3E%3C%2Fsvg%3E") bottom/100% var(--lpc-onda-a) no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%206C190%206%20290%2070%20480%2070S770%206%20960%206%201250%2070%201440%206V100H0Z%22%2F%3E%3C%2Fsvg%3E") top/100% var(--lpc-onda-a) no-repeat,linear-gradient(#000,#000) center/100% calc(100% - var(--lpc-onda-a) * 2 + 2px) no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20transform%3D%22translate%281440%20100%29%20scale%28-1%20-1%29%22%20d%3D%22M0%206C190%206%20290%2070%20480%2070S770%206%20960%206%201250%2070%201440%206V100H0Z%22%2F%3E%3C%2Fsvg%3E") bottom/100% var(--lpc-onda-a) no-repeat}
-.lp[data-cartoes] .lp-convite-nav{--lpc-onda-a:30px;--lpc-onda-r:30px}
-@container site (max-width:899px){.lp[data-cartoes] .lp-convite-nav{--lpc-onda-a:18px;--lpc-onda-r:24px}}
-.sc-site[data-tema="escuro"] .lp[data-cartoes] .lp-convite-nav ul{filter:drop-shadow(0 18px 22px rgba(0,0,0,.45))}
-.sc-site[data-tema="escuro"] .lp[data-cartoes] .lp-convite-nav ul::before{background:var(--sc-alt)}
+.lpc-cartao-onda path{fill:#FFFBF6;stroke:#FFFBF6}
+.sc-site[data-tema="escuro"] .lpc-cartao-onda{filter:drop-shadow(0 18px 22px rgba(0,0,0,.45))}
+.sc-site[data-tema="escuro"] .lpc-cartao-onda path{fill:var(--sc-alt);stroke:var(--sc-alt)}
+@container site (min-width:900px){.lp[data-cartoes] .lp-convite-nav{margin-top:calc(-.34 * (clamp(56px,8cqi,120px) + 4px) + 4px - 66px)}}
