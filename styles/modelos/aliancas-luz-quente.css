@@ -233,3 +233,39 @@
 .lpc-historia-foto{z-index:1}
 .lp .lpc-historia-rosas{right:auto;left:calc(50% - 250px);top:-70px;width:clamp(170px,18cqi,250px);transform:rotate(14deg)}
 @container site (max-width:899px){.lp .lpc-historia-rosas{left:auto;right:4%;top:-56px;width:150px}}
+
+/* ——— cartão do topo, nova apresentação (28/12/2026): data como num convite, local por baixo, contagem em quatro casas ——— */
+.lp .lpc-info{padding:34px 30px 26px;text-align:center}
+.lpc-data{display:grid;justify-items:center;gap:8px;margin:0 0 22px;padding-bottom:22px;border-bottom:1px solid rgba(243,222,200,.28);color:#fff}
+.lpc-data-sem{font-family:Poppins,system-ui,sans-serif;font-size:12.5px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--lpc-pessego)}
+.lpc-data-linha{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;width:100%}
+.lpc-data-linha span{font-family:var(--cv-titulos);font-size:17px;font-style:italic;text-transform:capitalize;color:#F3DEC8;padding:6px 0;border-top:1px solid rgba(243,222,200,.4);border-bottom:1px solid rgba(243,222,200,.4)}
+.lpc-data-linha strong{font-family:var(--cv-titulos);font-size:58px;font-weight:500;line-height:.9;color:#fff}
+.lpc-data-hora{font-family:Poppins,system-ui,sans-serif;font-size:14px;letter-spacing:.14em;color:rgba(255,255,255,.88)}
+.lp .lpc-info-l{gap:0;text-align:center;font-size:18px}
+.lp .lpc-info-l li{display:flex;flex-direction:column;align-items:center;gap:6px}
+.lp .lpc-info-l li + li{margin-top:14px}
+.lp .lpc-info-l .lp-ic{margin:0}
+.lp .lpc-info-mapa{display:inline-flex;margin:8px auto 0;padding:7px 16px;border:1px solid rgba(243,222,200,.55);border-radius:999px;font-family:Poppins,system-ui,sans-serif;font-size:13px;letter-spacing:.06em;text-decoration:none;transition:background .2s,color .2s}
+.lp .lpc-info-mapa:hover,.lp .lpc-info-mapa:focus-visible{background:var(--lpc-pessego);color:var(--lpc-bordo)}
+.lp .lpc-faltam{margin-top:22px;padding-top:20px}
+.lp .lpc-faltam-k{font-family:Poppins,system-ui,sans-serif;font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--lpc-pessego)}
+.lp .lpc-faltam .lp-contagem{gap:8px}
+.lp .lpc-faltam .lp-contagem-dias,.lp .lpc-faltam .lp-contagem-resto div{gap:7px;padding:12px 0 10px!important;border:1px solid rgba(243,222,200,.28)!important;border-radius:12px;background:rgba(255,255,255,.06)!important}
+.lp .lpc-faltam .lp-contagem :is(strong,dd){font-size:28px}
+.lp .lpc-faltam .lp-contagem :is(span,dt){font-family:Poppins,system-ui,sans-serif;font-size:10.5px!important;letter-spacing:.1em;text-transform:uppercase}
+/* as rosas no canto não tapam a data, que agora está ao centro */
+.lpc-info .lpc-info-rosas{top:-62px;right:-50px}
+@container site (max-width:899px){
+  .lp .lpc-info{padding:30px 20px 22px}
+  .lpc-data-linha strong{font-size:50px}
+  .lpc-data-linha{gap:10px}
+  .lpc-info .lpc-info-rosas{top:-54px;right:-18px;width:104px}
+}
+.lp .lpc-info-l li > span{display:flex;flex-direction:column;align-items:center}
+.lp .lpc-info-mapa{width:max-content}
+.lp .lpc-faltam .lp-contagem{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lp .lpc-faltam .lp-contagem-dias,.lp .lpc-faltam .lp-contagem-resto div{min-width:0}
+.lp .lpc-faltam .lp-contagem :is(strong,dd){font-size:26px;font-variant-numeric:tabular-nums}
+.lp .lpc-faltam .lp-contagem :is(span,dt){font-size:9.5px!important;letter-spacing:.06em}
+.lp .lpc-faltam .lp-contagem :is(span,dt){font-size:10.5px!important;letter-spacing:.04em}

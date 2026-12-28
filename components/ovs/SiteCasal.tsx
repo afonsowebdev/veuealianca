@@ -542,6 +542,24 @@ const Reservado = ({ nome, icone, mostrar }: { nome: string; icone: Icone; mostr
   </span>
 )
 
+/** A data do cartão do topo (Luz Quente) como num convite: dia da semana, o dia em grande, o mês e o ano, e a hora. */
+function DataCartao({ data, hora, locale }: { data: string; hora: string; locale: string }) {
+  const d = new Date(`${data}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return null
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, o).format(d)
+  return (
+    <p className="lpc-data">
+      <span className="lpc-data-sem">{f({ weekday: "long" })}</span>
+      <span className="lpc-data-linha">
+        <span>{f({ month: "long" })}</span>
+        <strong>{f({ day: "numeric" })}</strong>
+        <span>{f({ year: "numeric" })}</span>
+      </span>
+      {hora ? <span className="lpc-data-hora">{hora}</span> : null}
+    </p>
+  )
+}
+
 function ContagemCartao({ data, hora, L }: { data: string; hora: string; L: Rotulos }) {
   const [agora, setAgora] = React.useState<number>()
   React.useEffect(() => {
@@ -1141,15 +1159,8 @@ function PaginaLanding({
               ) : (
                 <Folhas className="lpc-info-ramo" />
               )}
+              {data ? <DataCartao data={data} hora={horaPt(hora)} locale={L.locale} /> : null}
               <ul className="lpc-info-l">
-                <li>
-                  <Ic i="calendario" t={22} />
-                  <span>{dataLonga(data, L.locale)}</span>
-                </li>
-                <li>
-                  <Ic i="relogio" t={22} />
-                  <span>{horaPt(hora)}</span>
-                </li>
                 {ver("locais")
                   ? locais.map((l) => (
                       <li key={l.t}>
