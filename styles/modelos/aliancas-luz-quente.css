@@ -281,3 +281,5 @@
 }
 .lp .lpc-faltam .lp-contagem-resto{display:contents!important}
 .lp .lpc-faltam .lp-contagem{flex-direction:row!important;flex-wrap:nowrap}
+/* 28/12/2026: só um ramo no rodapé e sem pétalas a cair lá em baixo (detalhe simples) */
+.lp .lp-orn-rodape-2,.lp .lp-petalas-rodape{display:none}

@@ -1156,9 +1156,7 @@ function PaginaLanding({
               {orn?.rodape ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="lpc-info-ramo lpc-info-rosas" src={orn.rodape} alt="" aria-hidden="true" decoding="async" />
-              ) : (
-                <Folhas className="lpc-info-ramo" />
-              )}
+              ) : null}
               {data ? <DataCartao data={data} hora={horaPt(hora)} locale={L.locale} /> : null}
               <ul className="lpc-info-l">
                 {ver("locais")
@@ -1326,7 +1324,7 @@ function PaginaLanding({
               </button>
             ) : null}
           </div>
-          {orn?.historia ? <Orn src={orn.historia} className="lpc-historia-rosas" de="direita" /> : <Folhas className="lpc-historia-ramo" />}
+          {orn?.historia ? <Orn src={orn.historia} className="lpc-historia-rosas" de="direita" /> : null}
         </section>
       ) : null}
       {ver("historia") && !cartoes ? (
@@ -3480,28 +3478,5 @@ function MarcaFundo() {
         <Image className="sc-marca-simbolo" src="/brand/simbolo-mais-curto-ouro.png" alt="" width={560} height={560} sizes="560px" />
       </div>
     </div>
-  )
-}
-
-/** Raminho de folhas em linha fina, para o desenho em cartões (cor: currentColor). */
-function Folhas({ className }: { className?: string }) {
-  const folha = (x: number, y: number, r: number, k: number) => (
-    <path key={k} d="M0 0C6-7 16-8 22-3C16 3 6 4 0 0Z" transform={`translate(${x} ${y}) rotate(${r})`} />
-  )
-  return (
-    <svg className={className} viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14 112C40 84 66 52 104 10" strokeLinecap="round" />
-      {[
-        [30, 94, -70],
-        [30, 94, 10],
-        [46, 76, -78],
-        [46, 76, 2],
-        [62, 57, -84],
-        [62, 57, -6],
-        [79, 37, -90],
-        [79, 37, -14],
-        [96, 19, -60],
-      ].map(([x, y, r], k) => folha(x, y, r, k))}
-    </svg>
   )
 }
