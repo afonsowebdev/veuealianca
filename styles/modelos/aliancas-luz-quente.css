@@ -190,17 +190,6 @@
 .lp[data-cartoes] .lp-faq summary{min-height:58px}
 .lp[data-cartoes] .lp-faq .lp-faq-p{font-size:clamp(17px,1.5cqi,20px)}
 
-/* rodapé numa linha (computador): iniciais | frase | data | local | redes */
-@container site (min-width:1000px){
-  .lp[data-cartoes] .lp-rodape{grid-template-columns:auto minmax(0,1.3fr) auto auto auto;align-items:center;justify-items:start;column-gap:clamp(24px,3cqi,48px);row-gap:18px;padding:80px clamp(40px,5cqi,90px) 34px;text-align:left}
-  .lp[data-cartoes] .lp-rodape-mono{grid-column:1;grid-row:1/3;padding-right:clamp(24px,3cqi,48px);border-right:1px solid rgba(241,201,160,.3)}
-  .lp[data-cartoes] .lp-rodape-mono .lp-rodape-linha{display:none}
-  .lp[data-cartoes] .lp-rodape-nomes{display:none}
-  .lp[data-cartoes] .lp-rodape-frase{grid-column:2;grid-row:1/3;max-width:44ch;margin:0;text-align:center;justify-self:center}
-  .lp[data-cartoes] .lp-rodape-dados{grid-column:3/5;grid-row:1/3;margin:0;justify-content:flex-start}
-  .lp[data-cartoes] .lp-redes{grid-column:5;grid-row:1/3;margin:0}
-  .lp[data-cartoes] .lp-rodape-fim{grid-column:1/-1;grid-row:3;justify-self:stretch}
-}
 .lpc-faltam .lp-contagem{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* telemóvel: as iniciais no cabeçalho (sem o símbolo) e o botão do menu em linha clara sobre o vídeo */
 .sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo>span[aria-hidden]{display:inline!important}
@@ -409,3 +398,36 @@
 .lp[data-cartoes] .lp-desejo-foto{aspect-ratio:1/1;border-radius:16px}
 .lp[data-cartoes] .lp-desejos-k{color:var(--lpc-bordo-2)}
 .lpq-oferta-b .lp-oferta-dados>*:first-child{border-top:0!important}.lpq-oferta-b .lp-oferta-dados>*:last-child{border-bottom:0!important}
+
+/* ——— rodapé (28/12/2026): um fecho centrado, como a última página de um convite ———
+   o monograma grande entre dois filetes, os nomes por extenso, a frase com aspas pêssego,
+   a data e o local numa pílula, as redes, e a linha final com «Até breve» e «Voltar ao início» */
+.lp[data-cartoes] .lp-rodape{display:grid;justify-items:center;gap:22px;margin-top:70px;padding:clamp(80px,8cqi,120px) clamp(24px,5cqi,90px) 30px;text-align:center;background:radial-gradient(70% 60% at 50% 30%,#6E1A2C,var(--lpc-bordo) 60%,#3A0A14);border-radius:50% 50% 0 0 / 56px 56px 0 0;overflow:hidden}
+.lp[data-cartoes] .lp-rodape::before{content:"";position:absolute;inset:18px 18px auto;height:calc(100% - 36px);border:1px solid rgba(241,201,160,.22);border-radius:50% 50% 14px 14px / 46px 46px 14px 14px;pointer-events:none}
+.lp[data-cartoes] .lp-rodape-mono{flex-direction:row;gap:22px;align-items:center}
+.lp[data-cartoes] .lp-rodape-mono .lp-rodape-linha{display:block;width:clamp(50px,8cqi,120px);height:1px;background:linear-gradient(90deg,transparent,var(--lpc-pessego))}
+.lp[data-cartoes] .lp-rodape-mono .lp-rodape-linha:last-child{background:linear-gradient(90deg,var(--lpc-pessego),transparent)}
+.lp[data-cartoes] .lp-rodape-mono p{font-size:calc(clamp(64px,7cqi,96px) * var(--cv-escala,1));color:#fff}
+.lp[data-cartoes] .lp-rodape-nomes{display:block;margin:-6px 0 0;font-family:Poppins,system-ui,sans-serif;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.lp[data-cartoes] .lp-rodape-nomes em{font-style:normal;color:var(--lpc-pessego)}
+.lp[data-cartoes] .lp-rodape-frase{max-width:46ch;margin:10px 0 0;text-align:center}
+.lp[data-cartoes] .lp-rodape-frase blockquote{font-family:var(--cv-titulos);font-size:clamp(20px,1.9cqi,26px);line-height:1.45;color:#fff}
+.lp[data-cartoes] .lp-rodape-frase figcaption{font-family:Poppins,system-ui,sans-serif;font-style:normal;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--lpc-pessego)}
+.lp[data-cartoes] .lp-rodape-dados{margin:6px 0 0;padding:12px 26px;border:1px solid rgba(241,201,160,.4);border-radius:999px;font-family:Poppins,system-ui,sans-serif;font-size:14px;letter-spacing:.04em;color:#fff}
+.lp[data-cartoes] .lp-redes{margin:0}
+.lp[data-cartoes] .lp-rodape-fim{justify-self:stretch;margin-top:26px;padding-top:22px;border-top:1px solid rgba(241,201,160,.22)}
+.lp[data-cartoes] .lp-orn-rodape{z-index:0}
+@container site (max-width:699px){
+  .lp[data-cartoes] .lp-rodape{border-radius:50% 50% 0 0 / 30px 30px 0 0;padding-top:70px}
+  .lp[data-cartoes] .lp-rodape::before{display:none}
+  .lp[data-cartoes] .lp-rodape-mono{gap:14px}
+  .lp[data-cartoes] .lp-rodape-dados{border-radius:18px;padding:12px 18px}
+}
+.lp[data-cartoes] .lp-rodape-frase{width:min(100%,48ch)}
+.lp[data-cartoes] .lp-rodape-fim{display:flex;justify-content:center;align-items:center;gap:28px;flex-wrap:wrap}
+/* o ramo no canto de cima, à direita, encostado à curva (não tapa a linha final) */
+.lp[data-cartoes] .lp-orn-rodape{left:auto!important;right:clamp(10px,3cqi,60px)!important;top:clamp(-40px,-2cqi,-20px)!important;bottom:auto!important;width:clamp(150px,16cqi,240px)!important;transform:scaleX(-1) rotate(-6deg)}
+@container site (max-width:699px){.lp[data-cartoes] .lp-orn-rodape{width:120px!important;right:6px!important;top:-36px!important}}
+.lp[data-cartoes] .lp-rodape{overflow:visible}
+.lp[data-cartoes] .lp-rodape-frase{width:min(100%,660px);max-width:none}
+.lp[data-cartoes] .lp-rodape-fim{justify-self:center;width:min(100%,900px);max-width:none;margin-inline:auto}
