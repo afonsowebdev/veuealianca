@@ -1294,8 +1294,6 @@ export const pt = {
                 faltamCampos: "Faltam alguns dados. Vejam os campos assinalados.",
                 jaConfirmado: "Já recebemos uma confirmação com este nome. Cada convite só se confirma uma vez; se precisarem de alterar alguma coisa, falem com os noivos.",
                 respostaFechada: "A vossa resposta já foi enviada e não pode ser alterada aqui. Se precisarem de mudar alguma coisa, falem com os noivos.",
-                respostaFechadaContacto: (contacto: string) =>
-                  `A vossa resposta já foi enviada e não pode ser alterada aqui. Se precisarem de mudar alguma coisa, falem com os noivos: ${contacto}.`,
                 demoNota: "Isto é uma demonstração: a resposta ficou guardada só neste aparelho.",
                 recomecarDemo: "Recomeçar a demonstração",
                 menuT: "Que menu preferem?",
@@ -1566,8 +1564,6 @@ export const pt = {
                 faltamCampos: "Some details are missing. Please check the highlighted fields.",
                 jaConfirmado: "We already have a reply under this name. Each invitation can only be confirmed once; if you need to change anything, please contact the couple.",
                 respostaFechada: "Your reply has been sent and can't be changed here. If you need to change anything, please contact the couple.",
-                respostaFechadaContacto: (contacto: string) =>
-                  `Your reply has been sent and can't be changed here. If you need to change anything, please contact the couple: ${contacto}.`,
                 demoNota: "This is a demo: your reply was only saved on this device.",
                 recomecarDemo: "Restart the demo",
                 menuT: "Which menu would you like?",

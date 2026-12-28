@@ -439,12 +439,12 @@
    o fundo começa na cor da onda para não se ver a junção ——— */
 .lp[data-cartoes] .lp-rodape{margin-top:150px;border-radius:0;background:linear-gradient(#5A1020,rgba(90,16,32,0) 160px),radial-gradient(70% 60% at 50% 40%,#6E1A2C,var(--lpc-bordo) 60%,#3A0A14)}
 .lp[data-cartoes] .lp-rodape::before{display:none}
-.lp[data-cartoes] .lp-rodape::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:clamp(50px,6cqi,90px);margin-bottom:-1px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%2090%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%235A1020%22%20d%3D%22M0%2090V52C120%2022%20240%208%20360%2022S600%2078%20720%2070%20960%2018%201080%2016%201320%2050%201440%2034V90Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F1C9A0%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.4%22%20vector-effect%3D%22non-scaling-stroke%22%20d%3D%22M0%2068C120%2038%20240%2024%20360%2038S600%2094%20720%2086%20960%2034%201080%2032%201320%2066%201440%2050%22%2F%3E%3C%2Fsvg%3E") center bottom/100% 100% no-repeat;pointer-events:none;z-index:0}
+.lp[data-cartoes] .lp-rodape::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(clamp(56px,8cqi,120px) * 1.12);margin-bottom:-1px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20112%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%235A1020%22%20d%3D%22M0%2052C180%2092%20380%2096%20600%2066S980%208%201180%2020%201380%2052%201440%2044V112H0Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F1C9A0%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.4%22%20vector-effect%3D%22non-scaling-stroke%22%20transform%3D%22translate%280%2014%29%22%20d%3D%22M0%2052C180%2092%20380%2096%20600%2066S980%208%201180%2020%201380%2052%201440%2044%22%2F%3E%3C%2Fsvg%3E") center bottom/100% 100% no-repeat;pointer-events:none;z-index:0}
 .lp[data-cartoes] .lp-rodape>*{position:relative;z-index:1}
 .lp[data-cartoes] .lp-rodape>.lp-orn-rodape{position:absolute;z-index:2;top:clamp(-90px,-6cqi,-56px)!important}
 @container site (max-width:699px){
   .lp[data-cartoes] .lp-rodape{margin-top:110px;border-radius:0}
-  .lp[data-cartoes] .lp-rodape::after{height:44px}
+  .lp[data-cartoes] .lp-rodape::after{height:52px}
   .lp[data-cartoes] .lp-rodape>.lp-orn-rodape{top:-62px!important}
 }
 

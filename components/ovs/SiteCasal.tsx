@@ -2579,9 +2579,6 @@ function ConfirmacaoCarta({ site, L, convite, envelope }: { site: Site; L: Rotul
           // eslint-disable-next-line @next/next/no-img-element -- fotografia do envelope, decorativa
           <img className="lp-carta-envelope" src={envelope} alt="" />
         ) : null}
-        <p className="lp-k" data-linhas="ambas">
-          {T.cartaK}
-        </p>
         <h3 ref={titulo} tabIndex={-1} className="lp-carta-h">
           {T.obrigadoT}
         </h3>
@@ -2589,10 +2586,6 @@ function ConfirmacaoCarta({ site, L, convite, envelope }: { site: Site; L: Rotul
         <p className="lp-carta-resumo">
           <Ic i={fechada.vem ? "check" : "coracao"} t={16} />
           {T.resumo(fechada.vem, adultosF, criancasF, fechada.vem && fechada.menu ? L.menus[fechada.menu] : undefined)}
-        </p>
-        <p className="lp-carta-fechada">
-          <Ic i="cadeado" t={15} />
-          <span>{c.contacto.trim() ? T.respostaFechadaContacto(c.contacto.trim()) : T.respostaFechada}</span>
         </p>
         {!convite ? (
           <>
