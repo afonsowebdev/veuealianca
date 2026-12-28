@@ -446,5 +446,14 @@
 }
 
 /* sombra a sair do topo para o conteúdo (28/12/2026): o topo fica por cima da página e projeta uma sombra suave para baixo */
-.lp[data-cartoes] .lp-hero{z-index:2;box-shadow:0 26px 48px -14px rgba(52,9,19,.42),0 8px 18px -8px rgba(52,9,19,.3)}
-.sc-site[data-tema="escuro"] .lp[data-cartoes] .lp-hero{box-shadow:0 26px 48px -14px rgba(0,0,0,.6),0 8px 18px -8px rgba(0,0,0,.45)}
+.lp[data-cartoes] .lp-hero{z-index:2}
+/* fundo do topo em onda (28/12/2026): a página clara sobe em onda sobre o vídeo; a sombra do topo cai ao longo da curva */
+.lpc-onda{position:absolute;left:0;right:0;bottom:-4px;width:100%;height:calc(clamp(56px,8cqi,120px) + 4px);z-index:2;pointer-events:none;display:block}
+.lpc-onda-fundo{fill:var(--sc-fundo)}
+.lpc-onda-sombra{fill:none;stroke:rgba(52,9,19,.22);stroke-width:20}
+.sc-site[data-tema="escuro"] .lpc-onda-sombra{stroke:rgba(0,0,0,.4)}
+@container site (max-width:699px){.lpc-onda{height:46px}.lpc-onda-sombra{stroke-width:14}}
+/* o vídeo acaba uns píxeis antes do fim do topo (a onda tapa essa faixa), para não ficar uma linha escura na junção */
+.lp[data-cartoes] .lpc-hero-media{bottom:8px!important}
+/* a cor escura do topo acaba antes da orla (a onda tapa essa faixa): sem a linha escura na junção */
+.lp[data-cartoes] .lp-hero{background:linear-gradient(#1A0D0A calc(100% - 24px),transparent calc(100% - 24px))}

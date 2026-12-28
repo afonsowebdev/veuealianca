@@ -1208,6 +1208,25 @@ function PaginaLanding({
               ) : null}
             </aside>
           </div>
+          {/* fundo do topo ondulado: a página clara sobe em onda sobre o vídeo, com a sombra do topo a cair ao longo da curva */}
+          <svg className="lpc-onda" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="lpc-onda-c">
+                <path d="M0 52C180 92 380 96 600 66S980 8 1180 20 1380 52 1440 44V100H0Z" />
+              </clipPath>
+              <filter id="lpc-onda-f" x="-5%" y="-50%" width="110%" height="200%">
+                <feGaussianBlur stdDeviation="9" />
+              </filter>
+            </defs>
+            <path className="lpc-onda-fundo" d="M0 52C180 92 380 96 600 66S980 8 1180 20 1380 52 1440 44V100H0Z" />
+            <g clipPath="url(#lpc-onda-c)">
+              <path
+                className="lpc-onda-sombra"
+                filter="url(#lpc-onda-f)"
+                d="M0 52C180 92 380 96 600 66S980 8 1180 20 1380 52 1440 44"
+              />
+            </g>
+          </svg>
         </section>
       ) : (
         <section className="lp-hero" data-parte="capa" aria-label={S.partes.capa.nome}>
