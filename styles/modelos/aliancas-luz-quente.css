@@ -212,3 +212,24 @@
 .lp[data-cartoes] .lp-presentes .lp-oferta{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}
 .lp[data-cartoes] .lp-presentes .lp-oferta-foto{display:none}
 .lp[data-cartoes] .lp-presentes .lp-oferta-cartao{margin:0}
+
+/* ——— rosas e pétalas brancas (as fotografias do Rosas Brancas), em vez dos raminhos desenhados ——— */
+.lpc-info .lpc-info-rosas{top:-58px;right:-46px;width:clamp(130px,13cqi,190px);height:auto;transform:rotate(-8deg);filter:drop-shadow(0 12px 16px rgba(0,0,0,.45));pointer-events:none;z-index:2}
+.lp[data-cartoes] .lpc-hero .lp-petalas{z-index:1}
+.lp[data-cartoes] .lpc-hero-in{z-index:2}
+.lpc-historia{position:relative}
+.lp .lpc-historia-rosas{position:absolute;right:-10px;top:-40px;width:clamp(150px,17cqi,250px);height:auto;filter:drop-shadow(0 14px 18px rgba(46,20,24,.22));pointer-events:none;z-index:0}
+.lpc-cartao{overflow:visible}
+.lpc-cartao-foto{overflow:hidden;border-radius:0 22px 22px 0}
+@container site (max-width:520px){.lpc-cartao-foto{border-radius:22px 22px 0 0}}
+.lp .lpc-orn-presentes,.lp .lpc-orn-alojamento{position:absolute;top:-46px;right:-30px;width:clamp(120px,12cqi,170px);height:auto;z-index:3;filter:drop-shadow(0 12px 14px rgba(46,20,24,.25));pointer-events:none}
+.lp .lpc-orn-alojamento{top:auto;bottom:-34px;right:-24px;width:clamp(110px,10cqi,150px)}
+@container site (max-width:899px){
+  .lpc-info .lpc-info-rosas{top:-44px;right:-14px;width:120px}
+  .lp .lpc-historia-rosas{top:-30px;right:-6px;width:130px}
+  .lp .lpc-orn-presentes,.lp .lpc-orn-alojamento{width:110px;right:-8px}
+}
+/* as duas rosas espreitam por trás do canto em arco da fotografia (os caules cortados ficam escondidos atrás dela) */
+.lpc-historia-foto{z-index:1}
+.lp .lpc-historia-rosas{right:auto;left:calc(50% - 250px);top:-70px;width:clamp(170px,18cqi,250px);transform:rotate(14deg)}
+@container site (max-width:899px){.lp .lpc-historia-rosas{left:auto;right:4%;top:-56px;width:150px}}

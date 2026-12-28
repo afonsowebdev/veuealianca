@@ -1082,6 +1082,28 @@ function PaginaLanding({
           <div className="lpc-hero-media" aria-hidden="true">
             <CapaMedia site={site} modelo={modelo} fotoCapa={fotoCapa} sizes="100vw" />
           </div>
+          {orn?.petalas?.length ? (
+            <div className="lp-petalas" aria-hidden="true" data-entrar="">
+              {PETALAS_TOPO.map(([x, w, dur, atraso, balanco], i) => (
+                <span
+                  key={i}
+                  className="lp-petala"
+                  style={
+                    {
+                      left: `${x}%`,
+                      "--w": `${w}px`,
+                      "--dur": `${dur}s`,
+                      "--atraso": `${atraso}s`,
+                      "--balanco": `${balanco}px`,
+                    } as CSSProperties
+                  }
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={orn.petalas![i % orn.petalas!.length]} alt="" decoding="async" />
+                </span>
+              ))}
+            </div>
+          ) : null}
           <div className="lpc-hero-in">
             <div className="lpc-hero-t">
               {kicker(L.vamosCasar, "ambas")}
@@ -1113,7 +1135,12 @@ function PaginaLanding({
             </div>
             {/* o cartão de vidro: data, hora, local (com o mapa) e a contagem */}
             <aside className="lpc-info" data-parte="locais" aria-label={S.partes.locais.nome}>
-              <Folhas className="lpc-info-ramo" />
+              {orn?.rodape ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="lpc-info-ramo lpc-info-rosas" src={orn.rodape} alt="" aria-hidden="true" decoding="async" />
+              ) : (
+                <Folhas className="lpc-info-ramo" />
+              )}
               <ul className="lpc-info-l">
                 <li>
                   <Ic i="calendario" t={22} />
@@ -1288,7 +1315,7 @@ function PaginaLanding({
               </button>
             ) : null}
           </div>
-          <Folhas className="lpc-historia-ramo" />
+          {orn?.historia ? <Orn src={orn.historia} className="lpc-historia-rosas" de="direita" /> : <Folhas className="lpc-historia-ramo" />}
         </section>
       ) : null}
       {ver("historia") && !cartoes ? (
@@ -1606,6 +1633,7 @@ function PaginaLanding({
               {ver("presentes") ? (
                 <section className="lpc-cartao lpc-cartao-presentes" data-parte="presentes" aria-label={S.partes.presentes.nome}>
                   {editar("presentes")}
+                  <Orn src={orn?.presentes} className="lpc-orn-presentes" de="direita" />
                   <div className="lpc-cartao-t">
                     <h2 className="lpc-h">
                       <Ic i="presente" t={26} />
@@ -1652,6 +1680,7 @@ function PaginaLanding({
               {ver("alojamento") ? (
                 <section className="lpc-cartao" data-parte="alojamento" aria-label={S.partes.alojamento.nome}>
                   {editar("alojamento")}
+                  <Orn src={orn?.alojamento} className="lpc-orn-alojamento" de="direita" />
                   <div className="lpc-cartao-t">
                     <h2 className="lpc-h">
                       <Ic i="cama" t={26} />
