@@ -6,7 +6,8 @@
 import * as React from "react"
 import { simulacao as SIM } from "@/content/pt"
 import { modeloSite } from "@/data/modelos-site"
-import { musicas } from "@/data/musicas"
+import { melodia } from "@/data/melodias"
+import { codigoYoutube } from "@/lib/site"
 import SiteCasal, { type Lingua, type MusicaSite } from "@/components/ovs/SiteCasal"
 import { mudarSimulacao, useSimulacao, type Resposta } from "@/lib/simulacao"
 
@@ -36,8 +37,14 @@ export default function ConviteConvidado({ codigo }: { codigo: string }) {
     )
 
   const site = sim.site
-  const m = site.musica.tipo === "biblioteca" ? musicas.find((x) => x.id === site.musica.faixa) : undefined
-  const musica: MusicaSite | undefined = m ? { nome: m.nome, src: m.src, tocarAoAbrir: site.musica.tocarAoAbrir } : undefined
+  // a melodia escolhida no editor (da biblioteca, ou a ligação do YouTube dos noivos com a confirmação de direitos)
+  const m = site.musica.tipo === "biblioteca" ? melodia(site.musica.faixa) : undefined
+  const proprio = site.musica.tipo === "propria" && site.musica.direitos ? codigoYoutube(site.musica.link ?? "") : undefined
+  const musica: MusicaSite | undefined = m?.youtubeId
+    ? { nome: `${m.titulo} · ${m.artista}`, youtubeId: m.youtubeId, tocarAoAbrir: site.musica.tocarAoAbrir }
+    : proprio
+      ? { nome: "", youtubeId: proprio, tocarAoAbrir: site.musica.tocarAoAbrir }
+      : undefined
 
   // cada convite confirma uma só vez: uma resposta que já existe não é substituída
   const responder = (r: Resposta) =>

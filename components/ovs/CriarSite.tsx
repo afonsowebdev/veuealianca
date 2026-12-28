@@ -10,7 +10,7 @@ import type { CSSProperties } from "react"
 import { pt } from "@/content/pt"
 import { exemploSite, modelosSite as modelos, temasSite, type TemaSite } from "@/data/modelos-site"
 import { planosCasamento } from "@/data/planos"
-import EditorSite, { type FicheiroMusica, type Foto } from "@/components/ovs/EditorSite"
+import EditorSite, { type Foto } from "@/components/ovs/EditorSite"
 import { Cena } from "@/components/ovs/ModelosSite"
 import EscolhaData from "@/components/ovs/EscolhaData"
 import EscolhaHora from "@/components/ovs/EscolhaHora"
@@ -42,7 +42,6 @@ export default function CriarSite() {
   const [fotos, setFotos] = React.useState<Foto[]>([])
   // «A nossa história»: [principal, segunda]
   const [fotosHistoria, setFotosHistoria] = React.useState<(Foto | undefined)[]>([])
-  const [ficheiroMusica, setFicheiroMusica] = React.useState<FicheiroMusica>()
   // formulário de começar
   const [nome1, setNome1] = React.useState("")
   const [nome2, setNome2] = React.useState("")
@@ -124,7 +123,6 @@ export default function CriarSite() {
     fotosHistoria.forEach((f) => f && URL.revokeObjectURL(f.url))
     setFotosHistoria([])
     mudarFotoCapa(undefined)
-    setFicheiroMusica(undefined)
     setSite(undefined)
     setTentou(false)
   }
@@ -179,8 +177,6 @@ export default function CriarSite() {
                 return n
               })
             }
-            ficheiroMusica={ficheiroMusica}
-            setFicheiroMusica={setFicheiroMusica}
             onSair={fecharEditor}
           />
         ) : null}

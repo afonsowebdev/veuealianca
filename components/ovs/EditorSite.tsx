@@ -14,7 +14,7 @@ import Image from "next/image"
 import { pt } from "@/content/pt"
 import { temasSite, videoModelo, type ModeloSite } from "@/data/modelos-site"
 import { planosCasamento } from "@/data/planos"
-import { musicas, musicaPropriaMaxMB } from "@/data/musicas"
+import { categoriasMelodias, melodia, melodiasDe } from "@/data/melodias"
 import { coresDestaque, letras, letrasTexto, letrasTitulos } from "@/data/personalizar"
 import { letraNomes, letraTexto, letraTitulos, nomeLetra } from "@/data/fontes"
 import { euros } from "@/lib/impresso"
@@ -46,6 +46,7 @@ import {
   type ParteId,
   type Site,
   type TipoMusica,
+  codigoYoutube,
 } from "@/lib/site"
 
 const C = pt.site.paginas.criar
@@ -55,7 +56,6 @@ const F = S.campos
 const PB = S.publicar
 
 export type Foto = { url: string; nome: string }
-export type FicheiroMusica = { nome: string; erro?: string }
 
 /** Como se vê o site ao lado do painel. Começa no computador; em ecrãs estreitos é sempre o telemóvel. */
 type Dispositivo = "computador" | "telemovel"
@@ -73,8 +73,6 @@ type Props = {
   setFotos: (f: (x: Foto[]) => Foto[]) => void
   fotosHistoria: (Foto | undefined)[]
   setFotoHistoria: (i: number, f?: Foto) => void
-  ficheiroMusica?: FicheiroMusica
-  setFicheiroMusica: (f?: FicheiroMusica) => void
   onSair: () => void
 }
 
@@ -154,15 +152,15 @@ export default function EditorSite(p: Props) {
     setPainel(true)
   }
 
-  const musicaSite: MusicaSite | undefined =
-    site.musica.tipo === "biblioteca"
-      ? (() => {
-          const m = musicas.find((x) => x.id === site.musica.faixa)
-          return m ? { nome: m.nome, src: m.src, tocarAoAbrir: site.musica.tocarAoAbrir } : undefined
-        })()
-      : site.musica.tipo === "propria" && p.ficheiroMusica && !p.ficheiroMusica.erro
-        ? { nome: p.ficheiroMusica.nome, tocarAoAbrir: site.musica.tocarAoAbrir }
-        : undefined
+  // a melodia que o site toca: a da biblioteca ou a ligação do YouTube dos noivos (com a confirmação de direitos)
+  const musicaSite: MusicaSite | undefined = (() => {
+    if (site.musica.tipo === "biblioteca") {
+      const m = melodia(site.musica.faixa)
+      return m?.youtubeId ? { nome: `${m.titulo} · ${m.artista}`, youtubeId: m.youtubeId, tocarAoAbrir: site.musica.tocarAoAbrir } : undefined
+    }
+    const id = site.musica.tipo === "propria" && site.musica.direitos ? codigoYoutube(site.musica.link) : undefined
+    return id ? { nome: C.digital.tipos.propria, youtubeId: id, tocarAoAbrir: site.musica.tocarAoAbrir } : undefined
+  })()
 
   const nomes = [site.nome1.trim(), site.nome2.trim()].filter(Boolean).join(" & ")
 
@@ -345,8 +343,8 @@ function Lista(
       site.musica.tipo === "nenhuma"
         ? C.digital.tipos.nenhuma
         : site.musica.tipo === "biblioteca"
-          ? (musicas.find((m) => m.id === site.musica.faixa)?.nome ?? C.digital.tipos.biblioteca)
-          : (p.ficheiroMusica?.nome ?? C.digital.tipos.propria),
+          ? (melodia(site.musica.faixa)?.titulo ?? C.digital.tipos.biblioteca)
+          : C.digital.tipos.propria,
   }
   const est = estiloSite(p.modelo, site.pers)
   const letraN = letraNomes(site.pers.letra ?? p.modelo.letras.nomes)
@@ -1442,20 +1440,29 @@ function Aspeto(p: Props & Titulo & { id: AspetoId; irPara: (v: Vista) => void }
   )
 }
 
-function FormMusica({ site, mudar, ficheiroMusica, setFicheiroMusica }: Props) {
+function FormMusica({ site, mudar }: Props) {
   const D = C.digital
   const mu = site.musica
   const set = (m: Partial<Site["musica"]>) => mudar((s) => ({ ...s, musica: { ...s.musica, ...m } }))
-  const escolher = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0]
-    if (!f) return setFicheiroMusica(undefined)
-    if (!f.type.startsWith("audio/")) return setFicheiroMusica({ nome: f.name, erro: D.ficheiroTipo })
-    if (f.size > musicaPropriaMaxMB * 1024 * 1024) return setFicheiroMusica({ nome: f.name, erro: D.ficheiroGrande(musicaPropriaMaxMB) })
-    setFicheiroMusica({ nome: f.name })
-  }
+  // pré-escuta: o leitor do YouTube só carrega quando se carrega em «Ouvir» (um de cada vez)
+  const [ouvir, setOuvir] = React.useState<string>()
+  const proprio = codigoYoutube(mu.link)
+  const leitor = (id: string, titulo: string) => (
+    <div className="ed-yt">
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
+        title={D.ouvirRotulo(titulo)}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    </div>
+  )
   return (
     <>
-      <p className="ovs-grupo-ajuda">{D.semCusto}</p>
+      <p className="ovs-grupo-ajuda">
+        {D.semCusto} {D.youtube}
+      </p>
       <div className="ovs-escolhas" role="radiogroup" aria-label={D.musica}>
         {(Object.keys(D.tipos) as TipoMusica[]).map((t) => (
           <label key={t} className="ovs-chip">
@@ -1465,31 +1472,61 @@ function FormMusica({ site, mudar, ficheiroMusica, setFicheiroMusica }: Props) {
         ))}
       </div>
       {mu.tipo === "biblioteca" ? (
-        <div className="ovs-faixas ed-faixas" role="radiogroup" aria-label={D.biblioteca}>
-          {musicas.map((m) => (
-            <label key={m.id} className="ovs-faixa">
-              <input type="radio" name="ed-faixa" checked={mu.faixa === m.id} onChange={() => set({ faixa: m.id })} />
-              <span>
-                <b>{m.nome}</b>
-                <small>
-                  {m.ambiente}
-                  {m.src ? null : ` · ${D.emBreve}`}
-                </small>
-              </span>
-              {m.src ? <audio controls preload="none" src={m.src} aria-label={`${D.ouvir}: ${m.nome}`} /> : null}
-            </label>
+        <div className="ed-melodias" role="radiogroup" aria-label={D.biblioteca}>
+          {categoriasMelodias.map((c) => (
+            <section key={c.id} className="ed-melodias-c" aria-label={c.nome}>
+              <h4>{c.nome}</h4>
+              <ul>
+                {melodiasDe(c.id).map((m) => (
+                  <li key={m.id} className="ed-melodia" data-escolhida={mu.faixa === m.id ? "" : undefined} data-indisponivel={m.youtubeId ? undefined : ""}>
+                    <label>
+                      <input type="radio" name="ed-faixa" disabled={!m.youtubeId} checked={mu.faixa === m.id} onChange={() => set({ faixa: m.id })} />
+                      <span>
+                        <b>{m.titulo}</b>
+                        <small>
+                          {m.artista} · {m.youtubeId ? m.descricao : D.emBreve}
+                        </small>
+                      </span>
+                    </label>
+                    {m.youtubeId ? (
+                      <button
+                        type="button"
+                        className="ed-melodia-ouvir"
+                        aria-expanded={ouvir === m.id}
+                        aria-label={`${ouvir === m.id ? D.parar : D.ouvir}: ${m.titulo}`}
+                        onClick={() => setOuvir((o) => (o === m.id ? undefined : m.id))}
+                      >
+                        <Bx i={ouvir === m.id ? "fechar" : "musica"} t={16} />
+                        {ouvir === m.id ? D.parar : D.ouvir}
+                      </button>
+                    ) : null}
+                    {ouvir === m.id && m.youtubeId ? leitor(m.youtubeId, m.titulo) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
       ) : null}
       {mu.tipo === "propria" ? (
         <>
           <div className="ovs-campo">
-            <label htmlFor="ed-mus">{D.carregar}</label>
-            <input id="ed-mus" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/*" onChange={escolher} aria-describedby="ed-mus-ajuda" aria-invalid={ficheiroMusica?.erro ? true : undefined} />
-            <small id="ed-mus-ajuda" className={ficheiroMusica?.erro ? "ovs-erro" : undefined}>
-              {ficheiroMusica?.erro ?? (ficheiroMusica ? ficheiroMusica.nome : D.formatos(musicaPropriaMaxMB))}
+            <label htmlFor="ed-mus">{D.link}</label>
+            <input
+              id="ed-mus"
+              type="url"
+              inputMode="url"
+              value={mu.link}
+              placeholder="https://www.youtube.com/watch?v=…"
+              onChange={(e) => set({ link: e.target.value })}
+              aria-describedby="ed-mus-ajuda"
+              aria-invalid={mu.link.trim() && !proprio ? true : undefined}
+            />
+            <small id="ed-mus-ajuda" className={mu.link.trim() && !proprio ? "ovs-erro" : undefined}>
+              {mu.link.trim() && !proprio ? D.linkErro : D.linkAjuda}
             </small>
           </div>
+          {proprio ? leitor(proprio, D.tipos.propria) : null}
           <label className="ovs-caixa">
             <input type="checkbox" checked={mu.direitos} onChange={(e) => set({ direitos: e.target.checked })} />
             <span>{D.direitos}</span>
@@ -1543,7 +1580,7 @@ function Publicar(p: Props & Titulo & { nFotos: number; irPara: (v: Vista) => vo
       PB.linhas.musica,
       site.musica.tipo === "nenhuma"
         ? C.digital.tipos.nenhuma
-        : `${site.musica.tipo === "biblioteca" ? (musicas.find((m) => m.id === site.musica.faixa)?.nome ?? "—") : (p.ficheiroMusica?.nome ?? "—")} · ${
+        : `${site.musica.tipo === "biblioteca" ? (melodia(site.musica.faixa)?.titulo ?? "—") : C.digital.tipos.propria} · ${
             site.musica.tocarAoAbrir ? C.resumo.tocaAoAbrir : C.resumo.tocaNoBotao
           }`,
     ],

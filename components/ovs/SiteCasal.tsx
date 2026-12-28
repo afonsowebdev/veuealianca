@@ -30,7 +30,8 @@ const EX = S.exemplos
 export type Lingua = "pt" | "en"
 type Rotulos = (typeof S.convidado)[Lingua]
 
-export type MusicaSite = { nome: string; src?: string; tocarAoAbrir: boolean }
+/** A melodia do site: youtubeId toca através do leitor do YouTube (data/melodias.ts ou a ligação dos noivos). */
+export type MusicaSite = { nome: string; src?: string; youtubeId?: string; tocarAoAbrir: boolean }
 
 type Props = {
   site: Site

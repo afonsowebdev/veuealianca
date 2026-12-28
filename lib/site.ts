@@ -95,7 +95,8 @@ export type Site = {
       de cada aparelho (a fotografia em si fica só no browser enquanto a página está aberta). */
   capa: { tipo: "video" | "foto"; video: string; pc: Enquadramento; tel: Enquadramento }
   pers: PersSite
-  musica: { tipo: TipoMusica; faixa?: string; tocarAoAbrir: boolean; direitos: boolean }
+  /** faixa: id da melodia (data/melodias.ts); link: ligação do YouTube dos noivos («A nossa música»). */
+  musica: { tipo: TipoMusica; faixa?: string; link: string; tocarAoAbrir: boolean; direitos: boolean }
   plano: Plano["id"]
   /** Partes que os noivos marcaram como prontas. */
   feitas: Partial<Record<ParteId, boolean>>
@@ -288,7 +289,7 @@ export function siteInicial(modelo: string, nome1 = "", nome2 = "", data = "", h
     galeria: { mostrar: false },
     capa: { tipo: "video", video: "", pc: { ...enquadramentoPadrao }, tel: { ...enquadramentoPadrao } },
     pers: { cor: "modelo" },
-    musica: { tipo: "nenhuma", tocarAoAbrir: true, direitos: false },
+    musica: { tipo: "nenhuma", link: "", tocarAoAbrir: true, direitos: false },
     plano,
     feitas: {},
   }
@@ -401,6 +402,7 @@ export function lerSite(raw: unknown): Site | undefined {
     musica: {
       tipo: mu.tipo === "biblioteca" || mu.tipo === "propria" ? mu.tipo : "nenhuma",
       faixa: typeof mu.faixa === "string" ? mu.faixa : undefined,
+      link: typeof mu.link === "string" ? mu.link.slice(0, 300) : "",
       tocarAoAbrir: sim(mu.tocarAoAbrir, true),
       direitos: sim(mu.direitos, false),
     },
@@ -452,3 +454,11 @@ export function estiloSite(m: ModeloSite, p: PersSite, tema: "claro" | "escuro" 
 }
 
 export { modeloSite }
+
+/** O código de um vídeo do YouTube a partir de uma ligação (watch?v=, youtu.be/, embed/, shorts/) ou do próprio código. */
+export function codigoYoutube(t: string): string | undefined {
+  const x = t.trim()
+  if (/^[\w-]{11}$/.test(x)) return x
+  const m = x.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)
+  return m?.[1]
+}
