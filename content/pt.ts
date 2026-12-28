@@ -1184,6 +1184,8 @@ export const pt = {
                   presentesFechar: "Esconder a lista",
                   alojamentoVer: "Ver sugestões",
                   alojamentoFechar: "Esconder as sugestões",
+                  janelasK: "Antes do grande dia",
+                  janelasT: "O que precisam de saber",
                 },
                 /** Fotos dos convidados: enviam fotografias e vídeos do dia; só os noivos os veem. */
                 partilhaK: "Fotos e vídeos",
@@ -1455,6 +1457,8 @@ export const pt = {
                   presentesFechar: "Hide the list",
                   alojamentoVer: "See suggestions",
                   alojamentoFechar: "Hide suggestions",
+                  janelasK: "Before the big day",
+                  janelasT: "What you need to know",
                 },
                 partilhaK: "Photos & videos",
                 partilhaT: "Share our day",

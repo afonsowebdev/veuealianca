@@ -1607,122 +1607,102 @@ function PaginaLanding({
 
       {cartoes ? (
         <>
-          {ver("confirmacao") || ver("presentes") ? (
-            <div className="lpc-par" data-so={ver("confirmacao") && ver("presentes") ? undefined : ""}>
-              {ver("confirmacao") ? (
-                <section className="lpc-rsvp" data-parte="confirmacao" aria-label={S.partes.confirmacao.nome}>
-                  {editar("confirmacao")}
-                  <div className="lpc-rsvp-a">
-                    <Ic i="pessoa" t={34} />
-                    <h2 className="lpc-h">{L.landing.cartoes.rsvpT}</h2>
-                    <p>{L.landing.cartoes.rsvpSub}</p>
-                    {confirmado ? null : (
-                      <button type="button" className="lp-b lpc-b-pessego" aria-expanded={rsvpAberto} onClick={abrirRsvp}>
-                        {rsvpAberto ? T.rsvpFechar : T.botoes.confirmar}
-                        <Ic i="seta" t={17} />
-                      </button>
-                    )}
-                  </div>
-                  <ul className="lpc-rsvp-b">
-                    {c.dataLimite ? (
-                      <li>
-                        <Ic i="calendario" t={22} />
-                        <span>
-                          <b>{L.landing.cartoes.prazoK}</b>
-                          {L.landing.cartoes.prazo(dataLonga(c.dataLimite, L.locale))}
-                        </span>
-                      </li>
-                    ) : null}
-                    <li>
-                      <Ic i="casal" t={22} />
-                      <span>
-                        <b>{L.landing.cartoes.lugaresK}</b>
-                        {convite ? L.landing.cartoes.lugares(convite.lugares) : L.landing.cartoes.lugaresSem}
-                      </span>
-                    </li>
-                    {c.menus || c.alergias ? (
-                      <li>
-                        <Ic i="talheres" t={22} />
-                        <span>
-                          <b>{L.landing.cartoes.restricoesK}</b>
-                          {L.landing.cartoes.restricoes}
-                        </span>
-                      </li>
-                    ) : null}
-                  </ul>
-                </section>
-              ) : null}
-              {ver("presentes") ? (
-                <section className="lpc-cartao lpc-cartao-presentes" data-parte="presentes" aria-label={S.partes.presentes.nome}>
-                  {editar("presentes")}
-                  <Orn src={orn?.presentes} className="lpc-orn-presentes" de="direita" />
-                  <div className="lpc-cartao-t">
-                    <h2 className="lpc-h">
-                      <Ic i="presente" t={26} />
-                      {T.presentesT}
-                    </h2>
-                    {site.presentes.texto.trim() ? <p>{site.presentes.texto.trim()}</p> : null}
-                    <button type="button" className="lp-b lpc-b-linha" aria-expanded={presentesAberto} onClick={() => setPresentesAberto((v) => !v)}>
-                      {presentesAberto ? L.landing.cartoes.presentesFechar : L.landing.cartoes.presentesVer}
-                      <Ic i="seta" t={17} />
-                    </button>
-                  </div>
-                  <div className="lpc-cartao-foto">
-                    {fotos[2] ? <Image src={fotos[2]} alt="" fill sizes="280px" unoptimized /> : <Reservado nome={T.fotoPresentes} icone="presente" mostrar={reservar} />}
-                  </div>
-                </section>
-              ) : null}
-            </div>
+          {/* quatro janelas em arco, como a fachada de uma capela: a confirmação ao centro, mais alta e em bordô */}
+          {ver("confirmacao") || ver("presentes") || ver("vestuario") || ver("alojamento") ? (
+            <section className="lp-sec lpc-janelas-sec" aria-label={L.landing.cartoes.janelasT}>
+              <header className="lpc-janelas-cab">
+                {kicker(L.landing.cartoes.janelasK, "ambas")}
+                <h2 className="lp-h2">{L.landing.cartoes.janelasT}</h2>
+              </header>
+              <div className="lpc-janelas">
+                {(["presentes", "confirmacao", "vestuario", "alojamento"] as const)
+                  .filter((x) => ver(x))
+                  .map((x, i) => {
+                    const num = ["I", "II", "III", "IV"][i]
+                    if (x === "confirmacao")
+                      return (
+                        <section key={x} className="lpc-janela" data-tipo="rsvp" data-parte="confirmacao" aria-label={S.partes.confirmacao.nome} data-entrar="baixo">
+                          {editar("confirmacao")}
+                          <span className="lpc-janela-n" aria-hidden="true">{num}</span>
+                          <Ic i="envelope" t={30} />
+                          <h3 className="lpc-janela-h">{L.landing.cartoes.rsvpT}</h3>
+                          <p>{L.landing.cartoes.rsvpSub}</p>
+                          <dl className="lpc-janela-dl">
+                            {c.dataLimite ? (
+                              <div>
+                                <dt>{L.landing.cartoes.prazoK}</dt>
+                                <dd>{L.landing.cartoes.prazo(dataLonga(c.dataLimite, L.locale))}</dd>
+                              </div>
+                            ) : null}
+                            <div>
+                              <dt>{L.landing.cartoes.lugaresK}</dt>
+                              <dd>{convite ? L.landing.cartoes.lugares(convite.lugares) : L.landing.cartoes.lugaresSem}</dd>
+                            </div>
+                            {c.menus || c.alergias ? (
+                              <div>
+                                <dt>{L.landing.cartoes.restricoesK}</dt>
+                                <dd>{L.landing.cartoes.restricoes}</dd>
+                              </div>
+                            ) : null}
+                          </dl>
+                          {confirmado ? null : (
+                            <button type="button" className="lp-b lpc-b-pessego" aria-expanded={rsvpAberto} onClick={abrirRsvp}>
+                              {rsvpAberto ? T.rsvpFechar : T.botoes.confirmar}
+                              <Ic i="seta" t={17} />
+                            </button>
+                          )}
+                        </section>
+                      )
+                    if (x === "presentes")
+                      return (
+                        <section key={x} className="lpc-janela" data-parte="presentes" aria-label={S.partes.presentes.nome} data-entrar="baixo">
+                          {editar("presentes")}
+                          <span className="lpc-janela-n" aria-hidden="true">{num}</span>
+                          <Ic i="presente" t={30} />
+                          <h3 className="lpc-janela-h">{T.presentesT}</h3>
+                          {site.presentes.texto.trim() ? <p>{site.presentes.texto.trim()}</p> : null}
+                          <button type="button" className="lpc-janela-b" aria-expanded={presentesAberto} onClick={() => setPresentesAberto((v) => !v)}>
+                            {presentesAberto ? L.landing.cartoes.presentesFechar : L.landing.cartoes.presentesVer}
+                            <Ic i="seta" t={16} />
+                          </button>
+                        </section>
+                      )
+                    if (x === "vestuario")
+                      return (
+                        <section key={x} className="lpc-janela" data-parte="vestuario" aria-label={S.partes.vestuario.nome} data-entrar="baixo">
+                          {editar("vestuario")}
+                          <span className="lpc-janela-n" aria-hidden="true">{num}</span>
+                          <Ic i="cabide" t={30} />
+                          <h3 className="lpc-janela-h">{T.vestuarioT}</h3>
+                          <p>{site.vestuario.texto.trim()}</p>
+                          <ul className="lp-cores" aria-hidden="true">
+                            {cores.map((cor) => (
+                              <li key={cor} style={{ background: cor }} />
+                            ))}
+                          </ul>
+                        </section>
+                      )
+                    return (
+                      <section key={x} className="lpc-janela" data-parte="alojamento" aria-label={S.partes.alojamento.nome} data-entrar="baixo">
+                        {editar("alojamento")}
+                        <span className="lpc-janela-n" aria-hidden="true">{num}</span>
+                        <Ic i="cama" t={30} />
+                        <h3 className="lpc-janela-h">{L.alojamento}</h3>
+                        {site.alojamento.texto.trim() ? <p>{site.alojamento.texto.trim()}</p> : null}
+                        {sugestoes.length ? (
+                          <button type="button" className="lpc-janela-b" aria-expanded={alojAberto} onClick={() => setAlojAberto((v) => !v)}>
+                            {alojAberto ? L.landing.cartoes.alojamentoFechar : L.landing.cartoes.alojamentoVer}
+                            <Ic i="seta" t={16} />
+                          </button>
+                        ) : null}
+                      </section>
+                    )
+                  })}
+              </div>
+            </section>
           ) : null}
           {ver("confirmacao") ? <div className="lpc-abre">{formRsvp}</div> : null}
           {presentesAberto ? blocoPresentes : null}
-
-          {ver("vestuario") || ver("alojamento") ? (
-            <div className="lpc-par lpc-par-2" data-so={ver("vestuario") && ver("alojamento") ? undefined : ""}>
-              {ver("vestuario") ? (
-                <section className="lpc-cartao" data-parte="vestuario" aria-label={S.partes.vestuario.nome}>
-                  {editar("vestuario")}
-                  <div className="lpc-cartao-t">
-                    <h2 className="lpc-h">
-                      <Ic i="cabide" t={26} />
-                      {T.vestuarioT}
-                    </h2>
-                    <p>{site.vestuario.texto.trim()}</p>
-                    <ul className="lp-cores" aria-hidden="true">
-                      {cores.map((x) => (
-                        <li key={x} style={{ background: x }} />
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="lpc-cartao-foto">
-                    <Reservado nome={T.fotoVestuario} icone="cabide" mostrar={reservar} />
-                  </div>
-                </section>
-              ) : null}
-              {ver("alojamento") ? (
-                <section className="lpc-cartao" data-parte="alojamento" aria-label={S.partes.alojamento.nome}>
-                  {editar("alojamento")}
-                  <Orn src={orn?.alojamento} className="lpc-orn-alojamento" de="direita" />
-                  <div className="lpc-cartao-t">
-                    <h2 className="lpc-h">
-                      <Ic i="cama" t={26} />
-                      {L.alojamento}
-                    </h2>
-                    {site.alojamento.texto.trim() ? <p>{site.alojamento.texto.trim()}</p> : null}
-                    {sugestoes.length ? (
-                      <button type="button" className="lp-b lpc-b-linha" aria-expanded={alojAberto} onClick={() => setAlojAberto((v) => !v)}>
-                        {alojAberto ? L.landing.cartoes.alojamentoFechar : L.landing.cartoes.alojamentoVer}
-                        <Ic i="seta" t={17} />
-                      </button>
-                    ) : null}
-                  </div>
-                  <div className="lpc-cartao-foto">
-                    <Reservado nome={T.fotoAlojamento} icone="cama" mostrar={reservar} />
-                  </div>
-                </section>
-              ) : null}
-            </div>
-          ) : null}
           {alojAberto && sugestoes.length ? (
             <ol className="lp-bilhetes lpc-sugestoes">
               {sugestoes.map((x, i) => (
