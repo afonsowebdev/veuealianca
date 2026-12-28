@@ -284,17 +284,14 @@
 /* 28/12/2026: só um ramo no rodapé e sem pétalas a cair lá em baixo (detalhe simples) */
 .lp .lp-orn-rodape-2,.lp .lp-petalas-rodape{display:none}
 
-/* ——— cabeçalho com o logótipo da Véu & Aliança (28/12/2026): símbolo e nome em vez de «A & J» ——— */
+/* ——— cabeçalho com o símbolo da Véu & Aliança (28/12/2026) em vez de «A & J» ——— */
 .sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo{flex-direction:row!important;align-items:center;gap:10px}
-.sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo>span[aria-hidden]:not(.sc-logo-nome){display:none!important}
-.sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo-simbolo{display:block!important;width:42px;height:42px;object-fit:contain}
-.sc-logo-nome{font-family:var(--font-lamoric),Georgia,serif;font-style:normal;font-weight:400;font-size:18px;letter-spacing:.14em;line-height:1.5;white-space:nowrap;color:#fff;transition:color .35s}
-.sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-rolado] .sc-logo-nome,.sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-menu] .sc-logo-nome{color:var(--lpc-bordo-2)}
-/* ecrãs estreitos: o símbolo e o nome ficam ao centro, entre o menu e a língua */
+.sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo>span[aria-hidden]{display:none!important}
+.sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo-simbolo{display:block!important;width:48px;height:48px;object-fit:contain}
+/* ecrãs estreitos: o símbolo ao centro, entre o menu e a língua */
 @container site (max-width:1179px){
   .sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo-simbolo{width:38px;height:38px}
 }
-.sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu .sc-logo>span.sc-logo-nome{font-family:var(--font-lamoric),Georgia,serif;font-style:normal;font-size:18px;letter-spacing:.14em}
 /* atalhos a flutuar a meio caminho entre o topo e a página (28/12/2026): metade sobre o vídeo, centrados */
 .lp[data-cartoes] .lp-convite-nav{margin-top:-72px;padding-top:0!important;width:min(100% - 48px,1120px);margin-inline:auto}
 .lp[data-cartoes] .lp-convite-nav ul{box-shadow:0 26px 60px -24px rgba(46,20,24,.5),0 2px 8px rgba(46,20,24,.08)}

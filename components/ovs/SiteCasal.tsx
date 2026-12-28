@@ -3301,12 +3301,6 @@ function CabecalhoMenu({
         {landing ? (
           <Image className="sc-logo-simbolo" src="/brand/simbolo-mais-curto-ouro.png" alt="" width={56} height={56} sizes="56px" />
         ) : null}
-        {/* desenho em cartões: o logótipo da marca (símbolo e nome) em vez das iniciais */}
-        {cartoes ? (
-          <span className="sc-logo-nome" aria-hidden="true">
-            {pt.marca.nomeLogo}
-          </span>
-        ) : null}
       </a>
 
       {aberto && centrado ? (
