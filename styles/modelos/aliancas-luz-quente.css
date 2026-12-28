@@ -290,9 +290,12 @@
 .sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo-simbolo{display:block!important;width:42px;height:42px;object-fit:contain}
 .sc-logo-nome{font-family:var(--font-lamoric),Georgia,serif;font-style:normal;font-weight:400;font-size:18px;letter-spacing:.14em;line-height:1.5;white-space:nowrap;color:#fff;transition:color .35s}
 .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-rolado] .sc-logo-nome,.sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu[data-menu] .sc-logo-nome{color:var(--lpc-bordo-2)}
-/* ecrãs estreitos: só o símbolo (o nome não cabe ao lado do menu) */
+/* ecrãs estreitos: o símbolo e o nome ficam ao centro, entre o menu e a língua */
 @container site (max-width:1179px){
-  .sc-site[data-modelo="aliancas-luz-quente"] .sc-logo-nome{display:none}
-  .sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo-simbolo{width:44px;height:44px}
+  .sc-site[data-modelo="aliancas-luz-quente"][data-pagina="landing"] .sc-topo-menu .sc-logo-simbolo{width:38px;height:38px}
 }
 .sc-site[data-modelo="aliancas-luz-quente"] .sc-topo-menu .sc-logo>span.sc-logo-nome{font-family:var(--font-lamoric),Georgia,serif;font-style:normal;font-size:18px;letter-spacing:.14em}
+/* atalhos a flutuar a meio caminho entre o topo e a página (28/12/2026): metade sobre o vídeo, centrados */
+.lp[data-cartoes] .lp-convite-nav{margin-top:-72px;padding-top:0!important;width:min(100% - 48px,1120px);margin-inline:auto}
+.lp[data-cartoes] .lp-convite-nav ul{box-shadow:0 26px 60px -24px rgba(46,20,24,.5),0 2px 8px rgba(46,20,24,.08)}
+@container site (max-width:899px){.lp[data-cartoes] .lp-convite-nav{margin-top:-44px;width:calc(100% - 28px)}}
