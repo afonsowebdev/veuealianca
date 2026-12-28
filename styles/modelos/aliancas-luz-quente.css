@@ -337,46 +337,49 @@
 @container site (max-width:899px){.lp .lpc-historia-album .lpc-historia-rosas{right:40px;top:-44px;width:120px}}
 @container site (min-width:900px){.lp .lpc-historia{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);max-width:1260px}}
 
-/* ——— quatro janelas em arco (28/12/2026): Presentes · Confirmação · Vestuário · Alojamento ———
-   como a fachada de uma capela: arcos altos lado a lado sobre uma linha dourada, numerais romanos,
-   a confirmação mais alta e em bordô; no telemóvel deslizam para o lado */
-.lpc-janelas-sec{position:relative;padding-block:clamp(60px,8cqi,110px);overflow:hidden}
-.lpc-janelas-sec::before{content:"";position:absolute;left:50%;top:58%;width:min(1100px,90%);aspect-ratio:2/1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(241,201,160,.45),transparent);pointer-events:none}
-.lpc-janelas-cab{position:relative;text-align:center;margin-bottom:clamp(36px,4cqi,56px)}
+/* ——— separadores (28/12/2026): Confirmação · Presentes · Vestuário · Alojamento num só cartão ——— */
+.lpc-abas-sec{position:relative;padding-block:clamp(60px,8cqi,110px)}
+.lpc-janelas-cab{position:relative;text-align:center;margin-bottom:clamp(30px,3.4cqi,48px)}
 .lpc-janelas-cab .lp-h2{color:var(--lpc-bordo-2);font-style:italic}
-.lpc-janelas{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:clamp(14px,1.8cqi,26px);max-width:1240px;margin:0 auto;padding:0 24px 34px}
-/* a linha dourada onde as janelas assentam */
-.lpc-janelas::after{content:"";position:absolute;left:0;right:0;bottom:16px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--lp-ouro) 70%,transparent) 12%,color-mix(in oklab,var(--lp-ouro) 70%,transparent) 88%,transparent)}
-.lpc-janela{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;min-height:430px;padding:74px 26px 30px;border-radius:999px 999px 18px 18px;background:#FFFBF6;border:1px solid var(--lpc-linha);box-shadow:0 30px 60px -36px rgba(46,20,24,.45);transition:translate .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
-/* o arco interior: um segundo filete dourado, como o caixilho da janela */
-.lpc-janela::before{content:"";position:absolute;inset:10px;border-radius:999px 999px 12px 12px;border:1px solid color-mix(in oklab,var(--lp-ouro) 38%,transparent);pointer-events:none}
-.lpc-janela:hover{translate:0 -6px;box-shadow:0 40px 70px -36px rgba(46,20,24,.55)}
-.lpc-janela-n{position:absolute;top:30px;left:50%;translate:-50% 0;font-family:var(--cv-titulos);font-style:italic;font-size:15px;letter-spacing:.12em;color:var(--lp-ouro)}
-.lpc-janela .lp-ic{color:var(--lpc-bordo-2)}
-.lpc-janela-h{margin:0;font-family:var(--cv-titulos);font-style:italic;font-weight:500;font-size:clamp(24px,2cqi,30px);line-height:1.15;color:var(--lpc-bordo-2)}
-.lpc-janela p{margin:0;font-family:var(--cv-texto);font-size:17px;line-height:1.6;color:var(--sc-suave)}
-.lpc-janela .lp-cores{display:flex;gap:10px;margin:6px 0 0;padding:0;list-style:none}
-.lpc-janela .lp-cores li{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 0 0 3px #FFFBF6}
-.lpc-janela-b{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding:8px 0 4px;border:0;border-bottom:1px solid currentColor;background:none;font-family:Poppins,system-ui,sans-serif;font-size:14px;letter-spacing:.04em;color:var(--lpc-bordo-2);cursor:pointer}
-.lpc-janela-b:hover .lp-ic,.lpc-janela-b:focus-visible .lp-ic{translate:3px 0}
-.lpc-janela-b .lp-ic{transition:translate .25s;color:currentColor}
-/* a confirmação: mais alta, bordô, com o caixilho em pêssego */
-.lpc-janela[data-tipo="rsvp"]{min-height:520px;background:linear-gradient(170deg,var(--lpc-bordo-2),var(--lpc-bordo) 70%);border-color:transparent;color:#fff;box-shadow:0 40px 80px -36px rgba(90,16,32,.7)}
-.lpc-janela[data-tipo="rsvp"]::before{border-color:rgba(241,201,160,.45)}
-.lpc-janela[data-tipo="rsvp"] .lpc-janela-n,.lpc-janela[data-tipo="rsvp"] .lp-ic{color:var(--lpc-pessego)}
-.lpc-janela[data-tipo="rsvp"] .lpc-janela-h{color:#fff;font-size:clamp(28px,2.4cqi,36px)}
-.lpc-janela[data-tipo="rsvp"] p{color:rgba(255,255,255,.85)}
-.lpc-janela-dl{display:grid;gap:10px;width:100%;margin:6px 0 10px;padding:14px 0 0;border-top:1px solid rgba(241,201,160,.3)}
-.lpc-janela-dl div{display:grid;gap:2px}
-.lpc-janela-dl dt{font-family:Poppins,system-ui,sans-serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--lpc-pessego)}
-.lpc-janela-dl dd{margin:0;font-family:var(--cv-texto);font-size:16.5px;color:#fff}
-.lpc-janela[data-tipo="rsvp"] .lp-b{margin-top:auto}
-/* telemóvel: as janelas deslizam para o lado */
+.lpc-abas{max-width:1100px;margin:0 auto;border:1px solid var(--lpc-linha);border-radius:30px;background:#FFFBF6;box-shadow:0 34px 70px -40px rgba(46,20,24,.45);overflow:hidden}
+/* a fila dos separadores: cada um com ícone e nome; o escolhido com fundo bordô */
+.lpc-abas-l{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--lpc-linha);background:linear-gradient(180deg,#F8EBDD,#F4E3D2)}
+.lpc-abas-l button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 16px;border:0;border-radius:20px;background:none;font-family:Poppins,system-ui,sans-serif;font-size:15px;font-weight:500;color:var(--sc-tinta);cursor:pointer;transition:background .3s,color .3s}
+.lpc-abas-l button .lp-ic{color:var(--lpc-bordo-2);transition:color .3s}
+.lpc-abas-l button:hover{background:rgba(123,24,48,.07)}
+.lpc-abas-l button[aria-selected="true"]{background:var(--lpc-bordo-2);color:#fff;box-shadow:0 10px 22px -12px rgba(90,16,32,.8)}
+.lpc-abas-l button[aria-selected="true"] .lp-ic{color:var(--lpc-pessego)}
+.lpc-abas-l button:focus-visible{outline:2px solid var(--lpc-bordo-2);outline-offset:2px}
+/* o painel: o texto à esquerda, o medalhão em arco à direita */
+.lpc-abas-p{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(30px,4cqi,60px);align-items:center;padding:clamp(34px,4cqi,56px) clamp(30px,4.4cqi,64px);animation:lpc-aba-entra .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes lpc-aba-entra{from{opacity:0;translate:0 10px}to{opacity:1;translate:none}}
+.lpc-abas-t{display:grid;gap:16px;justify-items:start}
+.lpc-janela-h{margin:0;font-family:var(--cv-titulos);font-style:italic;font-weight:500;font-size:clamp(30px,3cqi,42px);line-height:1.1;color:var(--lpc-bordo-2)}
+.lpc-abas-t p{margin:0;max-width:46ch;font-family:var(--cv-texto);font-size:19px;line-height:1.65;color:var(--sc-suave)}
+.lpc-abas-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px 26px;width:100%;margin:4px 0;padding:18px 0;border-block:1px solid var(--lpc-linha)}
+.lpc-abas-dl div{display:grid;gap:4px}
+.lpc-abas-dl dt{font-family:Poppins,system-ui,sans-serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--lp-ouro)}
+.lpc-abas-dl dd{margin:0;font-family:var(--cv-texto);font-size:17px;color:var(--sc-tinta)}
+.lpc-abas-t .lp-cores{display:flex;gap:12px;margin:4px 0 0;padding:0;list-style:none}
+.lpc-abas-t .lp-cores li{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.08);box-shadow:inset 0 0 0 4px #FFFBF6}
+.lp .lpc-b-bordo{display:inline-flex;align-items:center;gap:10px;margin-top:6px;padding:14px 26px;border:0;border-radius:999px;background:var(--lpc-bordo-2);color:#fff;font-family:Poppins,system-ui,sans-serif;font-size:15px;font-weight:500;box-shadow:0 14px 26px -14px rgba(90,16,32,.8);transition:background .25s,translate .25s}
+.lp .lpc-b-bordo:hover{background:var(--lpc-bordo);translate:0 -2px}
+.lp .lpc-b-bordo .lp-ic{color:var(--lpc-pessego)}
+.lpc-abas-arco{position:relative;display:grid;place-items:center;align-content:center;gap:12px;aspect-ratio:4/5;max-width:300px;width:100%;justify-self:end;border-radius:999px 999px 24px 24px;background:radial-gradient(120% 80% at 50% 10%,#F8DDC4,#EFC6A6 70%);color:var(--lpc-bordo-2)}
+.lpc-abas-arco::before{content:"";position:absolute;inset:10px;border-radius:999px 999px 16px 16px;border:1px solid rgba(123,24,48,.25)}
+.lpc-abas-num{font-family:var(--cv-titulos);font-style:italic;font-size:64px;line-height:1;color:var(--lpc-bordo-2)}
+.lpc-abas-arco .lp-ic{color:var(--lpc-bordo-2)}
+.lpc-abas-de{font-family:Poppins,system-ui,sans-serif;font-size:12px;letter-spacing:.2em;color:rgba(123,24,48,.7)}
 @container site (max-width:899px){
-  .lpc-janelas{grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 7% 34px;scrollbar-width:none;align-items:stretch}
-  .lpc-janelas::-webkit-scrollbar{display:none}
-  .lpc-janela{scroll-snap-align:center;min-height:440px}
-  .lpc-janela[data-tipo="rsvp"]{min-height:440px}
-  .lpc-janelas::after{left:7%;right:auto;width:calc(78% * 4 + 54px)}
+  .lpc-abas{border-radius:22px}
+  .lpc-abas-l{overflow-x:auto;scrollbar-width:none;padding:8px}
+  .lpc-abas-l::-webkit-scrollbar{display:none}
+  .lpc-abas-l button{flex:0 0 auto;min-height:46px;font-size:14px;padding:8px 14px}
+  .lpc-abas-p{grid-template-columns:1fr;padding:28px 22px 30px}
+  .lpc-abas-arco{display:none}
+  .lpc-abas-t p{font-size:17.5px}
 }
-@media (prefers-reduced-motion:reduce){.lpc-janela,.lpc-janela-b .lp-ic{transition:none}.lpc-janela:hover{translate:none}}
+@media (prefers-reduced-motion:reduce){.lpc-abas-p{animation:none}.lp .lpc-b-bordo{transition:none}}
+/* raios em px (999px fazia o navegador encolher também os cantos de baixo) */
+.lpc-abas-arco{border-radius:150px 150px 24px 24px}
+.lpc-abas-arco::before{border-radius:140px 140px 16px 16px}

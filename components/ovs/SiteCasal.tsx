@@ -871,6 +871,20 @@ function PaginaLanding({
   const cartoes = desenhoDe(modelo).cartoes
   const [presentesAberto, setPresentesAberto] = React.useState(false)
   const [alojAberto, setAlojAberto] = React.useState(false)
+  // desenho em cartões: o separador aberto (confirmação, presentes, vestuário, alojamento)
+  type Aba = "confirmacao" | "presentes" | "vestuario" | "alojamento"
+  const [aba, setAba] = React.useState<Aba>("confirmacao")
+  const abaRefs = React.useRef<Partial<Record<Aba, HTMLButtonElement | null>>>({})
+  React.useEffect(() => {
+    const r = raiz.current
+    if (!r) return
+    const ver = (e: Event) => {
+      const x = (e as CustomEvent<string>).detail
+      if (x === "confirmacao" || x === "presentes" || x === "vestuario" || x === "alojamento") setAba(x)
+    }
+    r.addEventListener("va-parte", ver)
+    return () => r.removeEventListener("va-parte", ver)
+  }, [raiz])
   const [visor, setVisor] = React.useState<number | null>(null)
 
   const ir = (id: string) => {
@@ -1607,27 +1621,69 @@ function PaginaLanding({
 
       {cartoes ? (
         <>
-          {/* quatro janelas em arco, como a fachada de uma capela: a confirmação ao centro, mais alta e em bordô */}
-          {ver("confirmacao") || ver("presentes") || ver("vestuario") || ver("alojamento") ? (
-            <section className="lp-sec lpc-janelas-sec" aria-label={L.landing.cartoes.janelasT}>
-              <header className="lpc-janelas-cab">
-                {kicker(L.landing.cartoes.janelasK, "ambas")}
-                <h2 className="lp-h2">{L.landing.cartoes.janelasT}</h2>
-              </header>
-              <div className="lpc-janelas">
-                {(["presentes", "confirmacao", "vestuario", "alojamento"] as const)
-                  .filter((x) => ver(x))
-                  .map((x, i) => {
-                    const num = ["I", "II", "III", "IV"][i]
-                    if (x === "confirmacao")
-                      return (
-                        <section key={x} className="lpc-janela" data-tipo="rsvp" data-parte="confirmacao" aria-label={S.partes.confirmacao.nome} data-entrar="baixo">
-                          {editar("confirmacao")}
-                          <span className="lpc-janela-n" aria-hidden="true">{num}</span>
-                          <Ic i="envelope" t={30} />
-                          <h3 className="lpc-janela-h">{L.landing.cartoes.rsvpT}</h3>
+          {/* um só cartão com separadores: Confirmação · Presentes · Vestuário · Alojamento */}
+          {(() => {
+            const abas = (["confirmacao", "presentes", "vestuario", "alojamento"] as const).filter((x) => ver(x))
+            if (!abas.length) return null
+            const atual: Aba = abas.includes(aba) ? aba : abas[0]
+            const nome: Record<Aba, string> = {
+              confirmacao: S.partes.confirmacao.nome,
+              presentes: T.presentesT,
+              vestuario: T.vestuarioT,
+              alojamento: L.alojamento,
+            }
+            const rotulo: Record<Aba, string> = {
+              confirmacao: L.landing.botoes.confirmar,
+              presentes: L.landing.navCurta.presentes,
+              vestuario: L.landing.navCurta.vestuario,
+              alojamento: L.landing.navCurta.alojamento,
+            }
+            const icone: Record<Aba, Icone> = { confirmacao: "envelope", presentes: "presente", vestuario: "cabide", alojamento: "cama" }
+            const teclas = (e: React.KeyboardEvent, k: number) => {
+              const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0
+              const n = e.key === "Home" ? 0 : e.key === "End" ? abas.length - 1 : d ? (k + d + abas.length) % abas.length : -1
+              if (n < 0) return
+              e.preventDefault()
+              setAba(abas[n])
+              abaRefs.current[abas[n]]?.focus()
+            }
+            return (
+              <section className="lp-sec lpc-abas-sec" aria-label={L.landing.cartoes.janelasT}>
+                <header className="lpc-janelas-cab">
+                  {kicker(L.landing.cartoes.janelasK, "ambas")}
+                  <h2 className="lp-h2">{L.landing.cartoes.janelasT}</h2>
+                </header>
+                <div className="lpc-abas">
+                  <div className="lpc-abas-l" role="tablist" aria-label={L.landing.cartoes.janelasT}>
+                    {abas.map((x, k) => (
+                      <button
+                        key={x}
+                        ref={(el) => {
+                          abaRefs.current[x] = el
+                        }}
+                        type="button"
+                        role="tab"
+                        id={`lpc-aba-${x}`}
+                        aria-controls={`lpc-painel-${x}`}
+                        aria-selected={atual === x}
+                        tabIndex={atual === x ? 0 : -1}
+                        data-parte={x}
+                        onClick={() => setAba(x)}
+                        onKeyDown={(e) => teclas(e, k)}
+                      >
+                        <Ic i={icone[x]} t={20} />
+                        <span>{rotulo[x]}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="lpc-abas-p" role="tabpanel" id={`lpc-painel-${atual}`} aria-labelledby={`lpc-aba-${atual}`} key={atual}>
+                    {editar(atual)}
+                    <div className="lpc-abas-t">
+                      <h3 className="lpc-janela-h">{atual === "confirmacao" ? L.landing.cartoes.rsvpT : nome[atual]}</h3>
+                      {atual === "confirmacao" ? (
+                        <>
                           <p>{L.landing.cartoes.rsvpSub}</p>
-                          <dl className="lpc-janela-dl">
+                          <dl className="lpc-abas-dl">
                             {c.dataLimite ? (
                               <div>
                                 <dt>{L.landing.cartoes.prazoK}</dt>
@@ -1646,61 +1702,57 @@ function PaginaLanding({
                             ) : null}
                           </dl>
                           {confirmado ? null : (
-                            <button type="button" className="lp-b lpc-b-pessego" aria-expanded={rsvpAberto} onClick={abrirRsvp}>
+                            <button type="button" className="lp-b lpc-b-bordo" aria-expanded={rsvpAberto} onClick={abrirRsvp}>
                               {rsvpAberto ? T.rsvpFechar : T.botoes.confirmar}
                               <Ic i="seta" t={17} />
                             </button>
                           )}
-                        </section>
-                      )
-                    if (x === "presentes")
-                      return (
-                        <section key={x} className="lpc-janela" data-parte="presentes" aria-label={S.partes.presentes.nome} data-entrar="baixo">
-                          {editar("presentes")}
-                          <span className="lpc-janela-n" aria-hidden="true">{num}</span>
-                          <Ic i="presente" t={30} />
-                          <h3 className="lpc-janela-h">{T.presentesT}</h3>
+                        </>
+                      ) : null}
+                      {atual === "presentes" ? (
+                        <>
                           {site.presentes.texto.trim() ? <p>{site.presentes.texto.trim()}</p> : null}
-                          <button type="button" className="lpc-janela-b" aria-expanded={presentesAberto} onClick={() => setPresentesAberto((v) => !v)}>
+                          <button type="button" className="lp-b lpc-b-bordo" aria-expanded={presentesAberto} onClick={() => setPresentesAberto((v) => !v)}>
                             {presentesAberto ? L.landing.cartoes.presentesFechar : L.landing.cartoes.presentesVer}
-                            <Ic i="seta" t={16} />
+                            <Ic i="seta" t={17} />
                           </button>
-                        </section>
-                      )
-                    if (x === "vestuario")
-                      return (
-                        <section key={x} className="lpc-janela" data-parte="vestuario" aria-label={S.partes.vestuario.nome} data-entrar="baixo">
-                          {editar("vestuario")}
-                          <span className="lpc-janela-n" aria-hidden="true">{num}</span>
-                          <Ic i="cabide" t={30} />
-                          <h3 className="lpc-janela-h">{T.vestuarioT}</h3>
+                        </>
+                      ) : null}
+                      {atual === "vestuario" ? (
+                        <>
                           <p>{site.vestuario.texto.trim()}</p>
                           <ul className="lp-cores" aria-hidden="true">
                             {cores.map((cor) => (
                               <li key={cor} style={{ background: cor }} />
                             ))}
                           </ul>
-                        </section>
-                      )
-                    return (
-                      <section key={x} className="lpc-janela" data-parte="alojamento" aria-label={S.partes.alojamento.nome} data-entrar="baixo">
-                        {editar("alojamento")}
-                        <span className="lpc-janela-n" aria-hidden="true">{num}</span>
-                        <Ic i="cama" t={30} />
-                        <h3 className="lpc-janela-h">{L.alojamento}</h3>
-                        {site.alojamento.texto.trim() ? <p>{site.alojamento.texto.trim()}</p> : null}
-                        {sugestoes.length ? (
-                          <button type="button" className="lpc-janela-b" aria-expanded={alojAberto} onClick={() => setAlojAberto((v) => !v)}>
-                            {alojAberto ? L.landing.cartoes.alojamentoFechar : L.landing.cartoes.alojamentoVer}
-                            <Ic i="seta" t={16} />
-                          </button>
-                        ) : null}
-                      </section>
-                    )
-                  })}
-              </div>
-            </section>
-          ) : null}
+                        </>
+                      ) : null}
+                      {atual === "alojamento" ? (
+                        <>
+                          {site.alojamento.texto.trim() ? <p>{site.alojamento.texto.trim()}</p> : null}
+                          {sugestoes.length ? (
+                            <button type="button" className="lp-b lpc-b-bordo" aria-expanded={alojAberto} onClick={() => setAlojAberto((v) => !v)}>
+                              {alojAberto ? L.landing.cartoes.alojamentoFechar : L.landing.cartoes.alojamentoVer}
+                              <Ic i="seta" t={17} />
+                            </button>
+                          ) : null}
+                        </>
+                      ) : null}
+                    </div>
+                    {/* à direita, um medalhão em arco com o ícone e o número do separador */}
+                    <div className="lpc-abas-arco" aria-hidden="true">
+                      <span className="lpc-abas-num">{String(abas.indexOf(atual) + 1).padStart(2, "0")}</span>
+                      <Ic i={icone[atual]} t={54} />
+                      <span className="lpc-abas-de">
+                        {abas.indexOf(atual) + 1} / {abas.length}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )
+          })()}
           {ver("confirmacao") ? <div className="lpc-abre">{formRsvp}</div> : null}
           {presentesAberto ? blocoPresentes : null}
           {alojAberto && sugestoes.length ? (
@@ -3177,6 +3229,7 @@ function CabecalhoMenu({
     const r = raiz.current
     if (!r) return
     if (parte === "confirmacao") r.dispatchEvent(new Event("va-confirmar"))
+    if (parte) r.dispatchEvent(new CustomEvent("va-parte", { detail: parte }))
     rolarAte(r, parte && parte !== "capa" ? r.querySelector<HTMLElement>(`[data-parte="${parte}"]`) : null, topo.current?.offsetHeight ?? 0)
   }
 
